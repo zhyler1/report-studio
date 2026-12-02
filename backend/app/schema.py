@@ -498,6 +498,7 @@ class HomeCard(Base):
     tag: str = ""
     tag_tone: Literal["red", "green"] = "red"
     hidden: bool = False          # no se muestra en Inicio (el botón de la sección sigue)
+    image: str = ""               # foto de fondo del panel (estilo de Inicio «galería»): URL o imagen incrustada
 
 
 class ExtraHomeCard(HomeCard):
@@ -548,6 +549,7 @@ class Theme(Base):
     look: Literal["institucional", "aire", "vidrio", "audaz", "suave", "revista"] = "institucional"   # estilo de las casillas, títulos y fondo
     cover: Literal["foto", "clasica", "aurora", "ondas", "malla", "palacio"] = "foto"   # animación de portada; "foto" = la original
     palace_url: str = ""
+    home: Literal["clasico", "galeria"] = "clasico"   # estilo de Inicio: tarjetas clásicas o panorama de paneles con foto
     logo_dark: str = ""
     logo_light: str = ""
     intro_word: str = "Presentación"

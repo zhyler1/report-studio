@@ -11,7 +11,7 @@ export const FIELD: Record<string, string> = {
   items: 'Elementos', key: 'Clave de la columna', kind: 'Tipo', label: 'Rótulo', labels: 'Etiquetas del eje', level: 'Nivel', link: 'Enlace', logo_dark: 'Logo (fondo oscuro)',
   logo_light: 'Logo (fondo claro)', logro: 'Logro destacado', long: 'Número largo (letra más pequeña)', loop: 'Repetir', measure: 'Medida', media: 'Imagen / video / audio',
   milestone: 'Hitos', milestone_date: 'Fecha del hito', min_width: 'Ancho mínimo (px)', modal_title: 'Título dentro de la ventana (vacío = el rótulo)', muted: 'Sin sonido', n: 'Número', name: 'Nombre',
-  note: 'Nota', org: 'Entidad', other: 'Otros', owner: 'Responsable', palace_url: 'Foto del palacio (dirección)', pct: '% de cumplimiento', plants: 'Plantas', posesiones: 'Posesiones',
+  note: 'Nota', org: 'Entidad', other: 'Otros', owner: 'Responsable', palace_url: 'Foto del palacio (dirección)', image: 'Foto de fondo del panel (Inicio galería)', pct: '% de cumplimiento', plants: 'Plantas', posesiones: 'Posesiones',
   posesiones_label: 'Rótulo de posesiones', poster: 'Imagen de portada del video', prefix: 'Prefijo', procesos: 'Procesos', procesos_label: 'Rótulo de procesos', progress: 'Avances',
   projection_from: 'Proyección desde el punto', provistos: 'Provistos', ratio: 'Proporción de columnas', rows: 'Filas', series: 'Series', share_url: 'Enlace del QR',
   show: 'Qué mostrar', show_alerts: 'Mostrar Alertas', side_card: 'Tarjeta lateral', slot: 'Nombre del archivo', source: 'Tomar datos de', src: 'Dirección del archivo',

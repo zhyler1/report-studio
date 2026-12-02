@@ -775,7 +775,8 @@ def r_home_card(s: Section, i: int, ctx: Ctx) -> str:
 
 def _home_html(c, label: str, go: str, i: int, ctx: Ctx) -> str:
     g = f' data-go="{attr(go)}"' if go else ""
-    h = f'<div class="card gcard"{g} data-r style="--i:{i}"><h3>{esc(c.title or label)}</h3>'
+    im = f";--img:url({attr(c.image)})" if getattr(c, "image", "") else ""
+    h = f'<div class="card gcard"{g} data-r data-n="{i:02d}" style="--i:{i}{im}"><h3>{esc(c.title or label)}</h3>'
     stats = ""
     for st in c.stats:
         lid = ' id="homeTotLbl"' if st.bind == "act.total" else ""
@@ -816,10 +817,10 @@ def r_inicio(ctx: Ctx) -> str:
     cards += (f'<div class="card gcard" data-go="alertas"{hid} data-r style="--i:{n + 3}"><h3>Alertas de todos los grupos</h3>'
               f'<div class="mini" style="font-size:15px;gap:6px 20px"><span class="nv-alto"><i class="sd"></i><b id="h-alto">{c["alto"]}</b> alto</span><span class="nv-medio"><i class="sd"></i><b id="h-medio">{c["medio"]}</b> medio</span><span class="nv-bajo"><i class="sd"></i><b id="h-bajo">{c["bajo"]}</b> bajo</span></div>'
               '<p class="muted">Vista transversal filtrable por nivel y por grupo.</p><span class="go">Ver alertas →</span></div>')
-    return ('<section class="panel active" id="p-inicio"><div class="hero" data-r>'
+    return ('<section class="panel active" id="p-inicio"><div class="hero' + (' gal' if m.theme.home == 'galeria' else '') + '" data-r>'
             f'<div class="hero-qr" id="heroQr" title="Ver en el celular"><div id="qrHero" title="{attr(m.share_url)}"></div><small>Ábrelo en tu celular</small></div>'
             f'<small>{esc(m.hero_kicker)}</small><h2>{esc(m.hero_title)}</h2><p>{esc(m.hero_text)}</p><div class="hstats" id="heroStats"></div></div>'
-            f'<div class="grid g3 sec" id="homeCards">{cards}</div></section>')
+            f'<div class="grid g3 sec{" gal" if m.theme.home == "galeria" else ""}" id="homeCards">{cards}</div></section>')
 
 
 def r_alertas(ctx: Ctx) -> str:
