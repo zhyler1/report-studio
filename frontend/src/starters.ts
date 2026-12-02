@@ -9,5 +9,6 @@ export const STARTERS: Record<string, any> = {
   text: { text: 'Escribe aquí tu texto.' },
   popup: { label: 'Ver detalle', teaser: 'Haz clic para abrir', icon: '▤', variant: 'tarjeta', size: 'mediana', blocks: [{ type: 'text', text: 'Escribe aquí el contenido de la ventana.' }] },
   agenda: { title: 'Calendario', text: '2026-12-07 | Día de las velitas | Encuentro en el patio | Cultura\n2026-12-12 | Novena de aguinaldos | Auditorio, 3:00 p. m. | Bienestar\n2026-12-18..2026-12-19 | Jornada de salud | Primer piso | Salud', vista: 'ambas' },
+  html: { html: '<p>Escribe aquí tu HTML.</p>' },
   link: { items: [{ label: 'Abrir enlace', url: '', text: '' }] },
 }

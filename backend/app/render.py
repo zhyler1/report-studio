@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .looks import FAM
 from .schema import (Activities, Agreement, Budget, CalendarBlock, CardList, Chart, Gallery, Grid, Group, PopupBlock, LinkCards, Media, MediaBlock,
-                     NoteList, NumberedCards, PlantCard, Plants, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, Proposals, Report, RingCard, RowList, Section, StatGrid, StatusList,
+                     NoteList, NumberedCards, PlantCard, Plants, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, HtmlBlock, Proposals, Report, RingCard, RowList, Section, StatGrid, StatusList,
                      StepCards, Table, Workflow)
 
 SHELL = Path(__file__).parent / "templates" / "shell.html"
@@ -377,6 +377,10 @@ def r_plant_card(b: PlantCard, ctx: Ctx) -> str:
             f'<div><i style="background:var(--yellow)"></i><b class="num" data-to="{va}">{va}</b> {T(ctx, "per.vac")}</div></div></div>')
 
 
+def r_html(b: HtmlBlock, ctx: Ctx) -> str:
+    return b.html
+
+
 def r_callout(b: Callout, ctx: Ctx) -> str:
     return f'<div class="card win" data-r style="--i:1"><h3>{esc(b.heading)}</h3><p style="font-size:14px">{rich(b.text)}</p></div>'
 
@@ -658,7 +662,7 @@ def r_grid(b: Grid, ctx: Ctx) -> str:
 
 
 R = {StatGrid: r_stat_grid, RowList: r_row_list, NoteList: r_note_list, CardList: r_card_list, RingCard: r_ring, StatusList: r_status_list,
-     NumberedCards: r_numbered, StepCards: r_step_cards, LinkCards: r_link_cards, Gallery: r_gallery, Table: r_table, Plants: r_plants, PlantCard: r_plant_card, Callout: r_callout, Heading: r_heading, TextBlock: r_text, LinkBlock: r_link, AgendaBlock: r_agenda,
+     NumberedCards: r_numbered, StepCards: r_step_cards, LinkCards: r_link_cards, Gallery: r_gallery, Table: r_table, Plants: r_plants, PlantCard: r_plant_card, Callout: r_callout, Heading: r_heading, TextBlock: r_text, LinkBlock: r_link, AgendaBlock: r_agenda, HtmlBlock: r_html,
      Workflow: r_workflow, Agreement: r_agreement, Activities: r_activities, Budget: r_budget, CalendarBlock: r_calendar,
      Proposals: r_proposals, Chart: r_chart, MediaBlock: r_media, Grid: r_grid, Group: r_group, PopupBlock: r_popup}
 

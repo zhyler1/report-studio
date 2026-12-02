@@ -18,7 +18,7 @@ from pptx.util import Emu, Inches, Pt
 
 from .render import Ctx, _blocks, num_text
 from .schema import (Activities, Agreement, CalendarBlock, CardList, Chart, Gallery, Grid, Group, PopupBlock, LinkCards, MediaBlock, NoteList, NumberedCards,
-                     Plants, PlantCard, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, Proposals, Report, RingCard, RowList, StatGrid, StatusList, StepCards, Table, Workflow, Budget)
+                     Plants, PlantCard, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, HtmlBlock, Proposals, Report, RingCard, RowList, StatGrid, StatusList, StepCards, Table, Workflow, Budget)
 
 W, H = 13.333, 7.5
 MX, TOP, BOT = 0.55, 1.45, 7.1
@@ -246,6 +246,11 @@ class Deck:
             if b.title:
                 self.heading(b.title)
             self.bullets([f"{clean(i.label)}" + (f" — {i.url}" if i.url else "") + (f": {clean(i.text)}" if i.text else "") for i in b.items])
+        elif isinstance(b, HtmlBlock):
+            from bs4 import BeautifulSoup
+            if b.title:
+                self.heading(b.title)
+            self.bullets([clean(x) for x in BeautifulSoup(b.html, "html.parser").get_text("\n").split("\n") if x.strip()][:24])
         elif isinstance(b, AgendaBlock):
             from .render import parse_agenda
             if b.title:

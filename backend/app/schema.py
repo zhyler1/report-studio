@@ -274,6 +274,13 @@ class LinkBlock(BlockBase):
     align: Literal["left", "center", "right"] = "left"
 
 
+class HtmlBlock(BlockBase):
+    """HTML a medida (avanzado): se pega tal cual dentro de la página, sin tocar su contenido. Sirve para piezas hechas aparte,
+    como las actividades de la Navidad con su calendario y sus ventanas."""
+    type: Literal["html"] = "html"
+    html: str = ""
+
+
 class AgendaBlock(BlockBase):
     """Calendario interactivo hecho solo con texto plano: una línea por evento.
     Formato: fecha | título | detalle | categoría   (detalle y categoría son opcionales).
@@ -476,7 +483,7 @@ Block = Annotated[
     Union[
         StatGrid, RowList, NoteList, CardList, RingCard, StatusList, NumberedCards, StepCards,
         LinkCards, Gallery, Table, Plants, Workflow, Agreement, Activities, Budget,
-        CalendarBlock, Proposals, Chart, MediaBlock, Grid, Group, PlantCard, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, PopupBlock,
+        CalendarBlock, Proposals, Chart, MediaBlock, Grid, Group, PlantCard, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, PopupBlock, HtmlBlock,
     ],
     Field(discriminator="type"),
 ]
