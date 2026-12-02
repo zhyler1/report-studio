@@ -50,7 +50,7 @@ function General({ d, set, frame }: { d: Json; set: (d: Json) => void; frame: { 
           <button className="danger" aria-label="Quitar cifra" onClick={() => setHs(hs.filter((_, j) => j !== i))}>✕</button></div>)}
         {hs.length < 6 && <button onClick={() => setHs([...hs, { value: '', label: '', prefix: '', suffix: '', animate: false, color: 'auto', long: false }])}>+ Agregar cifra</button>}</>}
     </div>
-    <div className="card"><MetaForm meta={(({ hero_stats, hero_mode, home_hide, ...m }) => m)(d.meta)} set={m => set({ ...d, meta: { ...m, ...(d.meta.home_hide?.length ? { home_hide: d.meta.home_hide } : {}), ...(d.meta.hero_stats != null ? { hero_stats: d.meta.hero_stats } : {}), ...(d.meta.hero_mode ? { hero_mode: d.meta.hero_mode } : {}) } })} /></div></>
+    <div className="card"><MetaForm meta={(({ hero_stats, hero_mode, home_hide, home_extra, ...m }) => m)(d.meta)} set={m => set({ ...d, meta: { ...m, ...(d.meta.home_hide?.length ? { home_hide: d.meta.home_hide } : {}), ...(d.meta.hero_stats != null ? { hero_stats: d.meta.hero_stats } : {}), ...(d.meta.hero_mode ? { hero_mode: d.meta.hero_mode } : {}) } })} /></div></>
 }
 
 const sinIdDeep = (o: Json): Json => Array.isArray(o) ? o.map(sinIdDeep) : (o && typeof o === 'object') ? Object.fromEntries(Object.entries(o).filter(([k]) => !(k === 'id' && 'type' in o)).map(([k, v]) => [k, sinIdDeep(v)])) : o
@@ -197,21 +197,28 @@ function InicioCards({ d, set, openDrawer }: { d: Json; set: (d: Json) => void; 
   const putS = (i: number, s: Json) => set({ ...d, sections: secs.map((x, k) => (k === i ? s : x)) })
   const putHome = (i: number, h: Json) => putS(i, { ...secs[i], home: h })
   const setHide = (k: string, on: boolean) => set({ ...d, meta: { ...d.meta, home_hide: on ? Array.from(new Set([...hide, k])) : hide.filter(x => x !== k) } })
+  const extras: Json[] = d.meta.home_extra || []
+  const putEx = (k: number, h: Json) => set({ ...d, meta: { ...d.meta, home_extra: extras.map((x, j) => (j === k ? h : x)) } })
+  const entradas = [
+    ...secs.map((s, i) => ({ s, i })).filter(x => x.s.home).map(({ s, i }) => ({ key: s.id, h: s.home, label: s.label, extra: false, put: (h: Json) => putHome(i, h), quit: () => putS(i, { ...s, home: null }) })),
+    ...extras.map((h, k) => ({ key: 'x' + k, h, label: 'Tarjeta', extra: true, put: (v: Json) => putEx(k, v), quit: () => set({ ...d, meta: { ...d.meta, home_extra: extras.filter((_, j) => j !== k) } }) })),
+  ]
   return <>
     <p className="mut" style={{ marginTop: 0 }}>Cambia a mano lo que dice cada tarjeta de Inicio (cifras, texto y etiqueta) o quita lo que te sobre. Ocultar una tarjeta no borra la sección: su botón sigue ahí.</p>
-    {secs.filter(s => s.home).map(s => { const i = secs.indexOf(s); const h = s.home; const stats: Json[] = h.stats || []
-      return <div className="card" key={s.id} style={h.hidden ? { opacity: .6 } : undefined}>
-        <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}><input type="checkbox" style={{ width: 'auto' }} checked={!h.hidden} onChange={e => putHome(i, { ...h, hidden: !e.target.checked })} /><b style={{ flex: 1 }}>{h.title || s.label}</b>
-          <button className="danger" title="Quitar la tarjeta de Inicio (la sección y su botón siguen)" onClick={() => { if (confirm('¿Quitar la tarjeta de «' + (h.title || s.label) + '» de Inicio? La sección sigue; puedes volver a agregarla abajo.')) putS(i, { ...s, home: null }) }}>Quitar</button></label>
+    {entradas.map(c => { const h = c.h; const stats: Json[] = h.stats || []
+      return <div className="card" key={c.key} style={h.hidden ? { opacity: .6 } : undefined}>
+        <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}><input type="checkbox" style={{ width: 'auto' }} checked={!h.hidden} onChange={e => c.put({ ...h, hidden: !e.target.checked })} /><b style={{ flex: 1 }}>{h.title || c.label}</b>
+          <button className="danger" title="Quitar la tarjeta de Inicio" onClick={() => { if (confirm('¿Quitar la tarjeta «' + (h.title || c.label) + '» de Inicio?' + (c.extra ? '' : ' La sección sigue; puedes volver a agregarla.'))) c.quit() }}>Quitar</button></label>
         {stats.map((x, k) => <div key={k} style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 6 }}>
           <span style={{ flex: 1, fontSize: 13 }}><b>{(x.prefix || '') + String(x.value ?? '') + (x.suffix || '')}</b> <span className="mut">{x.label}</span></span>
-          <button className="danger" title="Quitar esta cifra de la tarjeta" onClick={() => putHome(i, { ...h, stats: stats.filter((_, j) => j !== k), columns: Math.min(Math.max(stats.length - 1, 1), 3) })}>✕</button></div>)}
+          <button className="danger" title="Quitar esta cifra de la tarjeta" onClick={() => c.put({ ...h, stats: stats.filter((_, j) => j !== k), columns: Math.min(Math.max(stats.length - 1, 1), 3) })}>✕</button></div>)}
         {!stats.length && <p className="mut" style={{ margin: '6px 0 0', fontSize: 13 }}>Sin cifras{h.text ? ': muestra solo el texto.' : '.'}</p>}
         {(h.tag || h.text) && <p className="mut" style={{ margin: '6px 0 0', fontSize: 12.5 }}>{h.text && <>Texto: «{h.text.slice(0, 50)}» </>}{h.tag && <>· Etiqueta: «{h.tag.slice(0, 40)}»</>}</p>}
-        <details style={{ marginTop: 8 }}><summary style={{ cursor: 'pointer', fontWeight: 700, color: '#2160b0' }}>✎ Editar a mano esta tarjeta</summary>
-          <label>Título de la tarjeta</label><input value={h.title || ''} placeholder={s.label} onChange={e => putHome(i, { ...h, title: e.target.value })} />
+        <details style={{ marginTop: 8 }} open={c.extra && !h.title ? true : undefined}><summary style={{ cursor: 'pointer', fontWeight: 700, color: '#2160b0' }}>✎ Editar a mano esta tarjeta</summary>
+          {c.extra && <><label>Al hacer clic lleva a</label><select value={h.go || ''} onChange={ev => c.put({ ...h, go: ev.target.value })}><option value="">(a ningún lado)</option>{secs.map(x => <option key={x.id} value={x.id}>{x.label}</option>)}</select></>}
+          <label>Título de la tarjeta</label><input value={h.title || ''} placeholder={c.label} onChange={e => c.put({ ...h, title: e.target.value })} />
           <label>Cifras</label>
-          {stats.map((x, k) => { const up = (patch: Json) => putHome(i, { ...h, stats: stats.map((y, j) => (j === k ? { ...y, ...patch } : y)) })
+          {stats.map((x, k) => { const up = (patch: Json) => c.put({ ...h, stats: stats.map((y, j) => (j === k ? { ...y, ...patch } : y)) })
             return <div key={k} className="card" style={{ padding: 8, margin: '4px 0' }}>
               <div style={{ display: 'flex', gap: 4 }}>
                 <input style={{ width: 52 }} placeholder="antes" title="Símbolo antes del número (ej. $)" value={x.prefix || ''} onChange={e => up({ prefix: e.target.value })} />
@@ -219,14 +226,15 @@ function InicioCards({ d, set, openDrawer }: { d: Json; set: (d: Json) => void; 
                 <input style={{ width: 52 }} placeholder="después" title="Símbolo después del número (ej. %)" value={x.suffix || ''} onChange={e => up({ suffix: e.target.value })} />
               </div>
               <input placeholder="Lo que significa el número" value={x.label || ''} onChange={e => up({ label: e.target.value })} style={{ marginTop: 4 }} /></div> })}
-          <button onClick={() => putHome(i, { ...h, stats: [...stats, { value: 0, label: 'Nueva cifra' }], columns: Math.min(stats.length + 1, 3) })}>+ Agregar cifra</button>
-          <label>Texto bajo las cifras</label><textarea rows={2} value={h.text || ''} onChange={e => putHome(i, { ...h, text: e.target.value })} />
+          <button onClick={() => c.put({ ...h, stats: [...stats, { value: 0, label: 'Nueva cifra' }], columns: Math.min(stats.length + 1, 3) })}>+ Agregar cifra</button>
+          <label>Texto bajo las cifras</label><textarea rows={2} value={h.text || ''} onChange={e => c.put({ ...h, text: e.target.value })} />
           <label>Etiqueta (déjala vacía para quitarla)</label>
-          <div style={{ display: 'flex', gap: 6 }}><input style={{ flex: 1 }} value={h.tag || ''} onChange={e => putHome(i, { ...h, tag: e.target.value })} />
-            <select style={{ width: 90 }} value={h.tag_tone || 'red'} onChange={e => putHome(i, { ...h, tag_tone: e.target.value })}><option value="red">Roja</option><option value="green">Verde</option></select>
-            {h.tag && <button className="danger" title="Quitar la etiqueta" onClick={() => putHome(i, { ...h, tag: '' })}>✕</button>}</div>
+          <div style={{ display: 'flex', gap: 6 }}><input style={{ flex: 1 }} value={h.tag || ''} onChange={e => c.put({ ...h, tag: e.target.value })} />
+            <select style={{ width: 90 }} value={h.tag_tone || 'red'} onChange={e => c.put({ ...h, tag_tone: e.target.value })}><option value="red">Roja</option><option value="green">Verde</option></select>
+            {h.tag && <button className="danger" title="Quitar la etiqueta" onClick={() => c.put({ ...h, tag: '' })}>✕</button>}</div>
         </details>
       </div> })}
+    <div className="card"><button onClick={() => set({ ...d, meta: { ...d.meta, home_extra: [...extras, { title: 'Nueva tarjeta', stats: [], text: '', tag: '', tag_tone: 'red', columns: 0, hidden: false, go: '' }] } })}>+ Nueva tarjeta</button></div>
     {secs.some(s => !s.home) && <div className="card"><div className="rgl" style={{ margin: '0 0 6px' }}>Agregar tarjeta a Inicio</div>
       {secs.filter(s => !s.home).map(s => { const i = secs.indexOf(s)
         return <div key={s.id} style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6 }}><span style={{ flex: 1, fontSize: 13 }}>{s.label}</span>

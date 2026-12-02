@@ -2117,6 +2117,61 @@
    "title": "Event",
    "type": "object"
   },
+  "ExtraHomeCard": {
+   "additionalProperties": false,
+   "description": "Tarjeta libre de Inicio, sin sección propia: puede llevar a una sección o ser solo informativa.",
+   "properties": {
+    "title": {
+     "default": "",
+     "title": "Title",
+     "type": "string"
+    },
+    "columns": {
+     "default": 0,
+     "title": "Columns",
+     "type": "integer"
+    },
+    "stats": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Stat"
+     },
+     "title": "Stats",
+     "type": "array"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "tag": {
+     "default": "",
+     "title": "Tag",
+     "type": "string"
+    },
+    "tag_tone": {
+     "default": "red",
+     "enum": [
+      "red",
+      "green"
+     ],
+     "title": "Tag Tone",
+     "type": "string"
+    },
+    "hidden": {
+     "default": false,
+     "title": "Hidden",
+     "type": "boolean"
+    },
+    "go": {
+     "default": "",
+     "title": "Go",
+     "type": "string"
+    }
+   },
+   "title": "ExtraHomeCard",
+   "type": "object"
+  },
   "Gallery": {
    "additionalProperties": false,
    "properties": {
@@ -4376,6 +4431,14 @@
       }
      ],
      "title": "Thresholds",
+     "type": "array"
+    },
+    "home_extra": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/ExtraHomeCard"
+     },
+     "title": "Home Extra",
      "type": "array"
     },
     "home_hide": {

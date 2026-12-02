@@ -770,8 +770,12 @@ HOME_IDS = {"plants.first_total": ' id="homePerPlanta"', "plants.procesos": ' id
 
 
 def r_home_card(s: Section, i: int, ctx: Ctx) -> str:
-    c = s.home
-    h = f'<div class="card gcard" data-go="{s.id}" data-r style="--i:{i}"><h3>{esc(c.title or s.label)}</h3>'
+    return _home_html(s.home, s.label, s.id, i, ctx)
+
+
+def _home_html(c, label: str, go: str, i: int, ctx: Ctx) -> str:
+    g = f' data-go="{attr(go)}"' if go else ""
+    h = f'<div class="card gcard"{g} data-r style="--i:{i}"><h3>{esc(c.title or label)}</h3>'
     stats = ""
     for st in c.stats:
         lid = ' id="homeTotLbl"' if st.bind == "act.total" else ""
@@ -791,14 +795,16 @@ def r_home_card(s: Section, i: int, ctx: Ctx) -> str:
         else:
             sty = ' style="background:rgba(46,125,50,.16);color:var(--green2)"' if c.tag_tone == "green" else ""
             h += f'<p><span class="tag-v"{sty}>{esc(c.tag)}</span></p>'
-    return h + '<span class="go">Ver información →</span></div>'
+    return h + ('<span class="go">Ver información →</span>' if go else "") + '</div>'
 
 
 def r_inicio(ctx: Ctx) -> str:
     m = ctx.rep.meta
     vis = [s for s in ctx.rep.sections if s.home and not s.home.hidden]
     cards = "".join(r_home_card(s, i + 1, ctx) for i, s in enumerate(vis))
-    n = len(vis)
+    ex = [e for e in m.home_extra if not e.hidden]
+    cards += "".join(_home_html(e, "", e.go, len(vis) + k + 1, ctx) for k, e in enumerate(ex))
+    n = len(vis) + len(ex)
     if "pt" not in m.home_hide:
         cards += f'<div class="card gcard" id="homePT" data-r style="--i:{n + 1}"></div>'
     if "pres" not in m.home_hide:
