@@ -201,7 +201,8 @@ function InicioCards({ d, set, openDrawer }: { d: Json; set: (d: Json) => void; 
     <p className="mut" style={{ marginTop: 0 }}>Cambia a mano lo que dice cada tarjeta de Inicio (cifras, texto y etiqueta) o quita lo que te sobre. Ocultar una tarjeta no borra la sección: su botón sigue ahí.</p>
     {secs.filter(s => s.home).map(s => { const i = secs.indexOf(s); const h = s.home; const stats: Json[] = h.stats || []
       return <div className="card" key={s.id} style={h.hidden ? { opacity: .6 } : undefined}>
-        <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}><input type="checkbox" style={{ width: 'auto' }} checked={!h.hidden} onChange={e => putHome(i, { ...h, hidden: !e.target.checked })} /><b style={{ flex: 1 }}>{h.title || s.label}</b></label>
+        <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}><input type="checkbox" style={{ width: 'auto' }} checked={!h.hidden} onChange={e => putHome(i, { ...h, hidden: !e.target.checked })} /><b style={{ flex: 1 }}>{h.title || s.label}</b>
+          <button className="danger" title="Quitar la tarjeta de Inicio (la sección y su botón siguen)" onClick={() => { if (confirm('¿Quitar la tarjeta de «' + (h.title || s.label) + '» de Inicio? La sección sigue; puedes volver a agregarla abajo.')) putS(i, { ...s, home: null }) }}>Quitar</button></label>
         {stats.map((x, k) => <div key={k} style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 6 }}>
           <span style={{ flex: 1, fontSize: 13 }}><b>{(x.prefix || '') + String(x.value ?? '') + (x.suffix || '')}</b> <span className="mut">{x.label}</span></span>
           <button className="danger" title="Quitar esta cifra de la tarjeta" onClick={() => putHome(i, { ...h, stats: stats.filter((_, j) => j !== k), columns: Math.min(Math.max(stats.length - 1, 1), 3) })}>✕</button></div>)}
@@ -226,6 +227,10 @@ function InicioCards({ d, set, openDrawer }: { d: Json; set: (d: Json) => void; 
             {h.tag && <button className="danger" title="Quitar la etiqueta" onClick={() => putHome(i, { ...h, tag: '' })}>✕</button>}</div>
         </details>
       </div> })}
+    {secs.some(s => !s.home) && <div className="card"><div className="rgl" style={{ margin: '0 0 6px' }}>Agregar tarjeta a Inicio</div>
+      {secs.filter(s => !s.home).map(s => { const i = secs.indexOf(s)
+        return <div key={s.id} style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6 }}><span style={{ flex: 1, fontSize: 13 }}>{s.label}</span>
+          <button onClick={() => putHome(i, { title: s.label, stats: [], text: '', tag: '', tag_tone: 'red', columns: 0, hidden: false })}>+ Agregar</button></div> })}</div>}
     <div className="card"><div className="rgl" style={{ margin: '0 0 6px' }}>Tarjetas fijas</div>
       <label style={{ display: 'flex', gap: 8, marginBottom: 6 }}><input type="checkbox" style={{ width: 'auto' }} checked={!hide.includes('pt')} onChange={e => setHide('pt', !e.target.checked)} /> Planta transitoria</label>
       <label style={{ display: 'flex', gap: 8, marginBottom: 6 }}><input type="checkbox" style={{ width: 'auto' }} checked={!hide.includes('pres')} onChange={e => setHide('pres', !e.target.checked)} /> Presupuesto (dona)</label>
