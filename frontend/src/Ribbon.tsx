@@ -16,7 +16,7 @@ const FUENTES: [string, string][] = [['public', 'Public Sans (original)'], ['sis
 const ANCHOS: [string, string][] = [['full', 'Ancho completo'], ['1/2', 'Mitad (1/2)'], ['1/3', 'Un tercio (1/3)'], ['2/3', 'Dos tercios (2/3)'], ['1/4', 'Un cuarto (1/4)'], ['3/4', 'Tres cuartos (3/4)']]
 const DISENOS: [string, string][] = [['clasico', 'Clásico: pestañas arriba (original)'], ['lateral', 'Menú lateral fijo'], ['editorial', 'Editorial: estilo revista'], ['tablero', 'Tablero denso'], ['continuo', 'Página continua con menú fijo']]
 const ESTILOS: [string, string][] = [['institucional', 'Institucional (original)'], ['aire', 'Aire: blanco y líneas finas'], ['vidrio', 'Vidrio: cristal sobre luz'], ['audaz', 'Audaz: bordes gruesos y sombra dura'], ['suave', 'Suave: redondeado y pastel'], ['revista', 'Revista: papel y serifa']]
-const PORTADAS: [string, string][] = [['foto', 'Palacio (predeterminada)'], ['clasica', 'Clásica: partículas'], ['aurora', 'Aurora'], ['ondas', 'Ondas'], ['malla', 'Malla 3D']]
+const PORTADAS: [string, string][] = [['foto', 'Palacio (predeterminada)'], ['palacio', 'Palacio cinematográfica: telón y luz'], ['clasica', 'Clásica: partículas'], ['aurora', 'Aurora'], ['ondas', 'Ondas'], ['malla', 'Malla 3D']]
 // Tema predeterminado: el original de la plantilla. Los demás son combinaciones completas (paleta + fuente + portada + modo).
 export const TEMA_BASE = { look: 'institucional', palette: 'presidencia', primary: '', accent: '', font: 'public', cover: 'foto', default: 'light', layout: 'clasico' }
 export const TEMAS: { n: string; d: string; th: Json }[] = [
