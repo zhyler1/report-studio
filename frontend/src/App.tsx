@@ -191,13 +191,23 @@ function Secciones({ d, set, focus }: { d: Json; set: (d: Json) => void; focus: 
 }
 
 // Tarjetas de Inicio: mostrar/ocultar cada una y quitar cifras sueltas de una tarjeta
-function InicioCards({ d, set, openDrawer }: { d: Json; set: (d: Json) => void; openDrawer: (k: string) => void }) {
+function findWorkflow(o: Json, path: string): string | null {
+  if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) { const r = findWorkflow(o[i], path + '.' + i); if (r) return r } return null }
+  if (o && typeof o === 'object') {
+    if (o.type === 'workflow') return path
+    for (const k of ['sections', 'blocks', 'tabs', 'columns', 'items']) if (o[k]) { const r = findWorkflow(o[k], path ? path + '.' + k : k); if (r) return r }
+  }
+  return null
+}
+
+function InicioCards({ d, set, openDrawer, select }: { d: Json; set: (d: Json) => void; openDrawer: (k: string) => void; select: (p: string | null) => void }) {
   const secs: Json[] = d.sections
   const hide: string[] = d.meta.home_hide || []
   const putS = (i: number, s: Json) => set({ ...d, sections: secs.map((x, k) => (k === i ? s : x)) })
   const putHome = (i: number, h: Json) => putS(i, { ...secs[i], home: h })
   const setHide = (k: string, on: boolean) => set({ ...d, meta: { ...d.meta, home_hide: on ? Array.from(new Set([...hide, k])) : hide.filter(x => x !== k) } })
   const extras: Json[] = d.meta.home_extra || []
+  const wfPath = findWorkflow(d.sections, 'sections')
   const putEx = (k: number, h: Json) => set({ ...d, meta: { ...d.meta, home_extra: extras.map((x, j) => (j === k ? h : x)) } })
   const entradas = [
     ...secs.map((s, i) => ({ s, i })).filter(x => x.s.home).map(({ s, i }) => ({ key: s.id, h: s.home, label: s.label, extra: false, put: (h: Json) => putHome(i, h), quit: () => putS(i, { ...s, home: null }) })),
@@ -240,7 +250,8 @@ function InicioCards({ d, set, openDrawer }: { d: Json; set: (d: Json) => void; 
         return <div key={s.id} style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6 }}><span style={{ flex: 1, fontSize: 13 }}>{s.label}</span>
           <button onClick={() => putHome(i, { title: s.label, stats: [], text: '', tag: '', tag_tone: 'red', columns: 0, hidden: false })}>+ Agregar</button></div> })}</div>}
     <div className="card"><div className="rgl" style={{ margin: '0 0 6px' }}>Tarjetas fijas</div>
-      <label style={{ display: 'flex', gap: 8, marginBottom: 6 }}><input type="checkbox" style={{ width: 'auto' }} checked={!hide.includes('pt')} onChange={e => setHide('pt', !e.target.checked)} /> Planta transitoria</label>
+      <label style={{ display: 'flex', gap: 8, marginBottom: 6, alignItems: 'center' }}><input type="checkbox" style={{ width: 'auto' }} checked={!hide.includes('pt')} onChange={e => setHide('pt', !e.target.checked)} /> <span style={{ flex: 1 }}>Planta transitoria</span>
+        {wfPath ? <button title="Abre los pasos, el título y el texto de la planta transitoria" onClick={() => select(wfPath)}>✎ Editar pasos</button> : <span className="mut" style={{ fontSize: 12 }}>(sin flujo en el informe)</span>}</label>
       <label style={{ display: 'flex', gap: 8, marginBottom: 6 }}><input type="checkbox" style={{ width: 'auto' }} checked={!hide.includes('pres')} onChange={e => setHide('pres', !e.target.checked)} /> Presupuesto (dona)</label>
       <label style={{ display: 'flex', gap: 8 }}><input type="checkbox" style={{ width: 'auto' }} checked={!!d.meta.show_alerts} onChange={e => set({ ...d, meta: { ...d.meta, show_alerts: e.target.checked } })} /> Alertas de todos los grupos</label></div>
     <div className="card"><div className="rgl" style={{ margin: '0 0 6px' }}>Cifras grandes de arriba</div>
@@ -633,7 +644,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
           {drawer === 'casilla' && (sel && getAt(d, sel) ? <div className="card"><p className="mut" style={{ marginTop: 0 }}>Doble clic sobre cualquier texto de la vista previa para editarlo ahí mismo.</p>
             <BlockForm block={getAt(d, sel)} set={v => setD(setAt(d, sel, v))} /></div> : <div className="card"><p className="mut">Haz clic en una casilla de la vista previa.</p></div>)}
           {drawer === 'general' && <General d={d} set={setD} frame={frame} />}
-          {drawer === 'inicio' && <InicioCards d={d} set={setD} openDrawer={openDrawer} />}
+          {drawer === 'inicio' && <InicioCards d={d} set={setD} openDrawer={openDrawer} select={select} />}
           {drawer === 'secciones' && <Secciones d={d} set={setD} focus={goPreview} />}
           {drawer === 'textos' && <Textos d={d} set={setD} />}
           {drawer === 'alertas' && <Alertas d={d} set={setD} />}
