@@ -213,7 +213,14 @@ def stat_html(s, i: int, ctx: Ctx, card: bool, ident: str = "", lbl_id: str = ""
         n = f'<span class="num{long_}"{ident}>{esc(num_text(v, s.prefix, s.suffix))}</span>'
     lbl = f'<span class="lbl"{lbl_id}>{esc(s.label)}</span>'
     if card:
-        return f'<div class="card stat" data-r style="--i:{i}">{n}{lbl}</div>'
+        mb = ""
+        if getattr(s, "modal", None):   # la cifra lleva un botón que abre una ventana con las casillas de Stat.modal
+            m = s.modal
+            pid = "stPP" + re.sub(r"\W", "", ctx.path or "x") + str(i)
+            src = "" if ctx.edit else (f'<div class="rs-pp" id="{pid}"><div class="rs-pp-src" data-title="{attr(m.modal_title or m.label)}" data-size="{m.size}">'
+                                       f'{render_list(m.blocks, ctx, (ctx.path or "") + f".items.{i - 1}.modal.blocks")}</div></div>')
+            mb = f'<button type="button" class="st-btn rs-pp-go" data-pp="{pid}">{esc(m.label)} ▸</button>{src}'
+        return f'<div class="card stat{" st-mod" if mb else ""}" data-r style="--i:{i}">{n}{lbl}{mb}</div>'
     return f'<div class="stat">{n}{lbl}</div>'
 
 
