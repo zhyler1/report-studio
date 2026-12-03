@@ -211,6 +211,7 @@ figure{margin:0}
 .split2{display:grid;gap:22px;grid-template-columns:minmax(0,640px) minmax(0,1fr);align-items:start}
 @media(max-width:900px){.split2{grid-template-columns:1fr}}
 .qrgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.split2.solo{grid-template-columns:minmax(0,1fr)}.split2.solo .qrgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))}
 #lb{position:fixed;inset:0;z-index:90;background:rgba(5,10,20,.9);display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
 #lb.on{display:flex;animation:lbin .3s both}
 #lb{overflow:auto;align-items:flex-start;justify-content:flex-start;padding:0}
