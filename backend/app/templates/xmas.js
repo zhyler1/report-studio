@@ -459,7 +459,7 @@ document.addEventListener('error',function(e){var im=e.target;if(!im||im.tagName
  function mon(d){var w=(d.getDay()+6)%7;return add(d,-w)}
  [].forEach.call(document.querySelectorAll('.xw-cal'),function(el){
   var sp;try{sp=JSON.parse(el.getAttribute('data-spec'))}catch(e){return}
-  var ev=(sp.ev||[]).slice().sort(function(a,b){return a.d<b.d?-1:1}),by={};
+  var ev=(sp.ev||[]).slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}),by={};
   ev.forEach(function(e){var d=P(e.d),f=P(e.e||e.d);for(;d<=f;d=add(d,1))(by[K(d)]=by[K(d)]||[]).push(e)});
   var m0=sp.mes?P(sp.mes+'-01'):(ev[0]?P(ev[0].d):new Date()),view='mes',cur=ev[0]?P(ev[0].d):m0;cur=new Date(cur);var month=new Date(m0.getFullYear(),m0.getMonth(),1);
   el.innerHTML='<div class="xw-cbar"><div class="xw-cvw" role="group" aria-label="Vista"><button type="button" data-v="mes">Mes</button><button type="button" data-v="semana">Semana</button><button type="button" data-v="dia">Día</button></div><div class="xw-cnav"><button type="button" class="pv" aria-label="Anterior">‹</button><b aria-live="polite"></b><button type="button" class="nx" aria-label="Siguiente">›</button></div></div><div class="xw-cwrap"><div class="xw-cmain"></div><div class="xw-clist"></div></div>';
