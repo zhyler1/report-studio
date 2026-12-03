@@ -7025,6 +7025,17 @@
      ],
      "default": null,
      "title": "Bind"
+    },
+    "modal": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PopupBlock"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
     }
    },
    "required": [

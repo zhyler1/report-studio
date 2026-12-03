@@ -25,7 +25,7 @@ function close(){
 }
 document.addEventListener('click',function(e){
   var g=e.target.closest&&e.target.closest('.rs-pp-go');if(!g)return;
-  var w=g.closest('.rs-pp'),s=w&&w.querySelector('.rs-pp-src');if(s)open(s,g);
+  var pid=g.getAttribute('data-pp'),w=pid?document.getElementById(pid):g.closest('.rs-pp'),s=w&&w.querySelector('.rs-pp-src');if(s)open(s,g);
 });
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&cur){close();return}

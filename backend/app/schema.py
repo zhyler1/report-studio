@@ -45,6 +45,7 @@ class Stat(Base):
     color: Color = "auto"
     long: bool = False            # cifra larga (montos): letra un poco menor
     bind: Optional[str] = None    # dato calculado, p. ej. "plants.total"
+    modal: Optional["PopupBlock"] = None   # solo en las cifras de arriba del Inicio: agrega un botón que abre esta ventana (p. ej. una presentación)
 
 
 class Button(Base):
@@ -591,7 +592,7 @@ class Report(Base):
     alerts: list[Alert] = []
 
 
-for _m in (Gallery, Grid, Group, PopupBlock, Section, Tab, Report):
+for _m in (Stat, Gallery, Grid, Group, PopupBlock, Section, Tab, Report):
     _m.model_rebuild()
 
 

@@ -823,7 +823,19 @@ def r_inicio(ctx: Ctx) -> str:
     return ('<section class="panel active" id="p-inicio"><div class="hero' + (' gal' if m.theme.home == 'galeria' else '') + '" data-r>'
             f'<div class="hero-qr" id="heroQr" title="Ver en el celular"><div id="qrHero" title="{attr(m.share_url)}"></div><small>Ábrelo en tu celular</small></div>'
             f'<small>{esc(m.hero_kicker)}</small><h2>{esc(m.hero_title)}</h2><p>{esc(m.hero_text)}</p><div class="hstats" id="heroStats"></div></div>'
+            + hero_modals(ctx) +
             f'<div class="grid g3 sec{" gal" if m.theme.home == "galeria" else ""}" id="homeCards">{cards}</div></section>')
+
+
+def hero_modals(ctx: Ctx) -> str:
+    """Ventanas de las cifras de Inicio que llevan botón (Stat.modal). Quedan ocultas; el botón de la cifra las abre."""
+    out = ""
+    for i, x in enumerate(ctx.rep.meta.hero_stats or []):
+        if x.modal:
+            b = x.modal
+            inner = render_list(b.blocks, ctx, f"meta.hero_stats.{i}.modal.blocks")
+            out += f'<div class="rs-pp" id="heroPP{i}"><div class="rs-pp-src" data-title="{attr(b.modal_title or b.label)}" data-size="{b.size}">{inner}</div></div>'
+    return out
 
 
 def r_alertas(ctx: Ctx) -> str:
@@ -855,7 +867,7 @@ def hero_items(rep: Report, ctx: "Ctx") -> list | None:
     """Cifras de arriba del Inicio: a mano, o la cifra principal de cada grupo (de su tarjeta de Inicio), o None = planta y presupuesto."""
     m = rep.meta
     if m.hero_stats is not None:
-        return [{"v": x.value, "l": x.label, "p": x.prefix, "s": x.suffix} for x in m.hero_stats]
+        return [({"v": x.value, "l": x.label, "p": x.prefix, "s": x.suffix} | ({"pp": f"heroPP{i}", "pb": x.modal.label} if x.modal else {})) for i, x in enumerate(m.hero_stats)]
     if m.hero_mode == "grupos":
         out = []
         for s in rep.sections:
