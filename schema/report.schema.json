@@ -2172,6 +2172,17 @@
      "default": "",
      "title": "Go",
      "type": "string"
+    },
+    "modal": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PopupBlock"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
     }
    },
    "title": "ExtraHomeCard",

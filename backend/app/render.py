@@ -806,7 +806,14 @@ def _home_html(c, label: str, go: str, i: int, ctx: Ctx) -> str:
         else:
             sty = ' style="background:rgba(46,125,50,.16);color:var(--green2)"' if c.tag_tone == "green" else ""
             h += f'<p><span class="tag-v"{sty}>{esc(c.tag)}</span></p>'
-    return h + ('<span class="go">Ver información →</span>' if go else "") + '</div>'
+    mb = ""
+    m = getattr(c, "modal", None)
+    if m:   # tarjeta con botón que abre una ventana (p. ej. una presentación)
+        pid = f"hcPP{i}"
+        mb = (f'<button type="button" class="lbtn rs-pp-go hc-btn" data-pp="{pid}">{esc(m.label)} ▸</button>'
+              + ("" if ctx.edit else f'<div class="rs-pp" id="{pid}"><div class="rs-pp-src" data-title="{attr(m.modal_title or m.label)}" data-size="{m.size}">'
+                 f'{render_list(m.blocks, ctx, f"meta.home_extra.{i - 1}.modal.blocks")}</div></div>'))
+    return h + mb + ('<span class="go">Ver información →</span>' if go else "") + '</div>'
 
 
 def r_inicio(ctx: Ctx) -> str:

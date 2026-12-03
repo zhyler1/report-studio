@@ -507,6 +507,7 @@ class HomeCard(Base):
 class ExtraHomeCard(HomeCard):
     """Tarjeta libre de Inicio, sin sección propia: puede llevar a una sección o ser solo informativa."""
     go: str = ""                  # id de la sección a la que lleva al hacer clic ('' = no lleva a ningún lado)
+    modal: Optional["PopupBlock"] = None   # agrega un botón que abre esta ventana (p. ej. una presentación)
 
 
 class SubTab(Base):
@@ -592,7 +593,7 @@ class Report(Base):
     alerts: list[Alert] = []
 
 
-for _m in (Stat, Gallery, Grid, Group, PopupBlock, Section, Tab, Report):
+for _m in (Stat, ExtraHomeCard, Gallery, Grid, Group, PopupBlock, Section, Tab, Report):
     _m.model_rebuild()
 
 
