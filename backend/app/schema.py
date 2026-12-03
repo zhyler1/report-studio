@@ -45,6 +45,7 @@ class Stat(Base):
     color: Color = "auto"
     long: bool = False            # cifra larga (montos): letra un poco menor
     bind: Optional[str] = None    # dato calculado, p. ej. "plants.total"
+    flow_button: str = ""         # texto de un botón que abre la ventana «Flujo de trabajo» (la de la casilla de flujo de trabajo del informe)
     modal: Optional["PopupBlock"] = None   # solo en las cifras de arriba del Inicio: agrega un botón que abre esta ventana (p. ej. una presentación)
 
 

@@ -214,7 +214,9 @@ def stat_html(s, i: int, ctx: Ctx, card: bool, ident: str = "", lbl_id: str = ""
     lbl = f'<span class="lbl"{lbl_id}>{esc(s.label)}</span>'
     if card:
         mb = ""
-        if getattr(s, "modal", None):   # la cifra lleva un botón que abre una ventana con las casillas de Stat.modal
+        if getattr(s, "flow_button", ""):   # botón que abre la ventana del flujo de trabajo (la misma de la casilla «Flujo de trabajo»)
+            mb = f'<button type="button" class="st-btn" data-ptbtn>{esc(s.flow_button)} ▸</button>'
+        elif getattr(s, "modal", None):   # la cifra lleva un botón que abre una ventana con las casillas de Stat.modal
             m = s.modal
             pid = "stPP" + re.sub(r"\W", "", ctx.path or "x") + str(i)
             src = "" if ctx.edit else (f'<div class="rs-pp" id="{pid}"><div class="rs-pp-src" data-title="{attr(m.modal_title or m.label)}" data-size="{m.size}">'

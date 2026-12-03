@@ -7037,6 +7037,11 @@
      "default": null,
      "title": "Bind"
     },
+    "flow_button": {
+     "default": "",
+     "title": "Flow Button",
+     "type": "string"
+    },
     "modal": {
      "anyOf": [
       {
