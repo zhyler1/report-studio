@@ -321,8 +321,10 @@ def r_gallery(b: Gallery, ctx: Ctx) -> str:
     if b.side_card:
         li = "".join(f"<li>{rich(x)}</li>" for x in b.side_card.items)
         side = f'<div class="card" data-r style="--i:3"><h3>{esc(b.side_card.title)}</h3><ul class="plain" style="margin-top:10px">{li}</ul></div>'
-    solo = "" if b.side_card else " solo"   # sin tarjeta lateral la galería ocupa todo el ancho
-    return f'<div class="sec">{t}<div class="split2{solo}"><div class="qrgrid">{figs}</div>{side}</div></div>'
+    ancho = b.layout == "ancho" or (b.layout == "auto" and not b.side_card)   # sin tarjeta lateral la galería ocupa todo el ancho
+    solo = " solo" if ancho else ""
+    gs = f' style="grid-template-columns:repeat({b.cols},minmax(0,1fr))"' if b.cols else ""
+    return f'<div class="sec">{t}<div class="split2{solo}"><div class="qrgrid"{gs}>{figs}</div>{side}</div></div>'
 
 
 def r_table(b: Table, ctx: Ctx) -> str:

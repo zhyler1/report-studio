@@ -206,6 +206,8 @@ class Gallery(BlockBase):
     type: Literal["gallery"] = "gallery"
     items: list[Media]
     side_card: Optional["InfoCard"] = None
+    layout: Literal["auto", "ancho", "lateral"] = "auto"   # auto: ancho completo si no hay tarjeta lateral · ancho: siempre · lateral: columna fija con tarjeta al lado
+    cols: int = Field(0, ge=0, le=6)                       # fotos por fila (0 = según el espacio)
 
 
 class InfoCard(Base):

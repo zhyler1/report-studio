@@ -2380,6 +2380,23 @@
       }
      ],
      "default": null
+    },
+    "layout": {
+     "default": "auto",
+     "enum": [
+      "auto",
+      "ancho",
+      "lateral"
+     ],
+     "title": "Layout",
+     "type": "string"
+    },
+    "cols": {
+     "default": 0,
+     "maximum": 6,
+     "minimum": 0,
+     "title": "Cols",
+     "type": "integer"
     }
    },
    "required": [

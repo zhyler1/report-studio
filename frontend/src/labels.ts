@@ -1,5 +1,6 @@
 // Nombres en español para los campos, tipos de bloque y opciones del esquema.
 export const FIELD: Record<string, string> = {
+  layout: 'Distribución de la galería', cols: 'Fotos por fila (0 = automático)',
   size: 'Cómo se ve (tamaño)', variant: 'Forma del enlace (boton, tarjeta o texto)', look: 'Estilo predeterminado', num_color: 'Color de las cifras', font: 'Letra de la casilla', escala: 'Tamaño del texto (%)', text_align: 'Alineación del texto', align: 'Alineación', embed: 'Imagen, video o audio adicional', embed_pos: 'Dónde queda (arriba, abajo, izquierda o derecha)', alt: 'Texto alternativo (accesibilidad)', ancheta: 'Filas de la ancheta', ancheta_media: 'Imagen de la ancheta', ancheta_title: 'Título de ancheta',
   animate: 'Animar el número', autoplay: 'Reproducir al abrir', avg: 'Promedio (%)', background: 'Fondo animado', bar_color: 'Color de la barra', bar_pct: 'Porcentaje de la barra',
   bind: 'Tomar de otro bloque', blocks: 'Contenido', bonus: 'Filas de bonificación', bonus_label: 'Rótulo de bonificación', bonus_total: 'Total de bonificación',
@@ -38,6 +39,7 @@ export const OPT: Record<string, string> = {
   light: 'Claro', dark: 'Oscuro', foto: 'Con foto', clasica: 'Clásica', alto: 'Alto', medio: 'Medio', bajo: 'Bajo', none: 'Ninguno', people: 'Personas', stock: 'Bolsa (velas)',
   heart: 'Corazón', doc: 'Documento', radio: 'Ondas / radio', shield: 'Escudo', auto: 'Automático', blue: 'Azul', red: 'Rojo', green: 'Verde', orange: 'Naranja', yellow: 'Amarillo',
   purple: 'Morado', navy: 'Azul oscuro', left: 'Izquierda', right: 'Derecha', center: 'Centro', text: 'Texto', money: 'Dinero', pct: 'Porcentaje', pct_bar: 'Porcentaje con barra',
+  ancho: 'Ancho completo', lateral: 'Columna fija con tarjeta al lado',
   boton: 'Botón', tarjeta: 'Tarjeta', pequena: 'Pequeña', mediana: 'Mediana', grande: 'Grande', completa: 'Pantalla completa', ambas: 'Mes y lista', mes: 'Solo el mes', lista: 'Solo la lista', pill: 'Etiqueta', number: 'Número', image: 'Imagen', video: 'Video', audio: 'Audio', checks: 'Con vistos', plain: 'Viñetas', warn: 'Advertencia', violet: 'Violeta',
   ejecutado: 'Ejecutado', proceso: 'En proceso', espera: 'En espera', vacations: 'Vacaciones', bonus: 'Bonificación', ancheta: 'Ancheta', velitas: 'Velitas',
   bar: 'Barras', hbar: 'Barras horizontales', hstacked: 'Barras horizontales apiladas', step: 'Escalón', pareto: 'Pareto', histogram: 'Histograma', pyramid: 'Pirámide', rose: 'Rosa polar', waffle: 'Cuadrícula de 100', pictogram: 'Pictograma de personas', slope: 'Pendiente (antes y después)', dumbbell: 'Mancuernas', bump: 'Ranking en el tiempo', hemicycle: 'Hemiciclo', kpi: 'Tarjetas de indicador', calendar: 'Calendario de actividad', sankey: 'Flujos (sankey)', stacked100: 'Barras apiladas al 100 %', stacked_area: 'Áreas apiladas', combo: 'Combinado (barras + línea)', lollipop: 'Paletas',

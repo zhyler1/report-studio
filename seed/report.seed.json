@@ -1147,6 +1147,8 @@
           "text_align": "",
           "embed_pos": "bottom",
           "type": "gallery",
+          "layout": "auto",
+          "cols": 0,
           "items": [
             {
               "kind": "image",
