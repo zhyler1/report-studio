@@ -997,7 +997,7 @@ h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.03em}
     function on(c){cs.forEach(function(x){x.classList.toggle('on',x===c)})}
     cs.forEach(function(c){c.addEventListener('mouseenter',function(){on(c)});c.addEventListener('focus',function(){on(c)});c.addEventListener('touchstart',function(){on(c)},{passive:true});c.setAttribute('tabindex','0')});
     on(cs[0])})();
-  document.getElementById('homeCards').addEventListener('click',function(e){if(e.target.closest('[data-ptbtn]'))return;var c=e.target.closest('[data-go],[data-goto]');if(c)show(c.getAttribute('data-go')||c.getAttribute('data-goto'))});
+  document.getElementById('homeCards').addEventListener('click',function(e){if(e.target.closest('[data-ptbtn],.rs-pp-go'))return;var c=e.target.closest('[data-go],[data-goto]');if(c)show(c.getAttribute('data-go')||c.getAttribute('data-goto'))});
   function move(d){var i=TABS.indexOf(cur)+d;if(i<0)i=TABS.length-1;if(i>=TABS.length)i=0;show(TABS[i])}
   document.getElementById('prev').onclick=function(){move(-1)};
   document.getElementById('next').onclick=function(){move(1)};
