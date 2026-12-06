@@ -1,7 +1,7 @@
 import { LookPicker } from './Looks'
 import { useState, type ReactNode } from 'react'
 import { getAt, setAt, VIZ, canSplit, parentBlock, topOf } from './editLayer'
-import type { Json } from './api'
+import { api, type Json } from './api'
 
 export type RibTab = 'inicio' | 'insertar' | 'temas' | 'variantes' | 'diseno' | 'casilla' | 'datos'
 export const PALETAS: { k: string; n: string; c: [string, string, string] }[] = [
@@ -198,6 +198,7 @@ export default function Ribbon(p: RibProps) {
           <div className="fld"><label title="Animación corta (≈2 s) relacionada con la sección, antes de mostrar la información"><input type="checkbox" checked={th.intros_seccion !== false} onChange={e => setTh({ intros_seccion: e.target.checked })} /> Mostrar intros de sección</label></div>
           <div className="fld"><label><input type="checkbox" checked={secs[si]?.intro_corta !== false} onChange={e => setD(setAt(d, `sections.${si}.intro_corta`, e.target.checked ? undefined : false))} /> En «{secs[si]?.label || ''}»</label></div>
           <div className="fld"><label title="Vacío = foto automática de la sección. Puedes pegar un enlace, usar @palacio:fachada, o escribir ninguna">Foto de la intro</label><input type="text" placeholder="automática · https://… · @palacio:fachada · ninguna" value={secs[si]?.intro_foto || ''} onChange={e => setD(setAt(d, `sections.${si}.intro_foto`, e.target.value.trim() || undefined))} /></div>
+          <div className="fld"><label className="btn" style={{ display: 'inline-block', cursor: 'pointer' }} title="Sube una foto desde tu computador y la usa como foto de la intro de esta sección">📷 Subir foto desde el computador<input type="file" accept="image/*" style={{ display: 'none' }} onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { const r = await api.upload(f); setD(setAt(d, `sections.${si}.intro_foto`, r.url)) } catch (x: any) { alert('No se pudo subir: ' + x.message) } }} /></label></div>
         </Grp>
         <Grp t="Páginas de título (Super ejecutivo)">
           <div className="fld"><label>Foto de todas</label><select value={th.titulo_foto || ''} onChange={e => setTh({ titulo_foto: e.target.value })}>
