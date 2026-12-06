@@ -1208,7 +1208,7 @@ def render(rep: Report, edit: bool = False) -> str:
     c = pt_counts(wf) if wf else {"ejecutado": 0, "proceso": 0, "espera": 0}
     vals = {
         "TITLE_TAG": f"Informe – {m.subtitle}", "THEME": m.theme.default, "COVER": m.theme.cover, "LOGO_DARK": attr(m.theme.logo_dark),
-        "LOGO_LIGHT": attr(m.theme.logo_light), "ORG_UP": esc(m.org.upper()), "ORG": esc(m.org), "INTRO_WORD": attr(m.theme.intro_word),
+        "LOGO_LIGHT": attr(m.theme.logo_light), "ORG_UP": esc(m.org.upper()), "ORG": esc(m.org), "INTRO_WORD": attr(m.theme.intro_word), "VELO": f"{m.theme.portada_velo / 100:.2f}", "PTAM": f"{m.theme.portada_tam / 100:.2f}",
         "SUBTITLE": esc(m.subtitle), "BOSS_ROLE": esc(m.boss_role), "BOSS": esc(m.boss), "TITLE": esc(m.title), "TAGLINE": esc(m.tagline),
         "SHARE_URL": attr(m.share_url), "PALACE_URL": foto(m.theme.palace_url), "FOOTER": esc(m.footer),
         "PT_TITLE": esc(wf.modal_title if wf else ""), "PT_SUB": esc(wf.subtitle if wf else ""),

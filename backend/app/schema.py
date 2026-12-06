@@ -610,6 +610,8 @@ class Theme(Base):
     logo_dark: str = ""
     logo_light: str = ""
     intro_word: str = "Presentación"
+    portada_velo: int = Field(35, ge=0, le=90)   # portada: cuánto se oscurece la foto (0–90 %)
+    portada_tam: int = Field(100, ge=50, le=130)   # portada: tamaño de la palabra del título (50–130 %)
     palette: Literal["presidencia", "oceano", "bosque", "vino", "grafito", "atardecer"] = "presidencia"
     primary: str = Hex     # color principal propio (reemplaza al de la paleta)
     accent: str = Hex      # color de acento propio

@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { getAt, setAt, VIZ, canSplit, parentBlock, topOf } from './editLayer'
 import { api, type Json } from './api'
 
-export type RibTab = 'inicio' | 'insertar' | 'temas' | 'variantes' | 'diseno' | 'casilla' | 'datos'
+export type RibTab = 'inicio' | 'insertar' | 'temas' | 'variantes' | 'portada' | 'diseno' | 'casilla' | 'datos'
 export const PALETAS: { k: string; n: string; c: [string, string, string] }[] = [
   { k: 'presidencia', n: 'Presidencia', c: ['#1F5FAF', '#FDC800', '#C62828'] },
   { k: 'oceano', n: 'Océano', c: ['#0E7490', '#38BDF8', '#E39A0B'] },
@@ -126,7 +126,7 @@ function Color({ label, value, onChange, fallback }: { label: string; value: str
 }
 
 const INSERTAR: [string, string, string][] = [['chart', 'chart', 'Gráfico'], ['media', 'film', 'Video / imagen'], ['table', 'table', 'Tabla'], ['stat_grid', 'hash', 'Cifras'], ['card_list', 'text', 'Texto y listas'], ['link', 'link', 'Enlace'], ['agenda', 'calendar', 'Calendario'], ['popup', 'window', 'Ventana'], ['banner', 'film', 'Banner'], ['grid', 'columns', 'Columnas'], ['heading', 'text', 'Título']]
-const TABS: [RibTab, string][] = [['inicio', 'Inicio'], ['insertar', 'Insertar'], ['temas', 'Temas'], ['variantes', 'Variantes'], ['diseno', 'Diseño'], ['casilla', 'Casilla'], ['datos', 'Datos']]
+const TABS: [RibTab, string][] = [['inicio', 'Inicio'], ['insertar', 'Insertar'], ['temas', 'Temas'], ['variantes', 'Variantes'], ['portada', 'Portada'], ['diseno', 'Diseño'], ['casilla', 'Casilla'], ['datos', 'Datos']]
 
 export default function Ribbon(p: RibProps) {
   const { d, setD, sel, rib, setRib } = p
@@ -174,6 +174,22 @@ export default function Ribbon(p: RibProps) {
         <Grp t="Desde archivo"><Btn i="import" l="Desde documento" onClick={() => p.insert('__doc')} /><Btn i="copy" l="Pegar casilla" title="Pega la última casilla copiada o cortada (Ctrl/Cmd + V)" onClick={() => p.op('paste')} /></Grp>
         <Grp t="Plantillas"><Btn i="layers" l="Plantillas de sección" title="Inserta un arreglo de casillas listo o guarda la sección actual como plantilla" onClick={p.openTpl} /></Grp>
         <span className="rmut"><Ic n="info" /> {sel ? 'Se agrega debajo de la casilla seleccionada.' : 'Se agrega al final de la sección que estás viendo.'}</span>
+      </>}
+      {rib === 'portada' && <>
+        <Grp t="Animación de la portada"><div className="fld"><label>Estilo</label><select value={th.cover} onChange={e => setTh({ cover: e.target.value })}>{PORTADAS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+          <div className="fld"><label className="btn" style={{ display: 'inline-block', cursor: 'pointer' }} title="Sube una foto desde tu computador para la portada (se reduce sola)">📷 Subir foto de la portada<input type="file" accept="image/*" style={{ display: 'none' }} onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { const r = await api.upload(f); setTh({ palace_url: r.url }) } catch (x: any) { alert('No se pudo subir: ' + x.message) } }} /></label></div>
+          <div className="fld"><label title="Vacío = la fachada de la Casa de Nariño. Puedes pegar un enlace o usar @palacio:fachada">Foto (enlace)</label><input type="text" placeholder="vacío = Casa de Nariño" value={th.palace_url || ''} onChange={e => setTh({ palace_url: e.target.value.trim() })} /></div></Grp>
+        <Grp t="Foto y letra">
+          <div className="fld"><label>Oscurecer la foto: {th.portada_velo ?? 35} %</label><input type="range" min={0} max={90} step={5} value={th.portada_velo ?? 35} onChange={e => setTh({ portada_velo: +e.target.value })} /></div>
+          <div className="fld"><label>Tamaño de la palabra: {th.portada_tam ?? 100} %</label><input type="range" min={50} max={130} step={5} value={th.portada_tam ?? 100} onChange={e => setTh({ portada_tam: +e.target.value })} /></div>
+          <span className="rmut">La palabra siempre se ajusta sola para caber en la pantalla.</span></Grp>
+        <Grp t="Textos de la portada">
+          <div className="fld"><label>Palabra grande</label><input type="text" value={th.intro_word || ''} onChange={e => setTh({ intro_word: e.target.value })} /></div>
+          <div className="fld"><label>Entidad</label><input type="text" value={d.meta.org || ''} onChange={e => setD(setAt(d, 'meta.org', e.target.value))} /></div>
+          <div className="fld"><label>Subtítulo</label><input type="text" value={d.meta.subtitle || ''} onChange={e => setD(setAt(d, 'meta.subtitle', e.target.value))} /></div>
+          <div className="fld"><label>Cargo</label><input type="text" value={d.meta.boss_role || ''} onChange={e => setD(setAt(d, 'meta.boss_role', e.target.value))} /></div>
+          <div className="fld"><label>Nombre</label><input type="text" value={d.meta.boss || ''} onChange={e => setD(setAt(d, 'meta.boss', e.target.value))} /></div></Grp>
+        <span className="rmut"><Ic n="info" /> Ver la portada: botón <b>Portada</b> del encabezado del informe.</span>
       </>}
       {rib === 'variantes' && <>
         <Grp t="Plantilla actual"><div className="fld"><label>Estilo de plantilla</label><select value={th.look || 'institucional'} onChange={e => aplicarTema({ look: e.target.value })}>{ESTILOS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div></Grp>
@@ -237,7 +253,7 @@ export default function Ribbon(p: RibProps) {
           <button className="thc add" title="Guarda paleta, colores, fuente y portada actuales como tema propio" onClick={() => { const n = window.prompt('Nombre del tema'); if (n && n.trim()) saveTemas([...temas.filter(x => x.n !== n.trim()), { n: n.trim(), th: cur }]) }}><Ic n="plus" /><b>Guardar tema</b></button></div></Grp>
       </>}
       {rib === 'diseno' && <>
-        <Grp t="Portada"><div className="fld"><label>Animación</label><select value={th.cover} onChange={e => setTh({ cover: e.target.value })}>{PORTADAS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div><div className="fld"><label>Inicio</label><select value={th.home || 'clasico'} onChange={e => setTh({ home: e.target.value })}><option value="clasico">Tarjetas (clásico)</option><option value="galeria">Galería de paneles con foto</option></select></div></Grp>
+        <Grp t="Inicio"><div className="fld"><label>Estilo de Inicio</label><select value={th.home || 'clasico'} onChange={e => setTh({ home: e.target.value })}><option value="clasico">Tarjetas (clásico)</option><option value="galeria">Galería de paneles con foto</option></select></div></Grp>
         <Grp t="Colores"><div className="pals">{PALETAS.map(x => <button key={x.k} className={'pal' + (th.palette === x.k && !th.primary && !th.accent ? ' on' : '')} title={x.n} onClick={() => setTh({ palette: x.k, primary: '', accent: '' })}>
           <span className="sws">{x.c.map(c => <i key={c} style={{ background: c }} />)}</span><small>{x.n}</small></button>)}</div>
           <Color label="Principal" value={th.primary} fallback={pal.c[0]} onChange={v => setTh({ primary: v })} /><Color label="Acento" value={th.accent} fallback={pal.c[1]} onChange={v => setTh({ accent: v })} /></Grp>

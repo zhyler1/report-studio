@@ -30,6 +30,8 @@
    "logo_dark": "https://media.presidencia.gov.co/Intranet/th/NOVIEMBRE2026/LOGO%20BLANCO.png",
    "logo_light": "https://media.presidencia.gov.co/Intranet/th/NOVIEMBRE2026/LOGO%20COLOR.png",
    "intro_word": "Presentación",
+   "portada_velo": 35,
+   "portada_tam": 100,
    "palette": "presidencia",
    "primary": "",
    "accent": "",
