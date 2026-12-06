@@ -354,6 +354,33 @@ def _public_host(host: str) -> bool:
     return True
 
 
+def _optimizar_imagen(data: bytes, ext: str, lado: int = 1920) -> tuple[bytes, str]:
+    """Reduce el peso de las fotos al subirlas: lado mayor ≤ 1920 px, JPEG con calidad 80, orientación corregida.
+    Si no está Pillow, o no es una foto (gif, svg, video, audio), devuelve el archivo tal cual. Nunca devuelve algo más pesado que el original."""
+    if ext not in (".jpg", ".jpeg", ".png", ".webp"):
+        return data, ext
+    try:
+        from PIL import Image, ImageOps
+        im = Image.open(io.BytesIO(data))
+        im = ImageOps.exif_transpose(im)
+        redim = max(im.size) > lado
+        if redim:
+            im.thumbnail((lado, lado), Image.LANCZOS)
+        alfa = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
+        out = io.BytesIO()
+        if alfa and ext != ".jpg" and ext != ".jpeg":
+            im.save(out, "PNG", optimize=True) if ext == ".png" else im.save(out, "WEBP", quality=80)
+            nuevo = ext
+        else:
+            im.convert("RGB").save(out, "JPEG", quality=80, optimize=True, progressive=True)
+            nuevo = ".jpg"
+        if len(out.getvalue()) < len(data) or redim:
+            return out.getvalue(), nuevo
+    except Exception:
+        pass
+    return data, ext
+
+
 @router.post("/media/url")
 def media_from_url(body: UrlBody):
     """Descarga una imagen/video/audio de internet y la guarda en el servidor, para que el informe no dependa del enlace."""
@@ -384,6 +411,7 @@ def media_from_url(body: UrlBody):
     ext = _MIME_EXT.get(ct) or Path(pu.path).suffix.lower()
     if ext not in OK_EXT:
         raise HTTPException(415, f"El enlace no es una imagen, video o audio permitido ({ct or 'tipo desconocido'})")
+    data, ext = _optimizar_imagen(data, ext)
     MEDIA_DIR.mkdir(parents=True, exist_ok=True)
     name = f"{uuid.uuid4().hex[:12]}{ext}"
     (MEDIA_DIR / name).write_bytes(data)
@@ -624,6 +652,7 @@ async def upload(file: UploadFile = File(...)):
     data = await file.read()
     if len(data) > 200 * 1024 * 1024:
         raise HTTPException(413, "El archivo supera 200 MB")
+    data, ext = _optimizar_imagen(data, ext)
     MEDIA_DIR.mkdir(parents=True, exist_ok=True)
     name = f"{uuid.uuid4().hex[:12]}{ext}"
     (MEDIA_DIR / name).write_bytes(data)

@@ -258,3 +258,21 @@ def test_export_zip_endpoint(c):
     z = zipfile.ZipFile(io.BytesIO(r.content))
     assert "index.html" in z.namelist()
     assert b"data:image/jpeg" not in z.read("index.html") and b"data:image/png" not in z.read("index.html")
+
+
+def test_media_upload_reduce_fotos(c, tmp_path, monkeypatch):
+    """Las fotos pesadas se reducen solas al subirlas: lado mayor ≤ 1920 px y menos peso."""
+    import io, random
+    from PIL import Image
+    import app.api as api
+    monkeypatch.setattr(api, "MEDIA_DIR", tmp_path)
+    random.seed(1)
+    im = Image.effect_noise((4000, 3000), 60).convert("RGB")
+    buf = io.BytesIO(); im.save(buf, "PNG")
+    r = c.post("/api/media", files={"file": ("foto.png", buf.getvalue(), "image/png")})
+    assert r.status_code == 200
+    out = tmp_path / r.json()["name"]
+    assert out.stat().st_size < len(buf.getvalue()) / 3
+    assert max(Image.open(out).size) == 1920
+    # lo que no es foto no se toca
+    assert c.post("/api/media", files={"file": ("a.gif", b"GIF89axx", "image/gif")}).json()["name"].endswith(".gif")
