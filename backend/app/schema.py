@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal, Optional, Union
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 SCHEMA_VERSION = "1.0"
 
@@ -610,8 +610,19 @@ class Theme(Base):
     logo_dark: str = ""
     logo_light: str = ""
     intro_word: str = "Presentación"
-    portada_velo: int = Field(35, ge=0, le=90)   # portada: cuánto se oscurece la foto (0–90 %)
-    portada_tam: int = Field(100, ge=50, le=130)   # portada: tamaño de la palabra del título (50–130 %)
+    portada_velo: int = 75   # portada: cuánto se oscurece la foto (0–100 %; 75 = el velo de siempre)
+    portada_tam: int = 100   # portada: tamaño de la palabra del título (30–130 %)
+
+    @field_validator("portada_velo", "portada_tam", mode="before")
+    @classmethod
+    def _portada_rango(cls, v, info):
+        """Si el valor viene vacío, raro o fuera de rango, se acomoda en vez de rechazar el informe."""
+        lo, hi, por_defecto = (0, 100, 75) if info.field_name == "portada_velo" else (30, 130, 100)
+        try:
+            v = int(float(v))
+        except (TypeError, ValueError):
+            return por_defecto
+        return por_defecto if v == 0 and info.field_name == "portada_tam" else max(lo, min(hi, v))
     palette: Literal["presidencia", "oceano", "bosque", "vino", "grafito", "atardecer"] = "presidencia"
     primary: str = Hex     # color principal propio (reemplaza al de la paleta)
     accent: str = Hex      # color de acento propio

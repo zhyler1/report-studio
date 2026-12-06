@@ -5625,7 +5625,7 @@
       "logo_dark": "",
       "logo_light": "",
       "intro_word": "Presentación",
-      "portada_velo": 35,
+      "portada_velo": 75,
       "portada_tam": 100,
       "palette": "presidencia",
       "primary": "",
@@ -10586,16 +10586,12 @@
      "type": "string"
     },
     "portada_velo": {
-     "default": 35,
-     "maximum": 90,
-     "minimum": 0,
+     "default": 75,
      "title": "Portada Velo",
      "type": "integer"
     },
     "portada_tam": {
      "default": 100,
-     "maximum": 130,
-     "minimum": 50,
      "title": "Portada Tam",
      "type": "integer"
     },
