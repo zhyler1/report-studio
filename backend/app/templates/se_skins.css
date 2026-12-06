@@ -1,0 +1,64 @@
+/* Pieles del Super ejecutivo (superejecutivo2/3/4): misma mecánica (pliego que se voltea, casillas a la izquierda, gamas, disposiciones), otra cara. */
+
+/* ══════ INFORME (corp): foto con corte diagonal, cadena de círculos, tarjetas celestes y banda de pie ══════ */
+html[data-layout=superejecutivo][data-skin=corp] .panel.active{box-shadow:inset 0 -38px 0 var(--rv),0 34px 80px rgba(30,42,59,.24),0 0 0 1px rgba(30,42,59,.07);padding-bottom:38px}
+html[data-layout=superejecutivo][data-skin=corp] .panel.has-bg>.pgbg{height:430px;bottom:auto;clip-path:polygon(0 0,100% 0,100% 74%,0 100%)}
+html[data-layout=superejecutivo][data-skin=corp] .panel.has-bg>.pgbg:after{background:linear-gradient(120deg,color-mix(in srgb,var(--rv) 88%,transparent),color-mix(in srgb,var(--rv2) 35%,transparent))}
+html[data-layout=superejecutivo][data-skin=corp] .ptitle:before,html[data-layout=superejecutivo][data-skin=corp] .ptitle:after{display:none}
+html[data-layout=superejecutivo][data-skin=corp] .ptitle h2{text-transform:uppercase;letter-spacing:.07em;font-weight:800;font-size:clamp(26px,2.7vw,44px)}
+html[data-layout=superejecutivo][data-skin=corp] .ptitle p{letter-spacing:.14em;font-size:13px;text-transform:uppercase;font-weight:600;border-top:1px solid rgba(255,255,255,.7);padding-top:14px;margin-bottom:clamp(110px,22vh,200px)}
+html[data-layout=superejecutivo][data-skin=corp] .ptk{gap:12px;margin-top:0}
+html[data-layout=superejecutivo][data-skin=corp] .ptk:before{content:"";grid-column:1/-1;height:44px;background:radial-gradient(circle,var(--rv) 0 17px,transparent 18px) 0 50%/78px 44px repeat-x,linear-gradient(var(--rv),var(--rv)) 0 50%/100% 4px no-repeat;max-width:312px}
+html[data-layout=superejecutivo][data-skin=corp] .ptk .stat{background:color-mix(in srgb,var(--rv) 11%,#fff);border:0;padding:12px 18px}
+html[data-layout=superejecutivo][data-skin=corp] .panel.has-bg .ptk .num{color:var(--rv)!important}
+html[data-layout=superejecutivo][data-skin=corp] .panel.has-bg .ptk .lbl{color:#2b3a4f}
+html[data-layout=superejecutivo][data-skin=corp] .card,html[data-layout=superejecutivo][data-skin=corp] .tw,html[data-layout=superejecutivo][data-skin=corp] .obs{background:color-mix(in srgb,var(--rv) 9%,#fff)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html[data-layout=superejecutivo][data-skin=corp] .bar-h{background:transparent!important;color:var(--rv)!important;font-size:21px;letter-spacing:.05em;border-radius:0;padding:0 0 10px;border-bottom:3px solid var(--rv)}
+html[data-layout=superejecutivo][data-skin=corp] .card.stat .num,html[data-layout=superejecutivo][data-skin=corp] .num{color:var(--rv)!important}
+html[data-layout=superejecutivo][data-skin=corp] .row .n{background:var(--rv);color:#fff;border-radius:50%}
+html[data-layout=superejecutivo][data-skin=corp] .panel.has-bg .ptl .card{background:rgba(255,255,255,.14)!important}
+
+/* ══════ DUOTONO (duo): foto en blanco y negro bajo un triángulo de color y barra oscura de pie ══════ */
+html[data-layout=superejecutivo][data-skin=duo] .panel.active{box-shadow:inset 0 -52px 0 #3E4348,0 34px 80px rgba(30,42,59,.24),0 0 0 1px rgba(30,42,59,.07);padding-bottom:52px}
+html[data-layout=superejecutivo][data-skin=duo] .panel.has-bg>.pgbg{bottom:52px;height:auto}
+html[data-layout=superejecutivo][data-skin=duo] .pgi{filter:grayscale(1) contrast(1.08);opacity:1}
+html[data-layout=superejecutivo][data-skin=duo] .panel.has-bg>.pgbg:after{background:color-mix(in srgb,var(--rv) 80%,transparent);clip-path:polygon(0 0,74% 0,100% 100%,0 100%)}
+html[data-layout=superejecutivo][data-skin=duo] .ptitle:before,html[data-layout=superejecutivo][data-skin=duo] .ptitle:after{display:none}
+html[data-layout=superejecutivo][data-skin=duo] .ptitle h2{text-transform:uppercase;font-weight:800;font-size:clamp(28px,3vw,48px);line-height:1.08}
+html[data-layout=superejecutivo][data-skin=duo] .ptitle p{font-weight:600;border-left:4px solid #fff;padding-left:14px}
+html[data-layout=superejecutivo][data-skin=duo] .ptk .stat{border-left-color:#fff}
+html[data-layout=superejecutivo][data-skin=duo] .card,html[data-layout=superejecutivo][data-skin=duo] .tw,html[data-layout=superejecutivo][data-skin=duo] .obs{background:#fff!important;border:1px solid color-mix(in srgb,var(--rv) 22%,#fff)!important;border-radius:0!important;box-shadow:none!important}
+html[data-layout=superejecutivo][data-skin=duo] .card.stat{background:none!important;border:0!important}
+html[data-layout=superejecutivo][data-skin=duo] .card.stat .num,html[data-layout=superejecutivo][data-skin=duo] .num{color:var(--rv)!important;font-size:clamp(38px,3.8vw,62px)}
+html[data-layout=superejecutivo][data-skin=duo] .bar-h{background:transparent!important;color:#2B2F33!important;text-transform:uppercase;font-size:25px;letter-spacing:.01em;border-radius:0;padding:0 0 8px;border-bottom:4px solid var(--rv)}
+html[data-layout=superejecutivo][data-skin=duo] h3.st,html[data-layout=superejecutivo][data-skin=duo] .card h3{color:var(--rv)}
+html[data-layout=superejecutivo][data-skin=duo] .row .n{background:var(--rv);color:#fff;border-radius:50%}
+
+/* ══════ PROPUESTA (prop): portada azul con líneas ondulantes, tarjetas macizas y barras de línea de tiempo ══════ */
+html[data-layout=superejecutivo][data-skin=prop] .panel.active{background:linear-gradient(90deg,var(--rv) var(--sp),#fff var(--sp))}
+html[data-layout=superejecutivo][data-skin=prop][data-disp=invertido] .panel.active{background:linear-gradient(90deg,#fff calc(100% - var(--sp)),var(--rv) calc(100% - var(--sp)))}
+html[data-layout=superejecutivo][data-skin=prop] .panel.has-bg>.pgbg{background:var(--rv)}
+html[data-layout=superejecutivo][data-skin=prop] .pgi{background-image:var(--pgphoto,repeating-radial-gradient(ellipse 90% 40% at 30% 100%,transparent 0 9px,color-mix(in srgb,var(--gd) 80%,transparent) 9px 10px),repeating-radial-gradient(ellipse 60% 30% at 95% 92%,transparent 0 9px,color-mix(in srgb,#9BE15D 60%,var(--gd)) 9px 10px),repeating-radial-gradient(ellipse 55% 26% at 0% 78%,transparent 0 9px,color-mix(in srgb,var(--rv2) 80%,#fff) 9px 10px));opacity:.9;-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 58%,#000 82%);mask-image:linear-gradient(180deg,transparent 0,transparent 58%,#000 82%)}
+html[data-layout=superejecutivo][data-skin=prop] .panel.has-bg>.pgbg:after{background:linear-gradient(180deg,transparent 40%,color-mix(in srgb,var(--rv) 60%,transparent))}
+html[data-layout=superejecutivo][data-skin=prop] .ptitle{text-align:right}
+html[data-layout=superejecutivo][data-skin=prop] .ptitle:before,html[data-layout=superejecutivo][data-skin=prop] .ptitle:after{display:none}
+html[data-layout=superejecutivo][data-skin=prop] .ptitle h2{font-weight:700;font-size:clamp(32px,3.4vw,56px);line-height:1.04}
+html[data-layout=superejecutivo][data-skin=prop] .ptitle p{font-size:16px}
+html[data-layout=superejecutivo][data-skin=prop] .ptk .stat{border-left:0;border-right:4px solid #9BE15D;padding:2px 16px 2px 0}
+html[data-layout=superejecutivo][data-skin=prop] .ptk .lbl{text-align:right}
+html[data-layout=superejecutivo][data-skin=prop] .card,html[data-layout=superejecutivo][data-skin=prop] .obs{background:var(--rv)!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff}
+html[data-layout=superejecutivo][data-skin=prop] .card *,html[data-layout=superejecutivo][data-skin=prop] .obs *{color:#fff!important}
+html[data-layout=superejecutivo][data-skin=prop] .card.stat .num,html[data-layout=superejecutivo][data-skin=prop] .num{color:#fff!important}
+html[data-layout=superejecutivo][data-skin=prop] .tw{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html[data-layout=superejecutivo][data-skin=prop] th{background:var(--rv)!important;color:#fff!important}
+html[data-layout=superejecutivo][data-skin=prop] .bar-h{background:var(--rv)!important;color:#fff!important;border-radius:0;font-size:13px;letter-spacing:.12em;padding:10px 16px}
+html[data-layout=superejecutivo][data-skin=prop] .bar-h:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#9BE15D;margin-right:12px}
+html[data-layout=superejecutivo][data-skin=prop] .row{border-left:4px solid var(--rv);border-radius:0}
+html[data-layout=superejecutivo][data-skin=prop] .row .n{background:var(--rv);color:#fff;border-radius:0}
+html[data-layout=superejecutivo][data-skin=prop] .panel.has-bg .ptl .card{background:rgba(255,255,255,.12)!important}
+
+/* con la disposición «banda» la foto es solo la franja de arriba */
+html[data-layout=superejecutivo][data-skin=duo][data-disp=banda] .panel.has-bg>.pgbg{height:300px;bottom:auto}
+html[data-layout=superejecutivo][data-skin=duo][data-disp=banda] .panel.has-bg>.pgbg:after{clip-path:polygon(0 0,82% 0,100% 100%,0 100%)}
+html[data-layout=superejecutivo][data-skin=corp][data-disp=banda] .panel.has-bg>.pgbg{height:300px;clip-path:polygon(0 0,100% 0,100% 82%,0 100%)}
+html[data-layout=superejecutivo][data-skin=prop][data-disp=banda] .panel.active{background:#fff}

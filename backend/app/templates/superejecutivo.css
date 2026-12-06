@@ -1,0 +1,234 @@
+/* ───── SUPER EJECUTIVO: doble página clara que se voltea. Cada sección es un pliego; al cambiar, una hoja gira sobre el lomo. Flechas laterales, contador y barra para saltar de página. ───── */
+html[data-layout=superejecutivo]:root{--bg1:#E8EBF0;--bg2:#E8EBF0;--panel:#fff;--card:#fff;--border:#E1E6EE;--text:#1E2A3B;--muted:#6B7788;--head:#1B3A6B;--shadow:none;--rv:var(--navy,#1B3A6B);--rv2:var(--blue,#2B5393);--gd:var(--yellow,#C99A2E);--pg:color-mix(in srgb,var(--rv) 5%,#fff)}
+html[data-layout=superejecutivo] body{background:linear-gradient(#EEF0F4,#E3E7ED)!important;color:var(--text)}
+html[data-layout=superejecutivo] .blob,html[data-layout=superejecutivo] .hero-watermark,html[data-layout=superejecutivo] #secbg{display:none!important}
+html[data-layout=superejecutivo] .wrap{max-width:1360px;padding:0 70px 100px;counter-reset:rv}
+html[data-layout=superejecutivo] header{display:flex;align-items:center;gap:20px;padding:18px 0 4px;text-align:left}
+html[data-layout=superejecutivo] .htop{display:contents}
+html[data-layout=superejecutivo] .hlogo .logo{height:40px;width:auto}
+html[data-layout=superejecutivo] h1{flex:1;font:700 15px var(--sans);color:var(--rv);margin:0;white-space:nowrap}
+html[data-layout=superejecutivo] h1 br{display:none}
+html[data-layout=superejecutivo] h1 span{color:var(--gd);margin-left:.5em;background:none}
+html[data-layout=superejecutivo] h1 span:before{content:"·";margin-right:.5em;color:#9AA5B5}
+html[data-layout=superejecutivo] .hsub{display:none}
+html[data-layout=superejecutivo] .hbtns{order:3;display:flex;gap:6px}
+html[data-layout=superejecutivo] .theme{background:#fff;border:1px solid var(--border);color:var(--rv);border-radius:999px;font:600 12px var(--sans);padding:7px 13px;box-shadow:none}
+html[data-layout=superejecutivo] .theme:hover{background:var(--rv);color:#fff;transform:none}
+html[data-layout=superejecutivo] .navbar{position:static;background:transparent;backdrop-filter:none;border:0;box-shadow:none;margin:4px 0 0;padding:6px 0}
+html[data-layout=superejecutivo] .tabs{justify-content:center;gap:6px;flex-wrap:wrap}
+html[data-layout=superejecutivo] .tab{background:transparent;border:1px solid transparent;color:var(--muted);border-radius:999px;padding:8px 16px;font:600 13.5px var(--sans);box-shadow:none}
+html[data-layout=superejecutivo] .tab:hover{background:#fff;color:var(--rv);transform:none}
+html[data-layout=superejecutivo] .tab.active{background:var(--rv);color:#fff;box-shadow:0 6px 16px rgba(27,58,107,.25)}
+html[data-layout=superejecutivo] .prog{display:none}
+/* flechas laterales, a ambos lados del libro */
+html[data-layout=superejecutivo] .arrows{position:fixed;inset:0;display:block;pointer-events:none;z-index:45}
+html[data-layout=superejecutivo] .arrows button{pointer-events:auto;position:absolute;top:50%;width:52px;height:52px;margin-top:-26px;border-radius:50%;background:#fff;border:1px solid var(--border);color:var(--rv);font-size:24px;box-shadow:0 8px 24px rgba(30,42,59,.18);transition:transform .15s,background .15s}
+html[data-layout=superejecutivo] #prev{left:max(8px,calc(50% - 722px))}
+html[data-layout=superejecutivo] #next{right:max(8px,calc(50% - 722px))}
+html[data-layout=superejecutivo] .arrows button:hover{background:var(--rv);color:#fff;transform:scale(1.07)}
+/* el libro */
+html[data-layout=superejecutivo] .panel{counter-increment:rv}
+html[data-layout=superejecutivo] .panel:not(.active){display:block!important;position:absolute;visibility:hidden;height:0;overflow:hidden;pointer-events:none}
+html[data-layout=superejecutivo] .panel.active{position:relative;display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(90deg,var(--pg) 50%,#fff 50%);border-radius:4px;box-shadow:0 34px 80px rgba(30,42,59,.24),0 0 0 1px rgba(30,42,59,.07);margin:14px 0 0;padding:0;min-height:calc(100vh - 240px);overflow:hidden;perspective:2600px;animation:none}
+html[data-layout=superejecutivo] .panel.active:before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 56px);width:112px;background:linear-gradient(90deg,transparent,rgba(30,42,59,.09) 42%,rgba(30,42,59,.17) 50%,rgba(255,255,255,.75) 53%,transparent);pointer-events:none;z-index:4}
+/* hoja que gira sobre el lomo (adelante: de derecha a izquierda; atrás: al revés) */
+html[data-layout=superejecutivo] .panel.active:after{content:"";position:absolute;top:0;bottom:0;left:50%;right:0;background:linear-gradient(90deg,#DDE2EA,#fff 16%,#fff 84%,#F0F2F6);box-shadow:-36px 0 70px rgba(30,42,59,.22);transform-origin:0 50%;animation:rvf .9s cubic-bezier(.5,.05,.25,1) both;z-index:9;pointer-events:none}
+html[data-dir=b][data-layout=superejecutivo] .panel.active:after{left:0;right:50%;transform-origin:100% 50%;animation-name:rvb;background:linear-gradient(90deg,#F0F2F6,#fff 16%,#fff 84%,#DDE2EA);box-shadow:36px 0 70px rgba(30,42,59,.22)}
+@keyframes rvf{0%{transform:rotateY(0);opacity:1}86%{transform:rotateY(-168deg);opacity:1}100%{transform:rotateY(-180deg);opacity:0}}
+@keyframes rvb{0%{transform:rotateY(0);opacity:1}86%{transform:rotateY(168deg);opacity:1}100%{transform:rotateY(180deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){html[data-layout=superejecutivo] .panel.active:after{animation:none;opacity:0}}
+html[data-layout=superejecutivo] .panel.active>*{grid-column:2;position:relative;z-index:2;margin-left:clamp(28px,3.4vw,56px);margin-right:clamp(28px,3.4vw,56px)}
+html[data-layout=superejecutivo] .panel.active>.ptitle{grid-column:1;grid-row:1/span 80;align-self:start;position:sticky;top:20px;margin:0;padding:clamp(34px,4vw,60px);border:0}
+html[data-layout=superejecutivo] .ptitle:before{content:counter(rv,decimal-leading-zero);display:block;font:800 clamp(110px,11vw,200px)/.8 var(--sans);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px var(--rv);margin:0 0 .26em -.04em}
+html[data-layout=superejecutivo] .ptitle:after{content:"";display:block;width:64px;height:4px;background:var(--gd);border-radius:4px;margin-top:22px}
+html[data-layout=superejecutivo] .ptitle h2{font:800 clamp(30px,3.1vw,50px)/1.05 var(--sans);color:var(--rv);letter-spacing:-.02em;text-transform:none;margin:0}
+html[data-layout=superejecutivo] .ptitle p{color:var(--muted);font:500 17px/1.5 var(--sans);margin:16px 0 0}
+html[data-layout=superejecutivo] .panel.active>:nth-child(2){margin-top:clamp(30px,3.6vw,54px)}
+html[data-layout=superejecutivo] .panel.active>:last-child{margin-bottom:clamp(30px,3.6vw,54px)}
+/* contenido, claro y limpio */
+html[data-layout=superejecutivo] .card,html[data-layout=superejecutivo] .tw,html[data-layout=superejecutivo] .step,html[data-layout=superejecutivo] .tcard{background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:none!important;backdrop-filter:none}
+html[data-layout=superejecutivo] .card:hover,html[data-layout=superejecutivo] .step:hover{transform:none;border-color:var(--rv2)}
+html[data-layout=superejecutivo] .card:before,html[data-layout=superejecutivo] .card:after{display:none}
+html[data-layout=superejecutivo] .stat .num,html[data-layout=superejecutivo] .num{font:800 clamp(34px,3.4vw,56px)/1 var(--sans);letter-spacing:-.035em;color:var(--rv)!important;text-shadow:none!important;white-space:nowrap}
+html[data-layout=superejecutivo] .num.long{font-size:clamp(24px,2.3vw,38px)}
+html[data-layout=superejecutivo] .stat .lbl{display:block;margin-top:8px;color:var(--muted);font:600 13px/1.4 var(--sans)}
+html[data-layout=superejecutivo] .bar-h{background:transparent;color:var(--rv);border:0;border-bottom:2px solid var(--gd);border-radius:0;padding:0 0 8px;margin:30px 0 8px;font:800 13px var(--sans);letter-spacing:.16em;display:block}
+html[data-layout=superejecutivo] .evh{display:flex;justify-content:space-between;color:var(--muted);font:700 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:8px 2px;border:0;background:none}
+html[data-layout=superejecutivo] .rows{background:transparent!important;border:0;box-shadow:none}
+html[data-layout=superejecutivo] .row{background:#fff!important;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;padding:18px 20px;box-shadow:none}
+html[data-layout=superejecutivo] .row:hover{transform:none;border-color:var(--rv2)}
+html[data-layout=superejecutivo] .row .n{background:var(--rv);color:#fff;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font:800 16px var(--sans);box-shadow:none}
+html[data-layout=superejecutivo] .row .t{font:800 18px/1.25 var(--sans);color:var(--rv)}
+html[data-layout=superejecutivo] .row p{color:#3B4658;font-size:15.5px;line-height:1.5}
+html[data-layout=superejecutivo] .row .ev{color:var(--rv);background:rgba(201,154,46,.12);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;align-self:start}
+html[data-layout=superejecutivo] table{background:transparent}
+html[data-layout=superejecutivo] th{background:var(--rv);color:#fff;font:700 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;border:0}
+html[data-layout=superejecutivo] tr:nth-child(even) td{background:var(--pg)}
+html[data-layout=superejecutivo] td{border-bottom:1px solid var(--border);color:var(--text)}
+html[data-layout=superejecutivo] .sbtn,html[data-layout=superejecutivo] .lbtn,html[data-layout=superejecutivo] .fbtn{background:#fff;border:1px solid var(--border);color:var(--rv);border-radius:999px;box-shadow:none}
+html[data-layout=superejecutivo] .sbtn.on,html[data-layout=superejecutivo] .sbtn:hover,html[data-layout=superejecutivo] .lbtn:hover{background:var(--rv);color:#fff;border-color:var(--rv)}
+html[data-layout=superejecutivo] .bar{background:#E3E8EF;border-radius:99px}
+html[data-layout=superejecutivo] .bar i{border-radius:99px}
+html[data-layout=superejecutivo] footer{color:var(--muted);border:0}
+/* portada (Inicio): título y cifras a la izquierda, grupos a la derecha */
+html[data-layout=superejecutivo] #p-inicio.active>.hero{grid-column:1;grid-row:1/span 80;align-self:start;position:sticky;top:20px;margin:0;border-radius:0;background:transparent!important;box-shadow:none;padding:clamp(34px,4vw,60px);color:var(--text)}
+html[data-layout=superejecutivo] .hero:before,html[data-layout=superejecutivo] .hero:after{display:none}
+html[data-layout=superejecutivo] .hero small{display:inline-block;color:var(--gd);font:800 12px var(--sans);letter-spacing:.2em;margin-bottom:18px}
+html[data-layout=superejecutivo] .hero h2{font:800 clamp(38px,4.2vw,70px)/1 var(--sans);letter-spacing:-.035em;color:var(--rv);margin:0 0 14px}
+html[data-layout=superejecutivo] .hero p{color:var(--muted);font:500 17px var(--sans)}
+html[data-layout=superejecutivo] .hero-qr{position:static;display:inline-block;background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px;margin-top:18px}
+html[data-layout=superejecutivo] .hstats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+html[data-layout=superejecutivo] .hstat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+html[data-layout=superejecutivo] .hstat .num{color:var(--rv)!important;font-size:clamp(30px,2.8vw,46px)}
+html[data-layout=superejecutivo] .hstat .lbl,html[data-layout=superejecutivo] .hstat small{color:var(--muted);font:600 13px/1.35 var(--sans);letter-spacing:0;text-transform:none;background:none;padding:0}
+html[data-layout=superejecutivo] #homeCards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px}
+html[data-layout=superejecutivo] #homeCards .gcard{padding:20px 20px 16px;cursor:pointer}
+html[data-layout=superejecutivo] #homeCards .gcard:before{display:inline-grid;content:attr(data-n);position:static;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--rv);color:#fff;font:800 13px var(--sans);margin-bottom:12px}
+html[data-layout=superejecutivo] #homeCards .gcard h3{font:800 18px/1.2 var(--sans);color:var(--rv);margin:0 0 12px}
+html[data-layout=superejecutivo] #homeCards .gcard .go{color:var(--gd);font:800 13px var(--sans)}
+html[data-layout=superejecutivo] #homeCards .gcard .stat .num{font-size:clamp(26px,2.4vw,38px)}
+html[data-layout=superejecutivo] #homeCards .gcard .stat .num.long{font-size:clamp(20px,1.8vw,28px)}
+/* barra inferior: contador, salto de página y pantalla completa */
+#rvbar{display:none}
+html[data-layout=superejecutivo] #rvbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:min(620px,92vw);background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-radius:999px;padding:8px 10px 8px 22px;box-shadow:0 10px 34px rgba(30,42,59,.22);z-index:60}
+html[data-layout=superejecutivo] #rvbar .rvn{font:800 14px var(--sans);color:var(--rv);font-variant-numeric:tabular-nums;white-space:nowrap}
+html[data-layout=superejecutivo] #rvbar input{flex:1;appearance:none;-webkit-appearance:none;height:6px;border-radius:6px;background:#DDE3EB;outline:none;cursor:pointer;margin:0}
+html[data-layout=superejecutivo] #rvbar input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--rv);border:3px solid #fff;box-shadow:0 2px 8px rgba(30,42,59,.35)}
+html[data-layout=superejecutivo] #rvbar input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--rv);border:3px solid #fff}
+html[data-layout=superejecutivo] #rvbar button{width:36px;height:36px;border-radius:50%;border:0;background:#EEF1F6;color:var(--rv);font-size:16px;cursor:pointer}
+html[data-layout=superejecutivo] #rvbar button:hover{background:var(--rv);color:#fff}
+@media(max-width:959px){html[data-layout=superejecutivo] .wrap{padding:0 14px 90px}html[data-layout=superejecutivo] .panel.active{display:block;background:#fff}html[data-layout=superejecutivo] .panel.active:before,html[data-layout=superejecutivo] .panel.active:after{display:none}html[data-layout=superejecutivo] .panel.active>.ptitle,html[data-layout=superejecutivo] #p-inicio.active>.hero{position:static;background:var(--pg);margin:0 0 18px}html[data-layout=superejecutivo] .arrows{display:none}}
+html[data-layout=superejecutivo] #p-inicio.active>.hero{display:flex;flex-direction:column;align-items:flex-start}
+html[data-layout=superejecutivo] .hero-qr{order:9}
+html[data-layout=superejecutivo] .hstats{width:100%}
+html[data-layout=superejecutivo] #homeCards .gcard .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+html[data-layout=superejecutivo] #homeCards .gcard .grid>.stat .lbl{font-size:11.5px;overflow-wrap:break-word}
+html[data-layout=superejecutivo] #homeCards .gcard .grid>.stat .num{font-size:clamp(22px,2vw,32px)}
+html[data-layout=superejecutivo] #p-inicio.active .hero-qr{position:relative!important;inset:auto!important;right:auto!important;top:auto!important;order:9;margin-top:22px}
+html[data-layout=superejecutivo] #homeCards .gcard .grid{grid-template-columns:1fr!important;gap:6px}
+html[data-layout=superejecutivo] #homeCards .gcard .grid>.stat,html[data-layout=superejecutivo] #homeCards .gcard>.stat{display:flex;align-items:baseline;gap:10px;margin:0;padding:0}
+html[data-layout=superejecutivo] #homeCards .gcard .stat .lbl{margin:0;font-size:13px;overflow-wrap:normal}
+html[data-layout=superejecutivo] #homeCards .gcard .stat .num{font-size:clamp(22px,2vw,30px);flex:none}
+html[data-layout=superejecutivo] #homeCards .gcard .stat .num.long{font-size:clamp(20px,1.7vw,26px)}
+html[data-layout=superejecutivo] .hero-qr,html[data-layout=superejecutivo] .hero-qr:hover{transform:none!important}
+html[data-layout=superejecutivo] #homeCards .gcard .stat:has(.num.long){display:block}
+html[data-layout=superejecutivo] #homeCards .gcard .stat:has(.num.long) .lbl{display:block;margin-top:4px}
+
+/* ── formas propias de Super ejecutivo: cifras con filete dorado, avisos tipo cita, tablas azul marino ── */
+html[data-layout=superejecutivo] .card.stat{background:transparent!important;border:0!important;border-left:4px solid var(--gd)!important;border-radius:0!important;padding:4px 0 4px 18px!important}
+html[data-layout=superejecutivo] .card.win{background:#FBF5E6!important;border:0!important;border-left:5px solid var(--gd)!important;border-radius:0 14px 14px 0!important;box-shadow:none!important}
+html[data-layout=superejecutivo] .card.win h3{color:var(--rv)!important}
+html[data-layout=superejecutivo] .obs{background:var(--pg)!important;border:0!important;border-radius:14px!important;box-shadow:none!important}
+html[data-layout=superejecutivo] h3.st{color:var(--rv);font-weight:800;display:flex;align-items:center;gap:12px}
+html[data-layout=superejecutivo] h3.st:before{content:"";width:22px;height:3px;background:var(--gd);border-radius:3px}
+html[data-layout=superejecutivo] .tw{border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+html[data-layout=superejecutivo] .bar i{background:linear-gradient(90deg,var(--rv),var(--gd))!important}
+
+/* ── reacomodo compacto: la página derecha gana ancho (el lomo pasa al 38 %), fichas en columnas y tablas apretadas para hacer menos scroll ── */
+html[data-layout=superejecutivo]{--sp:38%}
+html[data-layout=superejecutivo] .panel.active{grid-template-columns:var(--sp) minmax(0,1fr);background:linear-gradient(90deg,var(--pg) var(--sp),#fff var(--sp))}
+html[data-layout=superejecutivo] .panel.active:before{left:calc(var(--sp) - 56px)}
+html[data-layout=superejecutivo] .panel.active:after{left:var(--sp)}
+html[data-dir=b][data-layout=superejecutivo] .panel.active:after{left:0;right:calc(100% - var(--sp))}
+html[data-layout=superejecutivo] .panel.active>*{margin-left:clamp(22px,2.4vw,40px);margin-right:clamp(22px,2.4vw,40px)}
+html[data-layout=superejecutivo] .panel.active>.ptitle{padding:clamp(28px,3vw,46px)}
+html[data-layout=superejecutivo] .ptitle:before{font-size:clamp(90px,8.5vw,150px)}
+html[data-layout=superejecutivo] .ptitle h2{font-size:clamp(26px,2.5vw,40px)}
+html[data-layout=superejecutivo] .p-plants,html[data-layout=superejecutivo] .p-ind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px;margin:0 0 14px}
+html[data-layout=superejecutivo] .p-ind .card.win{grid-column:span 1}
+html[data-layout=superejecutivo] .grid{gap:12px 18px}
+html[data-layout=superejecutivo] .card{padding:14px 16px}
+html[data-layout=superejecutivo] .card.stat{padding:2px 0 2px 14px!important}
+html[data-layout=superejecutivo] .stat .num,html[data-layout=superejecutivo] .num{font-size:clamp(28px,2.7vw,44px)}
+html[data-layout=superejecutivo] .num.long{font-size:clamp(20px,1.8vw,30px)}
+html[data-layout=superejecutivo] .legend .num{font-size:clamp(22px,2vw,32px)}
+html[data-layout=superejecutivo] .stat .lbl{font-size:12.5px;margin-top:4px}
+html[data-layout=superejecutivo] .grid.g2,html[data-layout=superejecutivo] .grid.sec{gap:14px 24px}
+html[data-layout=superejecutivo] th{padding:8px 12px;font-size:11px}
+html[data-layout=superejecutivo] td{padding:8px 12px;font-size:13.5px}
+html[data-layout=superejecutivo] .row{padding:12px 16px;margin-bottom:8px;gap:14px}
+html[data-layout=superejecutivo] .row .t{font-size:16px}
+html[data-layout=superejecutivo] .row p{font-size:14px;line-height:1.45}
+html[data-layout=superejecutivo] .bar-h{margin:20px 0 6px}
+html[data-layout=superejecutivo] h3.st{margin:14px 0 8px}
+html[data-layout=superejecutivo] .checks li,html[data-layout=superejecutivo] .plain li{font-size:14px;margin:6px 0}
+@media(max-width:1180px){html[data-layout=superejecutivo] .p-plants,html[data-layout=superejecutivo] .p-ind{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html[data-layout=superejecutivo] .grid.g2.sec,html[data-layout=superejecutivo] .grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start}
+html[data-layout=superejecutivo] .p-ind{align-items:start}
+html[data-layout=superejecutivo] .p-ind .card.stat{padding-bottom:6px!important}
+html[data-layout=superejecutivo] .p-plants{align-items:start}
+@media(max-width:1180px){html[data-layout=superejecutivo] .grid.g2.sec,html[data-layout=superejecutivo] .grid.g2{grid-template-columns:1fr!important}}
+html[data-layout=superejecutivo] .grid.g2.sec{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)!important}
+html[data-layout=superejecutivo] .tw{overflow-x:auto}
+html[data-layout=superejecutivo] .tw table{width:100%}
+html[data-layout=superejecutivo] .tw th,html[data-layout=superejecutivo] .tw td{padding:7px 8px;font-size:12.5px}
+html[data-layout=superejecutivo] .tw td:first-child,html[data-layout=superejecutivo] .tw td:last-child,html[data-layout=superejecutivo] .tw th{white-space:nowrap}
+html[data-layout=superejecutivo] .tw .pc{min-width:96px}
+html[data-layout=superejecutivo] .tw th{white-space:normal;line-height:1.2}
+
+/* ── página del título como portada de revista: cifras clave grandes y, si la sección tiene foto de fondo, foto + degradado ocupando esa página ── */
+html[data-layout=superejecutivo] .ptk{display:grid;gap:18px;margin-top:30px}
+html[data-layout=superejecutivo] .ptk .stat{display:block;border-left:4px solid var(--gd);padding:2px 0 2px 16px;background:none}
+html[data-layout=superejecutivo] .ptk .num{display:block;font:800 clamp(34px,3.4vw,56px)/1 var(--sans);letter-spacing:-.03em;color:var(--rv)!important}
+html[data-layout=superejecutivo] .ptk .num.long{font-size:clamp(24px,2.3vw,36px)}
+html[data-layout=superejecutivo] .ptk .lbl{display:block;margin-top:6px;font:600 13px/1.35 var(--sans);color:var(--muted)}
+html[data-layout=superejecutivo] .panel.has-bg>.pgbg{right:auto!important;width:var(--sp)}
+html[data-layout=superejecutivo] .panel.has-bg>.pgbg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--rv) 55%,transparent),color-mix(in srgb,var(--rv) 94%,#000))}
+html[data-layout=superejecutivo] .panel.has-bg .ptitle:before{-webkit-text-stroke-color:#fff}
+html[data-layout=superejecutivo] .panel.has-bg .ptitle h2,html[data-layout=superejecutivo] .panel.has-bg .ptk .num{color:#fff!important}
+html[data-layout=superejecutivo] .panel.has-bg .ptitle p,html[data-layout=superejecutivo] .panel.has-bg .ptk .lbl{color:rgba(255,255,255,.82)}
+html[data-layout=superejecutivo] .panel.has-bg .ptitle:after{background:var(--gd)}
+html[data-layout=superejecutivo] .panel.has-bg.active>:nth-child(3){margin-top:clamp(30px,3.6vw,54px)}
+
+/* foto por defecto de las páginas de título (una sola copia, como variable) y casillas que el usuario pone en la página izquierda */
+html[data-layout=superejecutivo] .pgdef .pgi{background-image:var(--pgphoto);background-size:cover;background-position:center;opacity:.9}
+html[data-layout=superejecutivo] .ptl{display:grid;gap:14px;margin-top:26px}
+html[data-layout=superejecutivo] .ptl:empty{display:none}
+html[data-layout=superejecutivo] .panel.has-bg .ptl .card,html[data-layout=superejecutivo] .panel.has-bg .ptl .tw,html[data-layout=superejecutivo] .panel.has-bg .ptl .obs{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.28)!important;color:#fff;backdrop-filter:blur(6px)}
+html[data-layout=superejecutivo] .panel.has-bg .ptl *{color:#fff!important}
+html[data-layout=superejecutivo] .panel.has-bg .ptl th{background:rgba(255,255,255,.18)!important}
+
+/* ===== 5 DISPOSICIONES (theme.se_disposicion) ===== */
+/* equilibrado: título y contenido a partes iguales */
+html[data-layout=superejecutivo][data-disp=equilibrado]{--sp:50%}
+/* estrecho: título angosto, contenido ancho con casillas en 4 columnas */
+html[data-layout=superejecutivo][data-disp=estrecho]{--sp:27%}
+html[data-layout=superejecutivo][data-disp=estrecho] .ptitle:before{font-size:clamp(64px,6vw,100px)}
+html[data-layout=superejecutivo][data-disp=estrecho] .ptitle h2{font-size:clamp(22px,2vw,32px)}
+html[data-layout=superejecutivo][data-disp=estrecho] .ptitle p{font-size:14px}
+html[data-layout=superejecutivo][data-disp=estrecho] .ptk .num{font-size:clamp(26px,2.4vw,40px)}
+html[data-layout=superejecutivo][data-disp=estrecho] .p-plants,html[data-layout=superejecutivo][data-disp=estrecho] .p-ind{grid-template-columns:repeat(4,minmax(0,1fr))}
+/* invertido: contenido a la izquierda, título a la derecha */
+html[data-layout=superejecutivo][data-disp=invertido] .panel.active{grid-template-columns:minmax(0,1fr) var(--sp);background:linear-gradient(90deg,#fff calc(100% - var(--sp)),var(--pg) calc(100% - var(--sp)))}
+html[data-layout=superejecutivo][data-disp=invertido] .panel.active>*{grid-column:1}
+html[data-layout=superejecutivo][data-disp=invertido] .panel.active>.ptitle{grid-column:2}
+html[data-layout=superejecutivo][data-disp=invertido] .panel.active:before{left:auto;right:calc(var(--sp) - 56px)}
+html[data-layout=superejecutivo][data-disp=invertido] .panel.active:after{left:0;right:var(--sp);transform-origin:100% 50%;animation-name:rvb;background:linear-gradient(90deg,#F0F2F6,#fff 16%,#fff 84%,#DDE2EA);box-shadow:36px 0 70px rgba(30,42,59,.22)}
+html[data-layout=superejecutivo][data-disp=invertido] .panel.has-bg>.pgbg{right:0!important;left:auto!important}
+/* banda: título como franja a lo ancho y el contenido debajo */
+html[data-layout=superejecutivo][data-disp=banda] .panel.active{grid-template-columns:minmax(0,1fr);background:#fff}
+html[data-layout=superejecutivo][data-disp=banda] .panel.active>*{grid-column:1}
+html[data-layout=superejecutivo][data-disp=banda] .panel.active:before{display:none}
+html[data-layout=superejecutivo][data-disp=banda] .panel.active:after{left:0;right:0}
+html[data-layout=superejecutivo][data-disp=banda] .panel.active>.ptitle{grid-row:auto;position:relative;top:0;display:flex;align-items:center;gap:36px;min-height:300px;margin:0;padding:28px clamp(28px,3.4vw,56px);background:var(--pg)}
+html[data-layout=superejecutivo][data-disp=banda] .panel.has-bg>.ptitle{background:transparent}
+html[data-layout=superejecutivo][data-disp=banda] .ptitle:after{display:none}
+html[data-layout=superejecutivo][data-disp=banda] .ptitle:before{font-size:clamp(70px,7vw,120px);flex:none}
+html[data-layout=superejecutivo][data-disp=banda] .ptitle>div{display:block;width:100%;max-width:760px}
+html[data-layout=superejecutivo][data-disp=banda] .ptitle>div>:is(h2,p){grid-column:1}
+html[data-layout=superejecutivo][data-disp=banda] .ptk{display:none}
+html[data-layout=superejecutivo][data-disp=banda] .ptl{grid-column:1/-1}
+html[data-layout=superejecutivo][data-disp=banda] .panel.has-bg>.pgbg{width:100%!important;bottom:auto;height:300px}
+html[data-layout=superejecutivo][data-disp=banda] .panel.active>:not(.ptitle):not(.pgbg){margin-top:22px}
+
+html[data-layout=superejecutivo] .hbtns{--tb-bg:#fff;--tb-line:var(--border);--tb-fg:var(--rv);--tb-acc:var(--rv);--tb-accfg:#fff}
+
+/* Inicio: la foto de las demás páginas de título también cubre la columna izquierda (no aplica en «banda») */
+html[data-layout=superejecutivo]:not([data-disp=banda]) #p-inicio.has-bg>.pgbg{top:0;bottom:0;height:auto;clip-path:none}
+html[data-layout=superejecutivo]:not([data-disp=banda]) #p-inicio.has-bg>.pgbg:after{clip-path:none;background:linear-gradient(180deg,color-mix(in srgb,var(--rv) 55%,transparent),color-mix(in srgb,var(--rv) 94%,#000))}
+html[data-layout=superejecutivo]:not([data-disp=banda]) #p-inicio.has-bg>.hero>:is(h2,p){color:#fff!important}
+html[data-layout=superejecutivo]:not([data-disp=banda]) #p-inicio.has-bg>.hero>p{color:rgba(255,255,255,.85)!important}
+html[data-layout=superejecutivo]:not([data-disp=banda]) #p-inicio.has-bg>.hero .hstats *{color:#fff!important}
+html[data-layout=superejecutivo]:not([data-disp=banda]) #p-inicio.has-bg>.hero .hstats .hstat{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.28)!important;backdrop-filter:blur(6px)}
+html[data-layout=superejecutivo]:not([data-disp=banda]) #p-inicio.has-bg>.hero small{color:color-mix(in srgb,var(--gd) 55%,#fff)}
+html[data-layout=superejecutivo][data-disp=banda] #p-inicio.has-bg>.pgbg{display:none}

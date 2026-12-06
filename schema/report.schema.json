@@ -32,6 +32,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -157,6 +169,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -299,6 +345,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -424,6 +482,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -509,6 +601,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -634,6 +738,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -787,8 +925,9 @@
    "title": "Alert",
    "type": "object"
   },
-  "Budget": {
+  "BannerBlock": {
    "additionalProperties": false,
+   "description": "Banner de sección: foto grande con rótulo, título (con parte resaltada), subtítulo y cifras; greca dorada animada y barra tricolor al pie.\nEl título es el campo Título; «accent» es la parte final que sale en amarillo.",
    "properties": {
     "id": {
      "anyOf": [
@@ -818,6 +957,18 @@
      "default": false,
      "title": "Hidden",
      "type": "boolean"
+    },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
     },
     "locked": {
      "default": false,
@@ -944,6 +1095,341 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
+    },
+    "embed": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Media"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "embed_pos": {
+     "default": "bottom",
+     "enum": [
+      "top",
+      "bottom",
+      "left",
+      "right"
+     ],
+     "title": "Embed Pos",
+     "type": "string"
+    },
+    "type": {
+     "const": "banner",
+     "default": "banner",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "accent": {
+     "default": "",
+     "title": "Accent",
+     "type": "string"
+    },
+    "subtitle": {
+     "default": "",
+     "title": "Subtitle",
+     "type": "string"
+    },
+    "image": {
+     "default": "",
+     "title": "Image",
+     "type": "string"
+    },
+    "counters": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/BannerCount"
+     },
+     "title": "Counters",
+     "type": "array"
+    },
+    "greca": {
+     "default": true,
+     "title": "Greca",
+     "type": "boolean"
+    },
+    "tricolor": {
+     "default": true,
+     "title": "Tricolor",
+     "type": "boolean"
+    }
+   },
+   "title": "BannerBlock",
+   "type": "object"
+  },
+  "BannerCount": {
+   "additionalProperties": false,
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "integer"
+      },
+      {
+       "type": "number"
+      }
+     ],
+     "default": 0,
+     "title": "Value"
+    },
+    "label": {
+     "default": "",
+     "title": "Label",
+     "type": "string"
+    }
+   },
+   "title": "BannerCount",
+   "type": "object"
+  },
+  "Budget": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Id"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Title"
+    },
+    "hidden": {
+     "default": false,
+     "title": "Hidden",
+     "type": "boolean"
+    },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
+    "locked": {
+     "default": false,
+     "title": "Locked",
+     "type": "boolean"
+    },
+    "span": {
+     "default": "full",
+     "enum": [
+      "full",
+      "1/2",
+      "1/3",
+      "2/3",
+      "1/4",
+      "3/4"
+     ],
+     "title": "Span",
+     "type": "string"
+    },
+    "bg": {
+     "default": "",
+     "pattern": "^(#[0-9a-fA-F]{6})?$",
+     "title": "Bg",
+     "type": "string"
+    },
+    "fg": {
+     "default": "",
+     "pattern": "^(#[0-9a-fA-F]{6})?$",
+     "title": "Fg",
+     "type": "string"
+    },
+    "tints": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Tint"
+     },
+     "title": "Tints",
+     "type": "array"
+    },
+    "font": {
+     "default": "",
+     "enum": [
+      "",
+      "public",
+      "sistema",
+      "georgia",
+      "verdana",
+      "trebuchet",
+      "mono"
+     ],
+     "title": "Font",
+     "type": "string"
+    },
+    "look": {
+     "default": "",
+     "enum": [
+      "",
+      "solido",
+      "degradado",
+      "verde",
+      "alerta",
+      "oscuro",
+      "oceano",
+      "atardecer",
+      "aurora",
+      "bosque",
+      "vino",
+      "grafito",
+      "bronce",
+      "medianoche",
+      "neon",
+      "blueprint",
+      "acento",
+      "miel",
+      "arena",
+      "postit",
+      "suave",
+      "dorado",
+      "menta",
+      "rosado",
+      "hielo",
+      "burbuja",
+      "borde",
+      "cinta",
+      "tapa",
+      "doble",
+      "punteado",
+      "esquinas",
+      "cabecera",
+      "subrayado",
+      "derecha",
+      "sello",
+      "minimal",
+      "cristal",
+      "rayas",
+      "puntos",
+      "papel",
+      "sombra",
+      "glow"
+     ],
+     "title": "Look",
+     "type": "string"
+    },
+    "num_color": {
+     "default": "",
+     "pattern": "^(#[0-9a-fA-F]{6})?$",
+     "title": "Num Color",
+     "type": "string"
+    },
+    "escala": {
+     "default": 100,
+     "maximum": 250,
+     "minimum": 50,
+     "title": "Escala",
+     "type": "integer"
+    },
+    "text_align": {
+     "default": "",
+     "enum": [
+      "",
+      "left",
+      "center",
+      "right"
+     ],
+     "title": "Text Align",
+     "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -1058,6 +1544,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -1183,6 +1681,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -1268,6 +1800,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -1393,6 +1937,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -1470,6 +2048,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -1595,6 +2185,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -1681,6 +2305,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -1806,6 +2442,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -2188,6 +2858,80 @@
    "title": "ExtraHomeCard",
    "type": "object"
   },
+  "Fondo": {
+   "additionalProperties": false,
+   "description": "Fondo de una página: foto con opacidad y un degradado encima.",
+   "properties": {
+    "src": {
+     "default": "",
+     "title": "Src",
+     "type": "string"
+    },
+    "opacidad": {
+     "default": 40,
+     "maximum": 100,
+     "minimum": 0,
+     "title": "Opacidad",
+     "type": "integer"
+    },
+    "desenfoque": {
+     "default": 0,
+     "maximum": 30,
+     "minimum": 0,
+     "title": "Desenfoque",
+     "type": "integer"
+    },
+    "posicion": {
+     "default": "center",
+     "enum": [
+      "center",
+      "top",
+      "bottom",
+      "left",
+      "right"
+     ],
+     "title": "Posicion",
+     "type": "string"
+    },
+    "ajuste": {
+     "default": "cover",
+     "enum": [
+      "cover",
+      "contain"
+     ],
+     "title": "Ajuste",
+     "type": "string"
+    },
+    "color1": {
+     "default": "",
+     "pattern": "^(#[0-9a-fA-F]{6})?$",
+     "title": "Color1",
+     "type": "string"
+    },
+    "color2": {
+     "default": "",
+     "pattern": "^(#[0-9a-fA-F]{6})?$",
+     "title": "Color2",
+     "type": "string"
+    },
+    "angulo": {
+     "default": 180,
+     "maximum": 360,
+     "minimum": 0,
+     "title": "Angulo",
+     "type": "integer"
+    },
+    "opacidad_degradado": {
+     "default": 70,
+     "maximum": 100,
+     "minimum": 0,
+     "title": "Opacidad Degradado",
+     "type": "integer"
+    }
+   },
+   "title": "Fondo",
+   "type": "object"
+  },
   "Gallery": {
    "additionalProperties": false,
    "properties": {
@@ -2219,6 +2963,18 @@
      "default": false,
      "title": "Hidden",
      "type": "boolean"
+    },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
     },
     "locked": {
      "default": false,
@@ -2345,6 +3101,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -2449,6 +3239,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -2575,6 +3377,40 @@
      "title": "Text Align",
      "type": "string"
     },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
+    },
     "embed": {
      "anyOf": [
       {
@@ -2622,6 +3458,7 @@
          "activities": "#/$defs/Activities",
          "agenda": "#/$defs/AgendaBlock",
          "agreement": "#/$defs/Agreement",
+         "banner": "#/$defs/BannerBlock",
          "budget": "#/$defs/Budget",
          "calendar": "#/$defs/CalendarBlock",
          "callout": "#/$defs/Callout",
@@ -2742,6 +3579,9 @@
         },
         {
          "$ref": "#/$defs/HtmlBlock"
+        },
+        {
+         "$ref": "#/$defs/BannerBlock"
         }
        ]
       },
@@ -2789,6 +3629,18 @@
      "default": false,
      "title": "Hidden",
      "type": "boolean"
+    },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
     },
     "locked": {
      "default": false,
@@ -2916,6 +3768,40 @@
      "title": "Text Align",
      "type": "string"
     },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
+    },
     "embed": {
      "anyOf": [
       {
@@ -2952,6 +3838,7 @@
         "activities": "#/$defs/Activities",
         "agenda": "#/$defs/AgendaBlock",
         "agreement": "#/$defs/Agreement",
+        "banner": "#/$defs/BannerBlock",
         "budget": "#/$defs/Budget",
         "calendar": "#/$defs/CalendarBlock",
         "callout": "#/$defs/Callout",
@@ -3072,6 +3959,9 @@
        },
        {
         "$ref": "#/$defs/HtmlBlock"
+       },
+       {
+        "$ref": "#/$defs/BannerBlock"
        }
       ]
      },
@@ -3084,7 +3974,7 @@
   },
   "Heading": {
    "additionalProperties": false,
-   "description": "Solo un título de sección (usa el campo Título).",
+   "description": "Un título suelto, para encabezar un grupo de casillas en cualquier página (usa el campo Título).",
    "properties": {
     "id": {
      "anyOf": [
@@ -3114,6 +4004,18 @@
      "default": false,
      "title": "Hidden",
      "type": "boolean"
+    },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
     },
     "locked": {
      "default": false,
@@ -3241,6 +4143,40 @@
      "title": "Text Align",
      "type": "string"
     },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
+    },
     "embed": {
      "anyOf": [
       {
@@ -3268,6 +4204,76 @@
      "default": "heading",
      "title": "Type",
      "type": "string"
+    },
+    "kicker": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Kicker"
+    },
+    "subtitle": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Subtitle"
+    },
+    "size": {
+     "anyOf": [
+      {
+       "enum": [
+        "grande",
+        "mediano",
+        "pequeno"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Size"
+    },
+    "align": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Align"
+    },
+    "line": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Line"
     }
    },
    "title": "Heading",
@@ -3360,6 +4366,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -3485,6 +4503,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -3602,6 +4654,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -3727,6 +4791,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -3854,6 +4952,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -3979,6 +5089,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -4196,6 +5340,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -4322,6 +5478,40 @@
      "title": "Text Align",
      "type": "string"
     },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
+    },
     "embed": {
      "anyOf": [
       {
@@ -4422,7 +5612,15 @@
       "layout": "clasico",
       "look": "institucional",
       "cover": "foto",
+      "identidad": "",
       "palace_url": "",
+      "ancho": "estandar",
+      "intros_seccion": true,
+      "red_fondo": true,
+      "variante": "estandar",
+      "se_disposicion": "pliego",
+      "titulo_foto": "",
+      "flipbook": false,
       "home": "clasico",
       "logo_dark": "",
       "logo_light": "",
@@ -4569,6 +5767,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -4694,6 +5904,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -4802,6 +6046,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -4927,6 +6183,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -5032,6 +6322,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -5157,6 +6459,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -5250,6 +6586,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -5375,6 +6723,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -5516,6 +6898,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -5642,6 +7036,40 @@
      "title": "Text Align",
      "type": "string"
     },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
+    },
     "embed": {
      "anyOf": [
       {
@@ -5719,6 +7147,7 @@
         "activities": "#/$defs/Activities",
         "agenda": "#/$defs/AgendaBlock",
         "agreement": "#/$defs/Agreement",
+        "banner": "#/$defs/BannerBlock",
         "budget": "#/$defs/Budget",
         "calendar": "#/$defs/CalendarBlock",
         "callout": "#/$defs/Callout",
@@ -5839,6 +7268,9 @@
        },
        {
         "$ref": "#/$defs/HtmlBlock"
+       },
+       {
+        "$ref": "#/$defs/BannerBlock"
        }
       ]
      },
@@ -5881,6 +7313,18 @@
      "default": false,
      "title": "Hidden",
      "type": "boolean"
+    },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
     },
     "locked": {
      "default": false,
@@ -6007,6 +7451,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -6185,6 +7663,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -6310,6 +7800,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -6479,6 +8003,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -6604,6 +8140,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -6735,6 +8305,75 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "fondo": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Fondo"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "intro_corta": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Intro Corta"
+    },
+    "fondo_anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "red",
+        "neuronal",
+        "malla",
+        "ondas",
+        "pulsos",
+        "lineas",
+        "hexagonos",
+        "ninguna"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Fondo Anim"
+    },
+    "intro_foto": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Intro Foto"
+    },
+    "cifras_titulo": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Cifras Titulo"
+    },
     "home": {
      "anyOf": [
       {
@@ -6754,6 +8393,7 @@
         "activities": "#/$defs/Activities",
         "agenda": "#/$defs/AgendaBlock",
         "agreement": "#/$defs/Agreement",
+        "banner": "#/$defs/BannerBlock",
         "budget": "#/$defs/Budget",
         "calendar": "#/$defs/CalendarBlock",
         "callout": "#/$defs/Callout",
@@ -6874,6 +8514,9 @@
        },
        {
         "$ref": "#/$defs/HtmlBlock"
+       },
+       {
+        "$ref": "#/$defs/BannerBlock"
        }
       ]
      },
@@ -7093,6 +8736,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -7218,6 +8873,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -7339,6 +9028,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -7464,6 +9165,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -7584,6 +9319,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -7710,6 +9457,40 @@
      "title": "Text Align",
      "type": "string"
     },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
+    },
     "embed": {
      "anyOf": [
       {
@@ -7787,6 +9568,7 @@
         "activities": "#/$defs/Activities",
         "agenda": "#/$defs/AgendaBlock",
         "agreement": "#/$defs/Agreement",
+        "banner": "#/$defs/BannerBlock",
         "budget": "#/$defs/Budget",
         "calendar": "#/$defs/CalendarBlock",
         "callout": "#/$defs/Callout",
@@ -7907,6 +9689,9 @@
        },
        {
         "$ref": "#/$defs/HtmlBlock"
+       },
+       {
+        "$ref": "#/$defs/BannerBlock"
        }
       ]
      },
@@ -7940,6 +9725,7 @@
         "activities": "#/$defs/Activities",
         "agenda": "#/$defs/AgendaBlock",
         "agreement": "#/$defs/Agreement",
+        "banner": "#/$defs/BannerBlock",
         "budget": "#/$defs/Budget",
         "calendar": "#/$defs/CalendarBlock",
         "callout": "#/$defs/Callout",
@@ -8060,6 +9846,9 @@
        },
        {
         "$ref": "#/$defs/HtmlBlock"
+       },
+       {
+        "$ref": "#/$defs/BannerBlock"
        }
       ]
      },
@@ -8147,6 +9936,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -8272,6 +10073,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [
@@ -8372,6 +10207,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -8498,6 +10345,40 @@
      "title": "Text Align",
      "type": "string"
     },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
+    },
     "embed": {
      "anyOf": [
       {
@@ -8568,7 +10449,16 @@
       "lateral",
       "editorial",
       "tablero",
-      "continuo"
+      "continuo",
+      "ejecutivo",
+      "libro",
+      "cartilla",
+      "resumen",
+      "trend",
+      "superejecutivo",
+      "superejecutivo2",
+      "superejecutivo3",
+      "superejecutivo4"
      ],
      "title": "Layout",
      "type": "string"
@@ -8599,10 +10489,75 @@
      "title": "Cover",
      "type": "string"
     },
+    "identidad": {
+     "default": "",
+     "enum": [
+      "",
+      "piedra",
+      "moderno"
+     ],
+     "title": "Identidad",
+     "type": "string"
+    },
     "palace_url": {
      "default": "",
      "title": "Palace Url",
      "type": "string"
+    },
+    "ancho": {
+     "default": "estandar",
+     "enum": [
+      "estandar",
+      "amplio",
+      "extra",
+      "completo"
+     ],
+     "title": "Ancho",
+     "type": "string"
+    },
+    "intros_seccion": {
+     "default": true,
+     "title": "Intros Seccion",
+     "type": "boolean"
+    },
+    "red_fondo": {
+     "default": true,
+     "title": "Red Fondo",
+     "type": "boolean"
+    },
+    "variante": {
+     "default": "estandar",
+     "enum": [
+      "estandar",
+      "v2",
+      "v3",
+      "v4",
+      "v5"
+     ],
+     "title": "Variante",
+     "type": "string"
+    },
+    "se_disposicion": {
+     "default": "pliego",
+     "enum": [
+      "pliego",
+      "equilibrado",
+      "estrecho",
+      "banda",
+      "invertido"
+     ],
+     "title": "Se Disposicion",
+     "type": "string"
+    },
+    "titulo_foto": {
+     "default": "",
+     "title": "Titulo Foto",
+     "type": "string"
+    },
+    "flipbook": {
+     "default": false,
+     "title": "Flipbook",
+     "type": "boolean"
     },
     "home": {
      "default": "clasico",
@@ -8728,6 +10683,18 @@
      "title": "Hidden",
      "type": "boolean"
     },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
     "locked": {
      "default": false,
      "title": "Locked",
@@ -8853,6 +10820,40 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
     },
     "embed": {
      "anyOf": [

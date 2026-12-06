@@ -1,0 +1,19 @@
+/* ───── FLIPBOOK sobre cualquier diseño: la hoja se voltea al cambiar de página, flechas laterales y barra de páginas (se activa con theme.flipbook) ───── */
+html[data-flip] .arrows{position:fixed!important;inset:0!important;display:block!important;pointer-events:none;z-index:45;margin:0!important;padding:0!important;background:none!important}
+html[data-flip] .arrows button{pointer-events:auto;position:absolute!important;top:50%!important;width:48px;height:48px;margin:-24px 0 0!important;border-radius:50%;background:var(--card,#fff);color:var(--head,#1B3A6B);border:1px solid var(--border,#ddd);font-size:22px;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:transform .15s}
+html[data-flip] #prev{left:10px!important;right:auto!important}
+html[data-flip] #next{right:10px!important;left:auto!important}
+html[data-flip] .arrows button:hover{transform:scale(1.08)}
+/* hoja que gira (adelante: de derecha a izquierda sobre el borde izquierdo; atrás: al revés) */
+.fbleaf{position:fixed;z-index:60;pointer-events:none;background:linear-gradient(90deg,var(--card,#fff),var(--bg1,#f4f4f4) 90%);border-radius:6px;box-shadow:-30px 0 60px rgba(0,0,0,.3);transform-origin:0 50%;animation:fbf .85s cubic-bezier(.5,.05,.25,1) both}
+.fbleaf.b{transform-origin:100% 50%;animation-name:fbb;box-shadow:30px 0 60px rgba(0,0,0,.3)}
+@keyframes fbf{0%{transform:perspective(2400px) rotateY(0);opacity:1}86%{transform:perspective(2400px) rotateY(-168deg);opacity:1}100%{transform:perspective(2400px) rotateY(-180deg);opacity:0}}
+@keyframes fbb{0%{transform:perspective(2400px) rotateY(0);opacity:1}86%{transform:perspective(2400px) rotateY(168deg);opacity:1}100%{transform:perspective(2400px) rotateY(180deg);opacity:0}}
+#rvbar{display:none}
+html[data-flip] #rvbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:min(620px,92vw);background:var(--card,#fff);border:1px solid var(--border,#ddd);box-shadow:0 12px 34px rgba(0,0,0,.25);border-radius:999px;padding:8px 10px 8px 20px;z-index:50}
+html[data-flip] #rvbar .rvn{font:800 14px var(--sans,system-ui);color:var(--head,#1B3A6B);font-variant-numeric:tabular-nums;white-space:nowrap}
+html[data-flip] #rvbar input{flex:1;appearance:none;-webkit-appearance:none;height:6px;border-radius:6px;background:var(--border,#ddd);outline:none;cursor:pointer;margin:0}
+html[data-flip] #rvbar input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--head,#1B3A6B);border:3px solid var(--card,#fff);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+html[data-flip] #rvbar input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--head,#1B3A6B);border:3px solid var(--card,#fff)}
+html[data-flip] #rvbar button{width:36px;height:36px;border-radius:50%;border:0;background:var(--bg1,#eee);color:var(--head,#1B3A6B);font-size:16px;cursor:pointer}
+@media print{.fbleaf,#rvbar{display:none!important}}

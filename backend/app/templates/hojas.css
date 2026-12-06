@@ -1,0 +1,11 @@
+/* Hojas: una sección larga se divide en hojas que se pasan con las flechas; en el editor se ven como una línea de corte */
+.hjs{display:none}
+body[data-edit] .hjs,.hjs.ed{display:flex;align-items:center;gap:12px;margin:18px 0;color:#E8711A;font:700 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.hjs.ed:before,.hjs.ed:after{content:"";flex:1;border-top:2px dashed #E8711A}
+.hj-off{display:none!important}
+.hpg{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px;padding:6px 0;font:700 12px var(--sans,system-ui);letter-spacing:.08em;color:var(--rv,var(--head,#1B3A6B))}
+.hpg button{width:34px;height:34px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:inherit;font:700 17px/1 var(--sans,system-ui);cursor:pointer;display:grid;place-items:center;padding:0}
+.hpg button:hover:not(:disabled){background:currentColor}.hpg button:hover:not(:disabled) span{color:#fff}
+.hpg button:disabled{opacity:.28;cursor:default}
+.hpg .dots{display:flex;gap:6px}.hpg .dots i{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.22;transition:opacity .2s,transform .2s}.hpg .dots i.on{opacity:1;transform:scale(1.25)}
+@media print{.hj-off{display:block!important}.hpg{display:none!important}}

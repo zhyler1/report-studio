@@ -1,0 +1,126 @@
+/* Identidades visuales (theme.identidad): cambian la forma, la tipografía y los adornos de TODAS las casillas sin tocar los datos.
+   Solo viajan en el HTML si el informe usa una. Las fuentes se incrustan aparte (render.py) como «RS Display» y «RS Cuerpo». */
+
+/* ═════════ PIEDRA Y ORO: sobria, de la Casa de Nariño — serif, marcos dobles, greca dorada ═════════ */
+html[data-id=piedra]{--disp:'RS Display',Georgia,'Times New Roman',serif;--sans:'RS Cuerpo','Public Sans','Segoe UI',system-ui,sans-serif;
+  --greca:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='18' viewBox='0 0 28 18'%3E%3Cpath d='M1 17V1h18v12H9V6h5' fill='none' stroke='%23C79A1E' stroke-width='2' stroke-linejoin='miter'/%3E%3C/svg%3E")}
+html[data-id=piedra][data-theme=light]{--bg1:#ECE5D3;--bg2:#ECE5D3;--panel:#F6F1E3;--card:#FAF6EA;--card-h:#F2ECD9;--border:#CDBF9D;--text:#2B2619;--muted:#5C5240;--head:#14213D;--navy:#14213D;--gold:#C79A1E;--yellow:#9A6B05;--shadow:none}
+html[data-id=piedra][data-theme=dark]{--bg1:#0C1424;--bg2:#0C1424;--panel:#111B30;--card:#132039;--card-h:#182646;--border:rgba(214,176,70,.30);--text:#E8E1CE;--muted:#B8B09A;--head:#F3E8C6;--navy:#1B2D52;--gold:#E0B84A;--yellow:#E0B84A;--shadow:none}
+html[data-id=piedra] body{background:var(--bg1)}
+html[data-id=piedra] body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .2 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html[data-id=piedra] .blob,html[data-id=piedra] .hero-watermark,html[data-id=piedra] #secbg{display:none}
+html[data-id=piedra] .num,html[data-id=piedra] #homeCards .gcard .stat .num,html[data-id=piedra] .hstat .num{text-shadow:none}
+html[data-id=piedra] h1,html[data-id=piedra] h2,html[data-id=piedra] h3,html[data-id=piedra] .num,html[data-id=piedra] .ptitle h2,html[data-id=piedra] .lnum{font-family:var(--disp)}
+html[data-id=piedra] h1{font-weight:600;letter-spacing:-.01em}
+html[data-id=piedra] h1 span{color:var(--yellow)}
+html[data-id=piedra] h2,html[data-id=piedra] .ptitle h2{font-weight:600;letter-spacing:-.005em}
+html[data-id=piedra] .card h3,html[data-id=piedra] .gcard h3{font-weight:600}
+html[data-id=piedra] .num{font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+html[data-id=piedra] header:after{content:"";display:block;height:20px;margin-top:20px;background:var(--greca) repeat-x center/auto 14px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+html[data-id=piedra] .navbar{background:transparent;backdrop-filter:none}
+html[data-id=piedra] .tabs{gap:2px;flex-wrap:wrap}
+html[data-id=piedra] .tab{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;box-shadow:none;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:12px 11px 10px;white-space:nowrap}
+html[data-id=piedra] .tab:hover{background:transparent;transform:none;color:var(--head)}
+html[data-id=piedra] .tab.active{background:transparent;color:var(--head);border-bottom-color:var(--gold);box-shadow:none}
+html[data-id=piedra] .prog{height:2px;border-radius:0}
+html[data-id=piedra] .prog i{background:var(--gold)}
+html[data-id=piedra] .theme,html[data-id=piedra] .fbtn,html[data-id=piedra] .sbtn,html[data-id=piedra] .chip,html[data-id=piedra] .srch,html[data-id=piedra] .arrows button{border-radius:0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;box-shadow:none}
+html[data-id=piedra] .arrows button{font-size:18px}
+html[data-id=piedra] .lbtn,html[data-id=piedra] .pill{border-radius:0;letter-spacing:.08em;text-transform:uppercase;font-size:12px;background:var(--navy);color:#F3E8C6;border:1px solid var(--gold);box-shadow:none}
+html[data-id=piedra] .lbtn:hover{transform:none;box-shadow:none;background:var(--gold);color:#14213D}
+html[data-id=piedra] .pill.warn{animation:none;background:var(--navy)}
+html[data-id=piedra] .card,html[data-id=piedra] .step{border-radius:0;box-shadow:none;background:var(--card);border:1px solid var(--border);outline:1px solid color-mix(in srgb,var(--gold) 50%,transparent);outline-offset:-7px;backdrop-filter:none;padding:28px 30px}
+html[data-id=piedra] .card:hover,html[data-id=piedra] .step:hover{transform:none;background:var(--card-h)}
+html[data-id=piedra] .gcard,html[data-id=piedra] .gcard:nth-child(n){border-top:5px double var(--gold)}
+html[data-id=piedra] .gcard .go{color:var(--yellow);letter-spacing:.12em;text-transform:uppercase;font-size:11px}
+html[data-id=piedra] .ptitle{border-left:0;padding-left:0;padding-bottom:6px}
+html[data-id=piedra] .ptitle:after{content:"";flex:0 0 100%;height:16px;background:var(--greca) repeat-x left center/auto 12px;border-top:1px solid var(--gold)}
+html[data-id=piedra] .ptitle p{font-size:14px;letter-spacing:.04em}
+html[data-id=piedra] .sec>h3.st{color:var(--head);font-size:13px;letter-spacing:.16em;border-bottom:1px solid var(--gold);padding-bottom:8px}
+html[data-id=piedra] .hero{border-radius:0;box-shadow:none;background:var(--navy);border:1px solid var(--gold);outline:1px solid color-mix(in srgb,var(--gold) 55%,transparent);outline-offset:-10px;padding-bottom:calc(clamp(24px,4vw,44px) + 22px)}
+html[data-id=piedra] .hero:after{left:0;right:0;bottom:0;top:auto;width:auto;height:22px;border-radius:0;background:#0c1a3b var(--greca) repeat-x center/auto 15px;border-top:1px solid var(--gold);transform:none}
+html[data-id=piedra] .hero small{letter-spacing:.2em;color:var(--gold)}
+html[data-id=piedra] .hero h2{font-weight:600}
+html[data-id=piedra] .hero-qr{border-radius:0}
+html[data-id=piedra] .hstat{background:transparent;border:0;border-left:2px solid var(--gold);border-radius:0;backdrop-filter:none;padding:2px 18px}
+html[data-id=piedra] .hstat .num{color:#F4E7BF!important;text-shadow:none;font-weight:600;letter-spacing:-.01em}
+html[data-id=piedra] .hstat .lbl{letter-spacing:.04em}
+html[data-id=piedra] .hstat .hs-btn{border-radius:0;text-transform:uppercase;letter-spacing:.1em;font-size:11px}
+html[data-id=piedra] .tw{border-radius:0;border:1px solid var(--border);border-top:3px double var(--gold);background:var(--panel)}
+html[data-id=piedra] th{background:var(--navy);color:#F3E8C6;border-bottom:3px solid var(--gold);letter-spacing:.12em;font-size:11px}
+html[data-id=piedra] td{font-variant-numeric:lining-nums tabular-nums}
+html[data-id=piedra] .bar-h{border-radius:0;background:var(--navy);color:#F3E8C6;border-bottom:3px solid var(--gold);letter-spacing:.14em}
+html[data-id=piedra] .bar,html[data-id=piedra] .bar i{border-radius:0}
+html[data-id=piedra] .bar{height:8px}
+html[data-id=piedra] .bar i{background:linear-gradient(90deg,var(--navy),var(--gold))}
+html[data-id=piedra] .row .n{border-radius:0;background:var(--navy);color:var(--gold);font-family:var(--disp)}
+html[data-id=piedra] .row .ev{border-left:2px solid var(--gold)}
+html[data-id=piedra] .obs{border-radius:0;border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+html[data-id=piedra] .ptico{color:var(--yellow);font-family:var(--disp)}
+html[data-id=piedra] .lcard .lnum{color:var(--yellow);font-weight:600}
+html[data-id=piedra] footer{letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+
+/* ═════════ MODERNO: suizo, tipografía enorme, filetes de tinta y marcador amarillo; sin tarjetas ni sombras ═════════ */
+html[data-id=moderno]{--disp:'RS Display','Public Sans',system-ui,sans-serif;--sans:'RS Cuerpo','Public Sans','Segoe UI',system-ui,sans-serif;--marca:#FDC800}
+html[data-id=moderno][data-theme=light]{--bg1:#F4F2EC;--bg2:#F4F2EC;--panel:#FFFFFF;--card:transparent;--card-h:rgba(255,255,255,.7);--border:#CFCBBE;--text:#1A1D23;--muted:#5A5F6B;--head:#0E1116;--navy:#0E1116;--shadow:none}
+html[data-id=moderno][data-theme=dark]{--bg1:#0E1116;--bg2:#0E1116;--panel:#161A22;--card:transparent;--card-h:rgba(255,255,255,.05);--border:#2C323E;--text:#E7E9EE;--muted:#9AA1AF;--head:#FFFFFF;--navy:#1C222D;--shadow:none}
+html[data-id=moderno] body{background:var(--bg1)}
+html[data-id=moderno] .blob,html[data-id=moderno] .hero-watermark,html[data-id=moderno] #secbg{display:none}
+html[data-id=moderno] .num,html[data-id=moderno] #homeCards .gcard .stat .num,html[data-id=moderno] .hstat .num{text-shadow:none}
+html[data-id=moderno] h1,html[data-id=moderno] h2,html[data-id=moderno] h3,html[data-id=moderno] .num,html[data-id=moderno] .lnum{font-family:var(--disp)}
+html[data-id=moderno] header{text-align:left;padding-top:28px}
+html[data-id=moderno] h1{font-weight:800;font-size:clamp(40px,6.2vw,92px);line-height:1;letter-spacing:-.045em}
+html[data-id=moderno] h1 span{color:var(--head);background:linear-gradient(transparent 60%,var(--marca) 60% 90%,transparent 90%);padding:0 .08em}
+html[data-id=moderno][data-theme=dark] h1 span{color:var(--marca);background:none}
+html[data-id=moderno] .hsub{font-size:15px;margin-top:16px}
+html[data-id=moderno] .htop{margin-bottom:28px}
+html[data-id=moderno] .hlogo{justify-content:flex-start}
+html[data-id=moderno] .navbar{background:var(--bg1);backdrop-filter:none;border-top:2px solid var(--head);border-bottom:1px solid var(--border);padding:6px 0 0;margin:0}
+html[data-id=moderno] .tabs{justify-content:flex-start;gap:6px 26px;padding:2px 0 8px}
+html[data-id=moderno] .tab{background:none;border:0;border-radius:0;box-shadow:none;padding:6px 0;font-size:15px;font-weight:700;color:var(--muted)}
+html[data-id=moderno] .tab:hover{background:none;transform:none;color:var(--head)}
+html[data-id=moderno] .tab.active{background:none;color:var(--head);box-shadow:inset 0 -10px 0 var(--marca)}
+html[data-id=moderno][data-theme=dark] .tab.active{box-shadow:inset 0 -3px 0 var(--marca)}
+html[data-id=moderno] .prog{display:none}
+html[data-id=moderno] .theme,html[data-id=moderno] .fbtn,html[data-id=moderno] .sbtn,html[data-id=moderno] .chip,html[data-id=moderno] .srch,html[data-id=moderno] .arrows button{border-radius:0;border:1.5px solid var(--head);background:transparent;color:var(--head);font-weight:800;box-shadow:none}
+html[data-id=moderno] .theme:hover,html[data-id=moderno] .fbtn:hover,html[data-id=moderno] .sbtn.on{background:var(--head);color:var(--bg1)}
+html[data-id=moderno] .lbtn,html[data-id=moderno] .pill{border-radius:0;background:var(--head);color:var(--bg1);box-shadow:none;letter-spacing:.02em}
+html[data-id=moderno] .lbtn:hover{transform:none;box-shadow:none;background:var(--marca);color:#0E1116}
+html[data-id=moderno] .pill.warn{animation:none;background:var(--head)}
+html[data-id=moderno] .card,html[data-id=moderno] .step{background:transparent;border:0;border-top:2px solid var(--head);border-radius:0;box-shadow:none;backdrop-filter:none;padding:16px 4px 22px}
+html[data-id=moderno] .card:hover,html[data-id=moderno] .step:hover{transform:none;background:var(--card-h);box-shadow:0 -3px 0 var(--marca)}
+html[data-id=moderno] .gcard,html[data-id=moderno] .gcard:nth-child(n){border-top:2px solid var(--head)}
+html[data-id=moderno] .gcard .go{color:var(--head);text-decoration:underline;text-decoration-color:var(--marca);text-decoration-thickness:4px;text-underline-offset:3px}
+html[data-id=moderno] .card h3,html[data-id=moderno] .gcard h3{font-weight:800;letter-spacing:-.02em}
+html[data-id=moderno] .ptitle{border-left:0;padding-left:0}
+html[data-id=moderno] .ptitle:before{content:"";flex:0 0 100%;border-top:2px solid var(--head);margin-bottom:12px}
+html[data-id=moderno] .ptitle h2{font-weight:800;font-size:clamp(34px,4.8vw,68px);line-height:.96;letter-spacing:-.045em}
+html[data-id=moderno] .sec>h3.st{color:var(--head);font-size:12px;letter-spacing:.16em}
+html[data-id=moderno] .stat .num{font-weight:800;font-size:clamp(46px,6vw,96px);letter-spacing:-.05em;line-height:.9}
+html[data-id=moderno] .stat .num.long{font-size:clamp(26px,3vw,44px);letter-spacing:-.03em}
+html[data-id=moderno] .stat .lbl,html[data-id=moderno] .hstat .lbl{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+html[data-id=moderno] #homeCards .gcard .stat .lbl,html[data-id=moderno] .gcard .stat .lbl{text-transform:none;letter-spacing:0;font-size:12px;font-weight:700}
+html[data-id=moderno] #homeCards .gcard .stat .num,html[data-id=moderno] .gcard .stat .num{font-size:clamp(28px,2.8vw,40px);letter-spacing:-.04em}
+html[data-id=moderno] .hero{border-radius:0;box-shadow:none;background:var(--navy);color:#fff}
+html[data-id=moderno] .hero:after{display:none}
+html[data-id=moderno] .hero small{letter-spacing:.18em;color:var(--marca)}
+html[data-id=moderno] .hero h2{font-weight:800;letter-spacing:-.045em}
+html[data-id=moderno] .hero-qr{border-radius:0}
+html[data-id=moderno] .hstat{background:transparent;border:0;border-left:1px solid rgba(255,255,255,.3);border-radius:0;backdrop-filter:none;padding:2px 18px}
+html[data-id=moderno] .hstat .num{color:#fff!important;text-shadow:none;font-weight:800;letter-spacing:-.05em}
+html[data-id=moderno] .hstat:nth-child(1) .num{color:var(--marca)!important}
+html[data-id=moderno] .hstat .hs-btn{border-radius:0}
+html[data-id=moderno] .tw{border-radius:0;border:0;border-top:2px solid var(--head);background:transparent}
+html[data-id=moderno] th{background:transparent;color:var(--head);border-bottom:2px solid var(--head);font-size:11px;letter-spacing:.14em;font-weight:800}
+html[data-id=moderno] td{font-variant-numeric:tabular-nums}
+html[data-id=moderno] .bar-h{border-radius:0;background:var(--head);color:var(--bg1);letter-spacing:.12em}
+html[data-id=moderno] .bar,html[data-id=moderno] .bar i{border-radius:0}
+html[data-id=moderno] .bar{height:6px}
+html[data-id=moderno] .bar i{background:var(--head)}
+html[data-id=moderno] .row .n{border-radius:0;background:var(--marca);color:#0E1116;font-family:var(--disp)}
+html[data-id=moderno] .row .ev{border-left:3px solid var(--marca)}
+html[data-id=moderno] .obs{border-radius:0;border:0;border-top:2px solid var(--head);background:transparent}
+html[data-id=moderno] .ptico{color:var(--head)}
+html[data-id=moderno] .lcard .lnum{color:var(--head);font-weight:800}
+html[data-id=moderno] footer{letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+html[data-id=piedra] .hbtns,html[data-id=moderno] .hbtns{--tb-r:0}

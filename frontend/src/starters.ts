@@ -6,9 +6,11 @@ export const STARTERS: Record<string, any> = {
   card_list: { title: 'Título', items: ['Primer punto'] },
   table: { title: 'Nueva tabla', columns: [{ key: 'a', label: 'Columna A', format: 'text' }, { key: 'b', label: 'Columna B', format: 'text' }], rows: [{ a: 'Dato', b: 'Dato' }] },
   grid: { columns: [[], []] },
+  heading: { title: 'Título', size: 'grande', line: true },
   text: { text: 'Escribe aquí tu texto.' },
   popup: { label: 'Ver detalle', teaser: 'Haz clic para abrir', icon: '▤', variant: 'tarjeta', size: 'mediana', blocks: [{ type: 'text', text: 'Escribe aquí el contenido de la ventana.' }] },
   agenda: { title: 'Calendario', text: '2026-12-07 | Día de las velitas | Encuentro en el patio | Cultura\n2026-12-12 | Novena de aguinaldos | Auditorio, 3:00 p. m. | Bienestar\n2026-12-18..2026-12-19 | Jornada de salud | Primer piso | Salud', vista: 'ambas' },
+  banner: { title: 'Título de la sección', kicker: 'Rótulo de la sección', accent: 'con acento', subtitle: 'Una línea que explique la sección', image: '@palacio:fronton', counters: [{ value: 10, label: 'Cifra uno' }, { value: 5, label: 'Cifra dos' }], greca: true, tricolor: true },
   html: { html: '<p>Escribe aquí tu HTML.</p>' },
   link: { items: [{ label: 'Abrir enlace', url: '', text: '' }] },
 }

@@ -22,4 +22,4 @@ packages = ["app"]
 package-dir = {"app" = "backend/app"}
 
 [tool.setuptools.package-data]
-app = ["templates/*.html"]
+app = ["templates/*.html", "assets/palacio/*.jpg", "assets/fonts/*.woff2", "templates/*.css", "templates/*.js"]

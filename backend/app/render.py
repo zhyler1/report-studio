@@ -6,14 +6,17 @@ a partir de arreglos JSON que se inyectan aquí en los marcadores /*@BIEN*/ ... 
 """
 from __future__ import annotations
 
+import base64
+from functools import lru_cache
 import html as _html
 import json
 import re
 from pathlib import Path
 
 from .looks import FAM
+from .fotos import resolver as foto
 from .schema import (Activities, Agreement, Budget, CalendarBlock, CardList, Chart, Gallery, Grid, Group, PopupBlock, LinkCards, Media, MediaBlock,
-                     NoteList, NumberedCards, PlantCard, Plants, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, HtmlBlock, Proposals, Report, RingCard, RowList, Section, StatGrid, StatusList,
+                     NoteList, NumberedCards, PlantCard, Plants, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, HtmlBlock, BannerBlock, Proposals, Report, RingCard, RowList, Section, StatGrid, StatusList,
                      StepCards, Table, Workflow)
 
 SHELL = Path(__file__).parent / "templates" / "shell.html"
@@ -187,7 +190,35 @@ def media_img(m: Media, caption_style: str, wrap_attr: str = "") -> str:
 IMG_CAP = {"auto": 360, "pequena": 200, "grande": 560, "xl": 700, "xxl": 900}   # alto máximo con el que se ve una imagen (completa = sin límite)
 
 
+_YT = re.compile(r"(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/)|youtu\.be/)([\w-]{6,15})")
+_VM = re.compile(r"vimeo\.com/(?:video/)?(\d{6,12})")
+
+
+def video_embed(m: Media) -> str:
+    """Enlace de YouTube o Vimeo → iframe (con autoplay silenciado, bucle y ajuste de inicio/fin si se piden); vacío si no lo es."""
+    u = (m.src or "").strip()
+    y, v = _YT.search(u), _VM.search(u)
+    if y:
+        q = [f"autoplay={1 if m.autoplay else 0}", f"mute={1 if m.muted or m.autoplay else 0}", "rel=0", "playsinline=1"]
+        if m.loop:
+            q += ["loop=1", f"playlist={y.group(1)}"]
+        if m.start:
+            q.append(f"start={int(m.start)}")
+        if m.end:
+            q.append(f"end={int(m.end)}")
+        url = f"https://www.youtube-nocookie.com/embed/{y.group(1)}?" + "&".join(q)
+    elif v:
+        q = [f"autoplay={1 if m.autoplay else 0}", f"muted={1 if m.muted or m.autoplay else 0}", f"loop={1 if m.loop else 0}"]
+        url = f"https://player.vimeo.com/video/{v.group(1)}?" + "&".join(q)
+    else:
+        return ""
+    return (f'<div class="vembed"><iframe src="{attr(url)}" title="{attr(m.alt or m.caption or "Video")}" loading="lazy" allowfullscreen '
+            f'allow="autoplay; fullscreen; picture-in-picture; encrypted-media"></iframe></div>')
+
+
 def media_tag(m: Media) -> str:
+    if m.kind == "video" and (iv := video_embed(m)):
+        return iv
     if m.kind == "video":
         a = " controls" + (" autoplay" if m.autoplay else "") + (" loop" if m.loop else "") + (" muted" if m.muted else "") + " playsinline"
         return f'<video class="pimg" src="{attr(m.src)}"' + (f' poster="{attr(m.poster)}"' if m.poster else "") + f'{a} data-slot="{attr(m.slot)}"></video>'
@@ -393,6 +424,26 @@ def r_html(b: HtmlBlock, ctx: Ctx) -> str:
     return b.html
 
 
+def r_banner(b: BannerBlock, ctx: Ctx) -> str:
+    src = foto(b.image) or foto(ctx.rep.meta.theme.palace_url) or foto("@palacio:fronton")   # propia → la del informe → la incluida
+    img = f'url("{src}")'
+    k = f'<div class="rs-bn-k">{esc(b.kicker)}</div>' if b.kicker else ""
+    acc = f' <em>{esc(b.accent)}</em>' if b.accent else ""
+    h = f'<h2 class="rs-bn-h">{esc(b.title or "")}{acc}</h2>' if (b.title or b.accent) else ""
+    sub = f'<div class="rs-bn-s">{esc(b.subtitle)}</div>' if b.subtitle else ""
+    cs = ""
+    for c in b.counters:
+        v = c.value
+        n = int(v) if isinstance(v, (int, float)) and float(v).is_integer() else (int(v) if isinstance(v, str) and v.strip().isdigit() else None)
+        num = f'<b data-n="{n}">{n}</b>' if n is not None else f"<b>{esc(v)}</b>"
+        cs += f"<span>{num}<small>{esc(c.label)}</small></span>"
+    cs = f'<div class="rs-bn-c">{cs}</div>' if cs else ""
+    key = '<div class="rs-bn-key"></div>' if b.greca else ""
+    tri = '<div class="rs-bn-tri"><i></i><i></i><i></i></div>' if b.tricolor else ""
+    return (f'<div class="rs-bn{" has-c" if cs else ""}" style="--bn-img:{attr(img)}"><div class="rs-bn-ph"><div class="rs-bn-bg"></div>'
+            f'<div class="rs-bn-t">{k}{h}{sub}</div>{cs}</div>{key}{tri}</div>')
+
+
 def r_callout(b: Callout, ctx: Ctx) -> str:
     return f'<div class="card win" data-r style="--i:1"><h3>{esc(b.heading)}</h3><p style="font-size:14px">{rich(b.text)}</p></div>'
 
@@ -555,7 +606,11 @@ def r_agenda(b: AgendaBlock, ctx: Ctx) -> str:
 def r_heading(b: Heading, ctx: Ctx) -> str:
     if ctx.edit and not (b.title or "").strip():   # sin título no quedaría nada que tocar: se deja un marcador para poder seleccionarla
         return '<h3 class="st rs-notitle" data-r style="opacity:.55;border:2px dashed var(--border);border-radius:10px;padding:8px 12px;font-weight:600">(Sin título · haz clic y escribe uno)</h3>'
-    return f'<h3 class="st" data-r>{esc(b.title or "")}</h3>'
+    if not (b.kicker or b.subtitle or b.size or b.align or b.line):
+        return f'<h3 class="st" data-r>{esc(b.title or "")}</h3>'
+    cls = f'ht ht-{b.size or "mediano"} ht-{b.align or "izquierda"}' + (" ht-line" if b.line else "")
+    return (f'<div class="{cls}" data-r>' + (f'<div class="ht-k">{esc(b.kicker)}</div>' if b.kicker else "")
+            + f'<h3 class="st">{esc(b.title or "")}</h3>' + (f'<p class="ht-s">{esc(b.subtitle)}</p>' if b.subtitle else "") + "</div>")
 
 
 def pt_counts(w: Workflow) -> dict:
@@ -674,7 +729,7 @@ def r_grid(b: Grid, ctx: Ctx) -> str:
 
 
 R = {StatGrid: r_stat_grid, RowList: r_row_list, NoteList: r_note_list, CardList: r_card_list, RingCard: r_ring, StatusList: r_status_list,
-     NumberedCards: r_numbered, StepCards: r_step_cards, LinkCards: r_link_cards, Gallery: r_gallery, Table: r_table, Plants: r_plants, PlantCard: r_plant_card, Callout: r_callout, Heading: r_heading, TextBlock: r_text, LinkBlock: r_link, AgendaBlock: r_agenda, HtmlBlock: r_html,
+     NumberedCards: r_numbered, StepCards: r_step_cards, LinkCards: r_link_cards, Gallery: r_gallery, Table: r_table, Plants: r_plants, PlantCard: r_plant_card, Callout: r_callout, Heading: r_heading, TextBlock: r_text, LinkBlock: r_link, AgendaBlock: r_agenda, HtmlBlock: r_html, BannerBlock: r_banner,
      Workflow: r_workflow, Agreement: r_agreement, Activities: r_activities, Budget: r_budget, CalendarBlock: r_calendar,
      Proposals: r_proposals, Chart: r_chart, MediaBlock: r_media, Grid: r_grid, Group: r_group, PopupBlock: r_popup}
 
@@ -682,7 +737,7 @@ R = {StatGrid: r_stat_grid, RowList: r_row_list, NoteList: r_note_list, CardList
 SPAN_W = {"1/2": "calc(50% - 10px)", "1/3": "calc(33.333% - 14px)", "2/3": "calc(66.666% - 7px)", "1/4": "calc(25% - 15px)", "3/4": "calc(75% - 5px)"}
 
 
-def render_list(blocks, ctx: Ctx, base: str) -> str:
+def render_list(blocks, ctx: Ctx, base: str, only=None) -> str:
     """Dibuja una lista de casillas; las consecutivas con ancho parcial se agrupan en una fila."""
     out, row = [], []
 
@@ -692,9 +747,14 @@ def render_list(blocks, ctx: Ctx, base: str) -> str:
             out.append('<div class="rs-row">' + "".join(row) + "</div>")
             row = []
     for i, b in enumerate(blocks):
+        if only is not None and not only(b):
+            continue
         h = render_block(b, ctx, f"{base}.{i}")
         if not h:
             continue
+        if b.hoja_nueva and re.fullmatch(r"sections\.\d+\.blocks", base):
+            flush()
+            out.append('<div class="hjs' + (' ed' if ctx.edit else '') + '"><span>Nueva hoja</span></div>')
         if b.span != "full":
             row.append(f'<div class="rs-c" style="flex:0 0 {SPAN_W[b.span]}">{h}</div>')
         else:
@@ -735,6 +795,8 @@ def render_block(b, ctx: Ctx, path: str = "") -> str:
         if b.text_align:
             st += f"text-align:{b.text_align};"
         out = f'<div class="rs-sty{" rs-nc" if b.num_color else ""}" style="{st}">{out}</div>'
+    if b.anim:
+        out = f'<div class="rs-an rs-an-{b.anim}">{out}</div>'
     if b.look:
         out = f'<div class="rs-lk rs-l-{b.look} rs-f{FAM.get(b.look, "l")}">{out}</div>'
     tint = f' data-tint="{attr(json.dumps([x.model_dump() for x in b.tints if x.c], ensure_ascii=False))}"' if any(x.c for x in b.tints) else ""
@@ -751,8 +813,64 @@ def add_slot(ctx: Ctx, path: str) -> str:
 
 
 # ───────────────────────── secciones, inicio, alertas ─────────────────────────
+def ptk_html(s: Section, ctx: Ctx) -> str:
+    """Cifras clave de la sección (las mismas de su tarjeta en Inicio) para la página del título; solo se ven en los diseños que las muestran."""
+    if s.cifras_titulo is False or not (s.home and s.home.stats):
+        return ""
+    return '<div class="ptk">' + "".join(stat_html(st, 0, ctx, False) for st in s.home.stats[:3]) + "</div>"
+
+
+_SKINS = {"superejecutivo2": "corp", "superejecutivo3": "duo", "superejecutivo4": "prop"}
+
+
+_SINT = ("personal", "nomina", "bienestar", "comunicacion", "historias", "sst")
+
+
+def sint_tipo(s: Section) -> str:
+    return s.id if (s.id in _SINT and s.intro_corta is not False) else ""
+
+
+def es_sup(th) -> bool:
+    return th.layout.startswith("superejecutivo")
+
+
+def izq_html(s: Section, ctx: Ctx, si: int) -> str:
+    """Casillas que el usuario puso en la página izquierda (la del título); solo se muestran en los diseños de pliego."""
+    if not es_sup(ctx.rep.meta.theme):
+        return ""
+    h = "".join(render_block(b, ctx, f"sections.{si}.blocks.{i}") for i, b in enumerate(s.blocks) if b.pagina == "izquierda")
+    return f'<div class="ptl">{h}</div>' if h else ""
+
+
+def fondo_html(f) -> str:
+    """Capas de fondo de una página: foto (con opacidad y desenfoque) y degradado encima. Quedan detrás del contenido."""
+    if f is None:
+        return ""
+    img = foto(f.src)
+    capas = ""
+    if img:
+        fl = f"filter:blur({f.desenfoque}px);transform:scale(1.06);" if f.desenfoque else ""
+        capas += (f'<i class="pgi" style="background-image:url(&quot;{attr(img)}&quot;);background-position:{f.posicion};'
+                  f'background-size:{f.ajuste};opacity:{f.opacidad / 100:g};{fl}"></i>')
+    if f.color1:
+        c2 = f.color2 or f.color1 + "00"
+        capas += f'<i class="pgg" style="background:linear-gradient({f.angulo}deg,{f.color1},{c2});opacity:{f.opacidad_degradado / 100:g}"></i>'
+    return f'<div class="pgbg" aria-hidden="true">{capas}</div>' if capas else ""
+
+
+_FA = {"personal": "neuronal", "nomina": "malla", "bienestar": "ondas", "comunicacion": "pulsos", "historias": "lineas", "sst": "hexagonos"}   # animación de fondo propia de cada sección
+
+
 def r_section(s: Section, ctx: Ctx, si: int = 0) -> str:
-    h = f'<section class="panel" id="p-{s.id}"><div class="ptitle" data-r><div><h2>{esc(s.title)}</h2><p>{esc(s.subtitle)}</p></div></div>'
+    th = ctx.rep.meta.theme
+    por_defecto = es_sup(th) and not s.fondo and (th.titulo_foto != "ninguna" or th.layout in _SKINS)   # foto de portada de revista en la página del título
+    fondo = fondo_html(s.fondo) if s.fondo else ('<div class="pgbg pgdef" aria-hidden="true"><i class="pgi"></i></div>' if por_defecto else "")
+    si_t = sint_tipo(s) if th.intros_seccion else ""
+    sfoto = ""
+    if si_t and s.intro_foto:
+        sfoto = ' data-sfoto="none"' if s.intro_foto == "ninguna" else (f' data-sfoto="{attr(foto(s.intro_foto))}"' if foto(s.intro_foto) else "")
+    h = (f'<section class="panel{" has-bg" if (s.fondo or por_defecto) else ""}" id="p-{s.id}"{f" data-sint=" + chr(34) + si_t + chr(34) if si_t else ""}{sfoto} data-fa="{s.fondo_anim or _FA.get(s.id, "red")}">{fondo}'
+         f'<div class="ptitle" data-r><div><h2>{esc(s.title)}</h2><p>{esc(s.subtitle)}</p>{ptk_html(s, ctx)}{izq_html(s, ctx, si)}</div></div>')
     if s.tabs:
         h += f'<div class="subnav" id="sn-{s.id}">' + "".join(
             f'<button class="sbtn{" on" if i == 0 else ""}" data-s="{attr(t.id)}"{(" data-tema=" + chr(34) + t.tema + chr(34)) if t.tema else ""} type="button">{esc(t.label)}</button>' for i, t in enumerate(s.tabs)) + "</div>"
@@ -772,7 +890,7 @@ def r_section(s: Section, ctx: Ctx, si: int = 0) -> str:
                 inner += '<button type="button" class="xm-replay">✨ Ver intro</button>' if t.intro else ""
             h += f'<div class="sub{" on" if i == 0 else ""}" data-sub="{attr(t.id)}"{th}>' + inner + "</div>"
     else:
-        h += render_list(s.blocks, ctx, f"sections.{si}.blocks") + add_slot(ctx, f"sections.{si}.blocks")
+        h += render_list(s.blocks, ctx, f"sections.{si}.blocks", lambda b: b.pagina != "izquierda" or not es_sup(ctx.rep.meta.theme)) + add_slot(ctx, f"sections.{si}.blocks")
         if any(isinstance(b, Workflow) for b in _blocks(s)):
             h += '<div class="printonly" id="ptPrint"></div>'
     return h + "</section>"
@@ -787,7 +905,7 @@ def r_home_card(s: Section, i: int, ctx: Ctx) -> str:
 
 def _home_html(c, label: str, go: str, i: int, ctx: Ctx) -> str:
     g = f' data-go="{attr(go)}"' if go else ""
-    im = f";--img:url({attr(c.image)})" if getattr(c, "image", "") else ""
+    im = f";--img:url({attr(foto(c.image))})" if foto(getattr(c, "image", "")) else ""
     h = f'<div class="card gcard"{g} data-r data-n="{i:02d}" style="--i:{i}{im}"><h3>{esc(c.title or label)}</h3>'
     stats = ""
     for st in c.stats:
@@ -836,7 +954,10 @@ def r_inicio(ctx: Ctx) -> str:
     cards += (f'<div class="card gcard" data-go="alertas"{hid} data-r style="--i:{n + 3}"><h3>Alertas de todos los grupos</h3>'
               f'<div class="mini" style="font-size:15px;gap:6px 20px"><span class="nv-alto"><i class="sd"></i><b id="h-alto">{c["alto"]}</b> alto</span><span class="nv-medio"><i class="sd"></i><b id="h-medio">{c["medio"]}</b> medio</span><span class="nv-bajo"><i class="sd"></i><b id="h-bajo">{c["bajo"]}</b> bajo</span></div>'
               '<p class="muted">Vista transversal filtrable por nivel y por grupo.</p><span class="go">Ver alertas →</span></div>')
-    return ('<section class="panel active" id="p-inicio"><div class="hero' + (' gal' if m.theme.home == 'galeria' else '') + '" data-r>'
+    th = m.theme
+    con_foto = es_sup(th) and (th.titulo_foto != "ninguna" or th.layout in _SKINS)   # foto en la columna izquierda de Inicio, como en las demás secciones
+    fondo = '<div class="pgbg pgdef" aria-hidden="true"><i class="pgi"></i></div>' if con_foto else ""
+    return (f'<section class="panel active{" has-bg" if con_foto else ""}" id="p-inicio" data-fa="red">{fondo}<div class="hero' + (' gal' if m.theme.home == 'galeria' else '') + '" data-r>'
             f'<div class="hero-qr" id="heroQr" title="Ver en el celular"><div id="qrHero" title="{attr(m.share_url)}"></div><small>Ábrelo en tu celular</small></div>'
             f'<small>{esc(m.hero_kicker)}</small><h2>{esc(m.hero_title)}</h2><p>{esc(m.hero_text)}</p><div class="hstats" id="heroStats"></div></div>'
             + hero_modals(ctx) +
@@ -955,6 +1076,25 @@ def _has_popup(rep: Report) -> bool:
     return any(not b.hidden and isinstance(b, PopupBlock) for s in rep.sections for b in _blocks(s))
 
 
+_FUENTES = {"piedra": ("fraunces", "publicsans"), "moderno": ("bricolage", "publicsans")}   # (títulos y cifras, texto)
+
+
+@lru_cache(maxsize=None)
+def _identidad_css(ident: str) -> str:
+    """CSS de la identidad + sus fuentes incrustadas (así el HTML sigue siendo un solo archivo)."""
+    base = SHELL.parent
+    fonts = base.parent / "assets" / "fonts"
+    ff = ""
+    for fam, f in zip(("RS Display", "RS Cuerpo"), _FUENTES[ident]):
+        b64 = base64.b64encode((fonts / f"{f}.woff2").read_bytes()).decode()
+        ff += f"@font-face{{font-family:'{fam}';src:url(data:font/woff2;base64,{b64}) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}}"
+    return ff + (base / "identidad.css").read_text(encoding="utf-8")
+
+
+def _has_banner(rep: Report) -> bool:
+    return any(not b.hidden and isinstance(b, BannerBlock) for s in rep.sections for b in _blocks(s))
+
+
 def _has_chart(rep: Report) -> bool:
     return any(not b.hidden and (isinstance(b, Chart) or (isinstance(b, (RingCard, Agreement)) and b.viz != "ring")
                                  or (isinstance(b, (Plants, PlantCard)) and b.viz != "bars") or (isinstance(b, Budget) and b.viz != "donut"))
@@ -966,6 +1106,60 @@ def _mix(h: str, k: float) -> str:
     r, g, b = (int(h[i:i + 2], 16) for i in (1, 3, 5))
     f = (lambda c: round(c * (1 + k))) if k < 0 else (lambda c: round(c + (255 - c) * k))
     return "#%02x%02x%02x" % tuple(max(0, min(255, f(c))) for c in (r, g, b))
+
+
+def _rgb(h: str) -> str:
+    return ",".join(str(int(h[i:i + 2], 16)) for i in (1, 3, 5))
+
+
+def _recolor(css: str, layout: str, P: str, A: str) -> str:
+    """Los diseños con paleta propia (Libro, Trend, Cartilla, Resumen, Sala) llevan colores fijos en el CSS.
+    Si el tema define color principal o acento, se sustituyen por los del tema, fondos incluidos."""
+    M = {}
+    if layout in ("libro", "trend"):
+        if P:
+            M.update({"#3B2FD0": P, "#241A8F": _mix(P, -.35), "#2B1FA3": _mix(P, -.15), "#4B4E66": _mix(P, -.62), "#5C607C": _mix(P, -.5),
+                      "#3E405A": _mix(P, -.7), "#1D1B45": _mix(P, -.75), "#E1E3F5": _mix(P, .88), "#F1F2FF": _mix(P, .94), "#C9CCF5": _mix(P, .78),
+                      "#E9EAFF": _mix(P, .9), "#3A3A63": _mix(P, -.55), "#F1F0FE": _mix(P, .93), "#F5F4FF": _mix(P, .95), "#E4E3FA": _mix(P, .85),
+                      "#6A6E90": _mix(P, -.1), "#AEB1D0": _mix(P, .7), "#C3C5DE": _mix(P, .75), "#DDE0FF": _mix(P, .85)})
+        if A:
+            M.update({"#8CF2D2": A, "#E6FBF4": _mix(A, .9)})
+        if layout == "trend":
+            if P:
+                M.update({"#0A0A0A": _mix(P, -.93), "#131313": _mix(P, -.9), "#070707": _mix(P, -.95), "#0B0B0B": _mix(P, -.93), "#121212": _mix(P, -.9), "#0F0F0F": _mix(P, -.92), "#101010": _mix(P, -.92), "#262626": _mix(P, -.8)})
+            if A:
+                M.update({"#F6B98A": A, "#F2A06A": _mix(A, -.1), "#F29A62": _mix(A, -.12)})
+    elif layout == "cartilla":
+        if P:
+            M.update({"#4E2D5E": P, "#4F2D63": P, "#3B2A44": _mix(P, -.6), "#E7E2D7": _mix(P, .9), "#EFE7DD": _mix(P, .93), "#FBF8F2": _mix(P, .96), "#CDC2B6": _mix(P, .75), "#7A6E78": _mix(P, .25)})
+        if A:
+            M.update({"#C9684F": A, "#C8644A": A, "#B04A63": _mix(A, -.2)})
+    elif layout == "resumen":
+        if P:
+            M.update({"#1B4C69": P, "#1B4A66": P, "#14394F": _mix(P, -.3), "#D6E1E7": _mix(P, .86), "#C9D8E0": _mix(P, .8), "#CBD8DF": _mix(P, .8), "#EDF2F5": _mix(P, .93),
+                      "#24323B": _mix(P, -.7), "#62747F": _mix(P, .1), "#DCE7ED": _mix(P, .88)})
+        if A:
+            M.update({"#63D2EA": A, "#6AD0E6": A, "#7BDDF1": _mix(A, .25), "#4CC2DD": _mix(A, -.1), "#9BE6F6": _mix(A, .45), "#D6EEF6": _mix(A, .8), "#CFE9F2": _mix(A, .75), "#E9A93B": _mix(A, .2)})
+    elif layout == "ejecutivo":
+        if P:
+            M.update({"#0A101F": _mix(P, -.9), "#080D1A": _mix(P, -.93), "#BAC3D8": _mix(P, .7), "#93A0BC": _mix(P, .55)})
+        if A:
+            M.update({"#E8BC4C": A, "#E8B93C": A, "#FFD966": _mix(A, .4), "#FFE98A": _mix(A, .5)})
+    for k, v in M.items():
+        css = css.replace(k, v).replace(k.lower(), v)
+    if layout in ("libro", "trend") and P:
+        css = css.replace("59,47,208", _rgb(P))
+    if layout in ("libro", "trend") and A:
+        css = css.replace("140,242,210", _rgb(A))
+    if layout == "trend" and A:
+        css = css.replace("246,185,138", _rgb(A))
+    if layout == "ejecutivo" and A:
+        css = css.replace("232,188,76", _rgb(A)).replace("232,185,60", _rgb(A))
+    if layout == "ejecutivo" and P:
+        css = css.replace("60,95,170", _rgb(_mix(P, .1)))
+    if layout == "cartilla" and P:
+        css = css.replace("78,45,94", _rgb(P))
+    return css
 
 
 PALETTES = {
@@ -1016,7 +1210,7 @@ def render(rep: Report, edit: bool = False) -> str:
         "TITLE_TAG": f"Informe – {m.subtitle}", "THEME": m.theme.default, "COVER": m.theme.cover, "LOGO_DARK": attr(m.theme.logo_dark),
         "LOGO_LIGHT": attr(m.theme.logo_light), "ORG_UP": esc(m.org.upper()), "ORG": esc(m.org), "INTRO_WORD": attr(m.theme.intro_word),
         "SUBTITLE": esc(m.subtitle), "BOSS_ROLE": esc(m.boss_role), "BOSS": esc(m.boss), "TITLE": esc(m.title), "TAGLINE": esc(m.tagline),
-        "SHARE_URL": attr(m.share_url), "PALACE_URL": m.theme.palace_url, "FOOTER": esc(m.footer),
+        "SHARE_URL": attr(m.share_url), "PALACE_URL": foto(m.theme.palace_url), "FOOTER": esc(m.footer),
         "PT_TITLE": esc(wf.modal_title if wf else ""), "PT_SUB": esc(wf.subtitle if wf else ""),
         "C_EJ": c["ejecutado"], "C_PR": c["proceso"], "C_ES": c["espera"], "C_H": esc(hours_text(wf)),
     }
@@ -1029,9 +1223,45 @@ def render(rep: Report, edit: bool = False) -> str:
     if m.theme.look != "institucional":
         out = out.replace("<html ", f'<html data-look="{m.theme.look}" ', 1)
         out = out.replace("</head>", "<style id=\"rs-look\">" + (SHELL.parent / "looks.css").read_text(encoding="utf-8") + "</style></head>", 1)
+    if m.theme.identidad and m.theme.layout != "ejecutivo":  # «Sala» trae su propia identidad
+        out = out.replace("<html ", f'<html data-id="{m.theme.identidad}" ', 1)
+        out = out.replace("</head>", "<style id=\"rs-identidad\">" + _identidad_css(m.theme.identidad) + "</style></head>", 1)
+    if any(b.hoja_nueva for sec in rep.sections for b in sec.blocks):
+        out = out.replace("</body>", "<style id=\"rs-hojas\">" + (SHELL.parent / "hojas.css").read_text(encoding="utf-8") + "</style>" + ("" if edit else "<script>" + (SHELL.parent / "hojas.js").read_text(encoding="utf-8") + "</script>") + "</body>", 1)
+    if m.theme.ancho != "estandar":
+        out = out.replace("<html ", f'<html data-w="{m.theme.ancho}" ', 1)
+        out = out.replace("</body>", "<style id=\"rs-ancho\">" + (SHELL.parent / "ancho.css").read_text(encoding="utf-8") + "</style></body>", 1)
+    if m.theme.variante != "estandar":
+        out = out.replace("<html ", f'<html data-var="{m.theme.variante}" ', 1)
     if m.theme.layout != "clasico":
-        out = out.replace("<html ", f'<html data-layout="{m.theme.layout}" ', 1)
-        out = out.replace("</head>", "<style id=\"rs-layout\">" + (SHELL.parent / "layouts.css").read_text(encoding="utf-8") + "</style></head>", 1)
+        lay_attr = "superejecutivo" if es_sup(m.theme) else m.theme.layout
+        skin = f' data-skin="{_SKINS[m.theme.layout]}"' if m.theme.layout in _SKINS else ""
+        out = out.replace("<html ", f'<html data-layout="{lay_attr}"{skin} data-disp="{m.theme.se_disposicion}" ', 1)
+        out = out.replace("</head>", "<style id=\"rs-layout\">" + _recolor((SHELL.parent / "layouts.css").read_text(encoding="utf-8"), m.theme.layout, m.theme.primary, m.theme.accent) + "</style></head>", 1)
+    sup = es_sup(m.theme)   # este diseño ya trae su pliego que se voltea; en los demás, el volteo es la opción «flipbook»
+    if m.theme.variante != "estandar" and not sup:
+        out = out.replace("</head>", "<style id=\"rs-variantes\">" + (SHELL.parent / "variantes.css").read_text(encoding="utf-8") + "</style></head>", 1)
+    if sup or m.theme.flipbook:
+        tpl = SHELL.parent
+        if sup:
+            if m.theme.layout == "superejecutivo4":   # propuesta: líneas onduladas; solo lleva foto si la eliges tú
+                ft = m.theme.titulo_foto if m.theme.titulo_foto not in ("", "ninguna") else ""
+            else:
+                ft = m.theme.titulo_foto if m.theme.titulo_foto not in ("", "ninguna") else ("" if m.theme.titulo_foto == "ninguna" else "@palacio:fachada")
+            var = f"html{{--pgphoto:url(\"{foto(ft)}\")}}" if foto(ft) else ""
+            out = out.replace("</head>", "<style id=\"rs-superejecutivo\">" + var + (tpl / "superejecutivo.css").read_text(encoding="utf-8") + ((tpl / "se_skins.css").read_text(encoding="utf-8") if m.theme.layout in _SKINS else "") + "</style></head>", 1)
+        else:
+            out = out.replace("<html ", '<html data-flip="1" ', 1)
+            out = out.replace("</head>", "<style id=\"rs-flipbook\">" + (tpl / "flipbook.css").read_text(encoding="utf-8") + "</style></head>", 1)
+        out = out.replace("</body>", "<div id=\"rvbar\"><span class=\"rvn\">01 / 01</span><input type=\"range\" min=\"1\" max=\"1\" value=\"1\" aria-label=\"Ir a la página\"><button type=\"button\" title=\"Pantalla completa\" aria-label=\"Pantalla completa\">⛶</button></div><script>" + (tpl / "flipbook.js").read_text(encoding="utf-8").replace("</", "<\\/") + "</script></body>", 1)
+    if m.theme.red_fondo and not edit:
+        tpl = SHELL.parent
+        out = out.replace("</head>", "<style id=\"rs-red\">" + (tpl / "redfondo.css").read_text(encoding="utf-8") + "</style></head>", 1)
+        out = out.replace("</body>", "<script>" + (tpl / "redfondo.js").read_text(encoding="utf-8").replace("</", "<\\/") + "</script></body>", 1)
+    if m.theme.intros_seccion and any(sint_tipo(sec) for sec in rep.sections):
+        tpl = SHELL.parent
+        out = out.replace("</head>", "<style id=\"rs-sint\">" + (tpl / "sectionintro.css").read_text(encoding="utf-8") + "</style></head>", 1)
+        out = out.replace("</body>", "<script>" + (tpl / "sectionintro.js").read_text(encoding="utf-8").replace("</", "<\\/") + "</script></body>", 1)
     if any(t.tema for sec in rep.sections for t in sec.tabs):  # el tema navideño solo viaja si algún botón lo usa
         tpl = SHELL.parent
         out = out.replace("</head>", "<style id=\"rs-xmas\">" + (tpl / "xmas.css").read_text(encoding="utf-8") + "</style></head>", 1)
@@ -1044,6 +1274,10 @@ def render(rep: Report, edit: bool = False) -> str:
         tpl = SHELL.parent
         out = out.replace("</head>", "<style>" + (tpl / "popup.css").read_text(encoding="utf-8") + "</style></head>", 1)
         out = out.replace("</body>", "<script>" + (tpl / "popup.js").read_text(encoding="utf-8").replace("</", "<\\/") + "</script></body>", 1)
+    if _has_banner(rep):
+        tpl = SHELL.parent
+        out = out.replace("</head>", "<style>" + (tpl / "banner.css").read_text(encoding="utf-8") + "</style></head>", 1)
+        out = out.replace("</body>", "<script>" + (tpl / "banner.js").read_text(encoding="utf-8").replace("</", "<\\/") + "</script></body>", 1)
     if _has_agenda(rep):
         tpl = SHELL.parent
         out = out.replace("</head>", "<style>" + (tpl / "agenda.css").read_text(encoding="utf-8") + "</style></head>", 1)

@@ -1,0 +1,31 @@
+/* Intro corta de cada sección (≈2,6 s): foto en blanco y negro de alto contraste, cuadros que se disuelven y partículas. */
+#sint{position:fixed;inset:0;z-index:90;background:#05080f;color:#fff;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .2s}
+#sint.on{opacity:1;pointer-events:auto;cursor:pointer}
+#sint.out{opacity:0;transition:opacity .35s}
+#sint .ph{position:absolute;inset:-4%;background:#0b1220 center/cover no-repeat;filter:grayscale(1) contrast(1.4) brightness(.78);animation:skb 2.8s cubic-bezier(.2,.6,.3,1) forwards}
+#sint .tn{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,8,15,.94) 0,rgba(5,8,15,.8) 34%,rgba(5,8,15,.25) 68%,rgba(5,8,15,.55) 100%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,var(--navy,#1A3A6B) 55%,transparent),transparent 60%)}
+#sint canvas{position:absolute;inset:0;width:100%;height:100%}
+#sint .tl{position:absolute;inset:0;display:grid}
+#sint .tl i{display:block;background:#05080f;outline:1px solid rgba(255,255,255,.05);animation:stile .35s ease forwards;animation-delay:var(--d)}
+#sint .tl i.g{background:var(--gold,#FDC800);animation:sgold .55s ease forwards;animation-delay:var(--d)}
+#sint .fr{position:absolute;inset:clamp(18px,3vw,40px);pointer-events:none}
+#sint .fr b{position:absolute;width:clamp(26px,3.4vw,48px);height:clamp(26px,3.4vw,48px);border:0 solid var(--gold,#FDC800);opacity:0;animation:sfade .3s .9s forwards}
+#sint .fr b:nth-child(1){left:0;top:0;border-width:3px 0 0 3px}#sint .fr b:nth-child(2){right:0;top:0;border-width:3px 3px 0 0}
+#sint .fr b:nth-child(3){left:0;bottom:0;border-width:0 0 3px 3px}#sint .fr b:nth-child(4){right:0;bottom:0;border-width:0 3px 3px 0}
+#sint .nm{position:absolute;right:clamp(28px,6vw,90px);top:50%;transform:translateY(-50%);font:800 clamp(120px,22vw,340px)/.8 var(--sans,system-ui);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.5);opacity:0;animation:snum .9s .5s cubic-bezier(.2,.8,.2,1) forwards}
+#sint .tx{position:absolute;left:clamp(34px,7vw,110px);bottom:clamp(50px,13vh,140px);max-width:min(760px,78vw)}
+#sint .sk{display:flex;align-items:center;gap:12px;font:700 clamp(11px,1.1vw,14px) var(--sans,system-ui);letter-spacing:.34em;text-transform:uppercase;color:var(--gold,#FDC800);opacity:0;animation:sfade .35s .6s forwards}
+#sint .sk:before{content:"";width:14px;height:14px;background:var(--gold,#FDC800)}
+#sint h2{margin:14px 0 0;font:800 clamp(28px,4.4vw,62px)/1 var(--sans,system-ui);letter-spacing:-.025em;text-transform:uppercase;overflow:hidden}
+#sint h2 span{display:inline-block;transform:translateY(105%);animation:sup .6s .7s cubic-bezier(.2,.8,.2,1) forwards}
+#sint .sb{height:4px;width:0;background:var(--gold,#FDC800);margin:18px 0 14px;animation:sbar .6s 1.05s cubic-bezier(.2,.8,.2,1) forwards}
+#sint .ss{font:500 clamp(13px,1.5vw,19px)/1.4 var(--sans,system-ui);color:rgba(255,255,255,.82);opacity:0;animation:sfade .4s 1.2s forwards}
+@keyframes skb{from{transform:scale(1.16)}to{transform:scale(1.02)}}
+@keyframes stile{to{opacity:0}}
+@keyframes sgold{0%{opacity:1}50%{opacity:1}100%{opacity:0}}
+@keyframes sfade{to{opacity:1}}
+@keyframes snum{from{opacity:0;transform:translate(40px,-50%)}to{opacity:1;transform:translateY(-50%)}}
+@keyframes sup{to{transform:none}}
+@keyframes sbar{to{width:clamp(80px,10vw,150px)}}
+@media print,(prefers-reduced-motion:reduce){#sint{display:none!important}}
+#sintBtn{cursor:pointer}

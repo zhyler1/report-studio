@@ -1,0 +1,9 @@
+/* Ancho del contenedor: amplio 1680, extra 1920, completo = toda la pantalla */
+html[data-w=amplio] .wrap{max-width:1680px!important}
+html[data-w=extra] .wrap{max-width:1920px!important}
+html[data-w=completo] .wrap{max-width:none!important}
+html[data-w=completo]:not([data-layout=lateral]):not([data-layout=resumen]) .wrap{padding-left:clamp(16px,2.2vw,48px)!important;padding-right:clamp(16px,2.2vw,48px)!important}
+html[data-w=completo][data-layout=lateral] .wrap{padding-right:clamp(16px,2.2vw,48px)!important}
+html[data-w=completo][data-layout=resumen] .wrap{margin-left:clamp(0px,1.5vw,28px)!important;margin-right:clamp(0px,1.5vw,28px)!important}
+html[data-w=extra][data-layout=resumen] .wrap,html[data-w=amplio][data-layout=resumen] .wrap{margin-left:auto!important;margin-right:auto!important}
+@media print{html[data-w] .wrap{max-width:none!important}}

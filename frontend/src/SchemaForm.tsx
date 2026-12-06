@@ -82,10 +82,24 @@ function Media({ v, set }: { v: any; set: (v: any) => void }) {
     }}>Guardar copia</button>}</div>
 }
 
+const FOTOS_PALACIO: [string, string][] = [['costado', 'Costado (foto original del informe)'], ['fachada', 'Fachada completa'], ['fronton', 'Frontón'], ['columnas', 'Columnas'], ['escalinata', 'Escalinata']]
+
+// Fotos de la Casa de Nariño incluidas en la herramienta (se guardan como «@palacio:clave» y se incrustan al exportar) o una propia.
+function FotoPalacio({ v, set }: { v: any; set: (v: any) => void }) {
+  const inc = typeof v === 'string' && v.startsWith('@palacio:')
+  return <div style={{ display: 'grid', gap: 6 }}>
+    <select value={inc ? v : ''} onChange={e => set(e.target.value)}>
+      <option value="">Otra foto (dirección o archivo)</option>
+      {FOTOS_PALACIO.map(([k, l]) => <option key={k} value={'@palacio:' + k}>Casa de Nariño · {l}</option>)}
+    </select>
+    {!inc && <Media v={v} set={set} />}</div>
+}
+
 export function Field({ k, schema, value, set, parent }: { k: string; schema: S; value: any; set: (v: any) => void; parent?: any }) {
   const { s, nullable } = norm(schema)
   if (s?.const !== undefined) return null
   const name = k === 'source' && parent && 'target' in parent ? 'Origen' : k === 'target' && parent && 'source' in parent && 'value' in parent ? 'Destino' : label(k)
+  if (nullable && s.type === 'boolean') return <label style={{ display: 'flex', gap: 6, alignItems: 'center', textTransform: 'none' }}><input type="checkbox" style={{ width: 'auto' }} checked={!!value} onChange={e => set(e.target.checked ? true : null)} /> {name}</label>
   if (nullable) {
     const on = value !== null && value !== undefined
     return <div><label><input type="checkbox" style={{ width: 'auto' }} checked={on} onChange={e => set(e.target.checked ? blank(s) : null)} /> {name} <span className="mut">(opcional)</span></label>
@@ -99,7 +113,7 @@ export function Field({ k, schema, value, set, parent }: { k: string; schema: S;
 function Inner({ k, s, value, set, parent }: { k: string; s: S; value: any; set: (v: any) => void; parent?: any }) {
   if (s.enum) return <select value={value ?? s.enum[0]} onChange={e => set(e.target.value)}>{s.enum.map((o: string) => <option key={o} value={o}>{OPT[o] || o}</option>)}</select>
   if (s.anyOf) return <Text k={k} v={value} set={set} num />
-  if (s.type === 'string') return (k === 'src' || k === 'poster') ? <Media v={value} set={set} /> : <Text k={k} v={value} set={set} />
+  if (s.type === 'string') return (k === 'image' || k === 'palace_url') ? <FotoPalacio v={value} set={set} /> : (k === 'src' || k === 'poster') ? <Media v={value} set={set} /> : <Text k={k} v={value} set={set} />
   if (s.type === 'integer' || s.type === 'number') return <input type="number" step={s.type === 'integer' ? 1 : 'any'} value={value ?? 0} onChange={e => set(e.target.value === '' ? 0 : Number(e.target.value))} />
   if (s.type === 'array') return <ArrayField k={k} s={s} value={value ?? []} set={set} parent={parent} />
   if (s.type === 'object') return <ObjectField s={s} value={value ?? {}} set={set} />

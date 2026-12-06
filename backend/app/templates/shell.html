@@ -58,6 +58,30 @@ h1 span{color:var(--yellow)}
 @keyframes pin{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 [data-r]{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i,0)*70ms)}
 [data-r].in{opacity:1;transform:none}
+/* fondos por página: foto con opacidad + degradado, detrás del contenido */
+.panel.has-bg{position:relative;isolation:isolate}
+html body .panel>.pgbg{position:absolute!important;inset:0!important;z-index:-1!important;margin:0!important;padding:0!important;grid-column:auto!important;grid-row:auto!important;overflow:hidden;border-radius:inherit;pointer-events:none}
+.pgbg i{position:absolute;inset:0;display:block}
+.pgi{background-repeat:no-repeat}
+/* animaciones de entrada de las casillas: se repiten cada vez que se abre la página */
+.panel.active .rs-an{animation-duration:.8s;animation-timing-function:cubic-bezier(.16,1,.3,1);animation-fill-mode:both}
+.panel.active .rs-an-aparecer{animation-name:anA}
+.panel.active .rs-an-subir{animation-name:anS}
+.panel.active .rs-an-bajar{animation-name:anB}
+.panel.active .rs-an-izquierda{animation-name:anI}
+.panel.active .rs-an-derecha{animation-name:anD}
+.panel.active .rs-an-zoom{animation-name:anZ}
+.panel.active .rs-an-girar{animation-name:anG;transform-origin:50% 100%}
+@keyframes anA{from{opacity:0}to{opacity:1}}
+@keyframes anS{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
+@keyframes anB{from{opacity:0;transform:translateY(-46px)}to{opacity:1;transform:none}}
+@keyframes anI{from{opacity:0;transform:translateX(-70px)}to{opacity:1;transform:none}}
+@keyframes anD{from{opacity:0;transform:translateX(70px)}to{opacity:1;transform:none}}
+@keyframes anZ{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
+@keyframes anG{from{opacity:0;transform:perspective(900px) rotateX(-55deg)}to{opacity:1;transform:none}}
+.ptk,.ptl{display:none}
+.vembed{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.vembed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ptitle{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 28px;margin-bottom:22px;border-left:6px solid var(--gold);padding-left:16px}
 .ptitle h2{font-size:clamp(22px,3vw,32px);font-weight:800;line-height:1.15;color:var(--head)}
 .ptitle p{color:var(--muted);font-size:14px;font-weight:600;margin-top:4px}
@@ -517,6 +541,13 @@ body{position:relative}
 .donut .arc{filter:drop-shadow(0 0 6px rgba(227,154,11,.55))}
 .tl:before{background:linear-gradient(var(--green2),var(--yellow) 55%,var(--red));opacity:.55}
 .card{box-shadow:0 1px 2px rgba(20,36,63,.05),0 10px 26px -14px rgba(20,36,63,.16)}
+/* Color de fondo propio de una casilla: pinta toda la tarjeta, no solo el marco (gana a los fondos fijos de cada plantilla) */
+html body .rs-sty[style*="background:"]{border-radius:14px}
+/* Si la casilla tiene color de texto propio, los títulos también lo toman (las plantillas les ponen su propio color) */
+html body .rs-sty[style*="--head:"] :is(h1,h2,h3,h4,.st,.ht,.ht-k,.ht-s,.ct,.title){color:var(--head)!important}
+html body .panel .rs-sty[style*="--head:"] :is(h1,h2,h3,h4,.st,.ht,.ht-k,.ht-s,.ct,.title){color:var(--head)!important}
+html body .rs-sty[style*="background:"] :is(.card,.tw,.step,.tcard,.obs,.card.win){background:transparent!important}
+html body .panel .rs-sty[style*="background:"] :is(.card,.tw,.step,.tcard,.obs,.card.win){background:transparent!important}
 .card:hover{box-shadow:var(--shadow)}
 /* 5. transiciones entre pestañas */
 @keyframes slF{from{opacity:0;transform:translateX(48px) scale(.99);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
@@ -746,11 +777,13 @@ h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.03em}
   <div class="htop">
     <div class="hlogo"><img class="logo" data-dark="@@LOGO_DARK@@" data-light="@@LOGO_LIGHT@@" src="@@LOGO_LIGHT@@" data-slot="logo-presidencia.png" data-h="0" alt="[LOGO: logo-presidencia.png] Logo de la Presidencia de la República"></div>
     <div class="hbtns">
-      <button class="theme" id="themeBtn" type="button">Cambiar tema</button>
-      <button class="theme p2" id="introBtn" type="button">Ver portada</button>
-      <button class="theme p3" id="printBtn" type="button">Imprimir / PDF</button>
-      <button class="theme p4" id="qrBtn" type="button">QR celular</button>
-      <button class="theme p5" id="presBtn" type="button">Modo presentación</button>
+      <button class="theme hb-main" id="presBtn" type="button" title="Modo presentación (pantalla completa)">▶ Presentar</button>
+      <span class="hsep" aria-hidden="true"></span>
+      <button class="theme" id="introBtn" type="button" title="Volver a ver la portada animada">Portada</button>
+      <button class="theme" id="themeBtn" type="button" title="Cambiar entre tema claro y oscuro">◐ Tema</button>
+      <span class="hsep" aria-hidden="true"></span>
+      <button class="theme" id="printBtn" type="button" title="Imprimir o guardar en PDF">Imprimir / PDF</button>
+      <button class="theme" id="qrBtn" type="button" title="Abrir en el celular">QR celular</button>
     </div>
   </div>
   <h1>@@TITLE@@<br><span>@@SUBTITLE@@</span></h1>
@@ -1402,8 +1435,21 @@ h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.03em}
 header{text-align:center}
 .htop{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;margin-bottom:18px}
 .hlogo{display:flex;align-items:center;justify-content:flex-start;min-height:64px;min-width:min(240px,100%);margin:0}
-.hbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;flex:1 1 auto}
-.hbtns .theme,.hbtns .theme.p2,.hbtns .theme.p3,.hbtns .theme.p4{position:static;right:auto;top:auto;margin:0}
+.ht{margin:6px 0 10px}.ht .st{margin:0}.ht-k{font:800 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold,var(--yellow,#C99A2E));margin-bottom:6px}
+.ht-s{margin:6px 0 0;color:var(--muted,#6B7788);font:500 15px/1.45 var(--sans)}
+.ht-grande .st{font-size:clamp(28px,3.2vw,46px);line-height:1.05;letter-spacing:-.02em}.ht-pequeno .st{font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.ht-centro{text-align:center}.ht-derecha{text-align:right}
+.ht-line:after{content:"";display:block;width:64px;height:4px;border-radius:4px;background:var(--gold,var(--yellow,#C99A2E));margin-top:12px}
+.ht-centro.ht-line:after{margin-left:auto;margin-right:auto}.ht-derecha.ht-line:after{margin-left:auto}
+.hbtns{display:flex;align-items:center;gap:2px;justify-content:flex-end;flex:none;flex-wrap:nowrap;padding:4px;border-radius:var(--tb-r,999px);background:var(--tb-bg,var(--card));border:1px solid var(--tb-line,var(--border));--tb-fg:var(--text);--tb-acc:var(--blue,#1A3A6B);--tb-accfg:#fff}
+html body .hbtns>.theme{position:static;right:auto;top:auto;margin:0;background:transparent;border:0;box-shadow:none;color:var(--tb-fg);border-radius:var(--tb-r,999px);padding:7px 13px;font:600 12px var(--sans);letter-spacing:0;text-transform:none;white-space:nowrap;transform:none}
+html body .hbtns>.theme:hover{background:color-mix(in srgb,var(--tb-fg) 14%,transparent);color:var(--tb-fg)}
+html body .hbtns>.theme.hb-main{background:var(--tb-acc);color:var(--tb-accfg);padding:7px 16px;font-weight:700}
+html body .hbtns>.theme.hb-main:hover{background:var(--tb-acc);color:var(--tb-accfg);filter:brightness(1.12)}
+.hbtns .hsep{width:1px;height:18px;background:var(--tb-fg);opacity:.2;margin:0 5px}
+#sintBtn[aria-pressed=true]:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--tb-acc);margin-right:7px}
+#sintBtn[aria-pressed=false]{opacity:.6}
+@media(max-width:1000px){.hbtns{flex-wrap:wrap;flex:1 1 100%;justify-content:center}}
 img.logo{height:60px;width:auto}
 @media(max-width:620px){.htop{justify-content:center}.hlogo{justify-content:center}.hbtns{justify-content:center}}
 </style>

@@ -12,6 +12,7 @@ export type Host = {
   upload(f: File): Promise<string>
 }
 
+export const topOf = (p: string): string | null => { const m = /^sections\.\d+\.blocks\.\d+/.exec(p); return m ? m[0] : null }
 export const getAt = (d: Json, p: string) => p.split('.').filter(Boolean).reduce((o, k) => (o == null ? o : o[k]), d)
 export const setAt = (d: Json, p: string, v: Json): Json => {
   const ks = p.split('.').filter(Boolean)
@@ -51,6 +52,22 @@ export const canSplit = (b: Json): boolean => {
   return b.type === 'plants' || b.type === 'agreement'
 }
 const cp = (o: Json): Json => JSON.parse(JSON.stringify(o))
+/** Clave de la lista que se puede partir por la mitad (items, rows, steps…), o null. */
+export const halfKey = (b: Json): string | null => { if (!b) return null; for (const k of ['items', 'rows', 'steps']) if (Array.isArray(b[k]) && b[k].length > 1) return k; return null }
+/** Parte una casilla en dos: la primera mitad se queda, la segunda va en una casilla nueva debajo (y, si es de primer nivel, empieza hoja nueva). */
+export const splitHalf = (d: Json, p: string, cols = false): Json => {
+  const b = getAt(d, p); const key = halfKey(b); if (!key) return d
+  const k = p.split('.'); const i = Number(k.pop()); const list = k.join('.')
+  const n = Math.ceil(b[key].length / 2)
+  const { id: _id, hoja_nueva: _h, ...rest } = cp(b)
+  const a = { ...cp(b), [key]: b[key].slice(0, n) }
+  const c: Json = { ...rest, [key]: cp(b[key].slice(n)) }
+  if (c.title) c.title = c.title + ' (cont.)'
+  if (cols) { a.span = '1/2'; c.span = '1/2'; if (c.title) c.title = b.title ? c.title.replace(' (cont.)', '') : c.title }
+  else if (/^sections\.\d+\.blocks$/.test(list)) c.hoja_nueva = true
+  const arr = [...getAt(d, list)]; arr.splice(i, 1, a, c)
+  return setAt(d, list, arr)
+}
 const spanN = (n: number) => (n === 2 ? '1/2' : n === 4 ? '1/4' : '1/3')
 
 /** Parte un bloque compuesto en casillas sueltas que se arrastran, intercambian y bloquean una por una. */
@@ -275,7 +292,7 @@ export function attach(doc: Document, h: Host) {
     const t = el.getAttribute('data-bt'); const b = getAt(h.get(), p)
     if (lockedAt(h.get(), p)) {
       bar.innerHTML = b?.locked
-        ? `<span style="color:#fff;font:600 12px Inter,system-ui,sans-serif;padding:0 6px">🔒 Casilla bloqueada</span><button data-a="lock" title="Quitar el bloqueo">🔓 Desbloquear</button>`
+        ? `<span style="color:#fff;font:600 12px Inter,system-ui,sans-serif;padding:0 6px">🔒 Casilla bloqueada</span>${b && topOf(p) && getAt(h.get(), topOf(p)!)?.pagina !== 'izquierda' ? (() => { const tb = getAt(h.get(), topOf(p)!); return `<button data-a="hoja" title="Divide la sección en hojas: este bloque y los siguientes pasan a una hoja nueva, que se pasa con las flechas">${tb?.hoja_nueva ? '✕ Quitar salto de hoja' : '📄 Nueva hoja desde aquí'}</button>` })() : ''}<button data-a="lock" title="Quitar el bloqueo">🔓 Desbloquear</button>`
         : `<span style="color:#fff;font:600 12px Inter,system-ui,sans-serif;padding:0 6px">🔒 Dentro de una casilla bloqueada</span>`
       bar.style.display = 'flex'; bar.style.left = Math.max(4, r.l) + 'px'; bar.style.top = Math.max(4, r.t - 42) + 'px'
       return
@@ -283,7 +300,7 @@ export function attach(doc: Document, h: Host) {
     const kinds = t === 'chart' ? `<select id="rsK">${h.kinds.map(k => `<option value="${k}"${b?.kind === k ? ' selected' : ''}>${k}</option>`).join('')}</select>` : ''
     const vl = t === 'budget' ? [VIZ_BUD, 'donut'] : t === 'plants' ? [VIZ_PLA, 'bars'] : (t === 'ring_card' || t === 'agreement') ? [VIZ, 'ring'] : null
     const viz = vl ? `<select id="rsV" title="Cómo se dibuja">${(vl[0] as [string, string][]).map(([k, l]) => `<option value="${k}"${(b?.viz || vl[1]) === k ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''
-    bar.innerHTML = `<button data-a="drag" class="rs-drag" style="touch-action:none" title="Arrastra para mover la casilla">⠿ Arrastrar</button><button data-a="up" title="Subir">↑</button><button data-a="down" title="Bajar">↓</button><button data-a="dup" title="Duplicar">⧉ Duplicar</button>${mediaPaths(b, p).length ? '<button data-a="img" title="Sube una imagen, video o audio desde tu equipo (también puedes arrastrar el archivo sobre la imagen, pegarlo, o hacer doble clic en ella)">🖼 Subir imagen</button>' : ''}${b && !b.embed && !['media', 'gallery', 'grid', 'group'].includes(b.type) ? '<button data-a="embed" title="Incrusta una imagen, video o audio en esta casilla">🖼 ＋ Imagen/video</button>' : ''}<button data-a="add" title="Agregar casilla debajo">＋ Debajo</button><label title="Color de fondo de la casilla">Fondo<input type="color" id="rsBg" value="${b?.bg || '#ffffff'}"></label><label title="Color del texto dentro de la casilla">Texto<input type="color" id="rsFg" value="${b?.fg || '#14243f'}"></label><button data-a="clr" title="Quitar colores de la casilla">Sin color</button>${canSplit(b) ? '<button data-a="split" title="Convierte el bloque en casillas sueltas: cada parte se arrastra e intercambia sola">⧉ Separar en casillas</button>' : ''}${parentBlock(h.get(), p) ? '<button data-a="parent" title="Seleccionar el bloque que contiene a esta casilla">⬆ Contenedor</button>' : ''}${b?.type === 'popup' ? '<button data-a="ungroup" title="Saca las casillas de la ventana emergente">Sacar de la ventana</button>' : (b ? '<button data-a="topopup" title="Convierte esta casilla en una ventana emergente: se abre al hacer clic">🪟 En ventana</button>' : '')}${b?.type === 'group' ? '<button data-a="ungroup" title="Suelta las casillas del grupo">Desagrupar</button>' : '<button data-a="groupnext" title="Junta esta casilla con la siguiente en un grupo">Agrupar con la siguiente</button>'}<button data-a="lock" title="Bloquear: nadie la mueve, edita ni borra por accidente">🔒</button>${kinds}${viz}<button data-a="del" class="x" title="Eliminar">✕</button>`
+    bar.innerHTML = `<button data-a="drag" class="rs-drag" style="touch-action:none" title="Arrastra para mover la casilla">⠿ Arrastrar</button><button data-a="up" title="Subir">↑</button><button data-a="down" title="Bajar">↓</button><button data-a="dup" title="Duplicar">⧉ Duplicar</button>${mediaPaths(b, p).length ? '<button data-a="img" title="Sube una imagen, video o audio desde tu equipo (también puedes arrastrar el archivo sobre la imagen, pegarlo, o hacer doble clic en ella)">🖼 Subir imagen</button>' : ''}${b && !b.embed && !['media', 'gallery', 'grid', 'group'].includes(b.type) ? '<button data-a="embed" title="Incrusta una imagen, video o audio en esta casilla">🖼 ＋ Imagen/video</button>' : ''}<button data-a="add" title="Agregar casilla debajo">＋ Debajo</button><label title="Color de fondo de la casilla">Fondo<input type="color" id="rsBg" value="${b?.bg || '#ffffff'}"></label><label title="Color del texto dentro de la casilla">Texto<input type="color" id="rsFg" value="${b?.fg || '#14243f'}"></label><button data-a="clr" title="Quitar colores de la casilla">Sin color</button>${halfKey(b) ? '<button data-a="cols" title="Parte la casilla en dos columnas lado a lado: la lista se reparte por la mitad (luego puedes mover elementos entre ellas)">⫼ En 2 columnas</button><button data-a="half" title="Parte esta casilla en dos mitades: la segunda queda en una casilla nueva (y, si es de primer nivel, en una hoja nueva)">✂ Dividir en 2 hojas</button>' : ''}${canSplit(b) ? '<button data-a="split" title="Convierte el bloque en casillas sueltas: cada parte se arrastra e intercambia sola">⧉ Separar en casillas</button>' : ''}${parentBlock(h.get(), p) ? '<button data-a="parent" title="Seleccionar el bloque que contiene a esta casilla">⬆ Contenedor</button>' : ''}${b?.type === 'popup' ? '<button data-a="ungroup" title="Saca las casillas de la ventana emergente">Sacar de la ventana</button>' : (b ? '<button data-a="topopup" title="Convierte esta casilla en una ventana emergente: se abre al hacer clic">🪟 En ventana</button>' : '')}${b?.type === 'group' ? '<button data-a="ungroup" title="Suelta las casillas del grupo">Desagrupar</button>' : '<button data-a="groupnext" title="Junta esta casilla con la siguiente en un grupo">Agrupar con la siguiente</button>'}${b && topOf(p) && String(h.get()?.meta?.theme?.layout || '').startsWith('superejecutivo') ? (() => { const tb = getAt(h.get(), topOf(p)!); return `<button data-a="pg" title="Cambia el bloque de página: debajo del título (izquierda) o en la página de contenido (derecha)">${tb?.pagina === 'izquierda' ? '▶ A la página derecha' : '◀ A la página izquierda'}</button>` })() : ''}<button data-a="lock" title="Bloquear: nadie la mueve, edita ni borra por accidente">🔒</button>${kinds}${viz}<button data-a="del" class="x" title="Eliminar">✕</button>`
     bar.style.display = 'flex'
     bar.style.left = Math.max(4, r.l) + 'px'; bar.style.top = Math.max(4, r.t - 42) + 'px'
   }
@@ -343,12 +360,16 @@ export function attach(doc: Document, h: Host) {
     }
     const d = h.get()
     if (a === 'embed') { h.put(setAt(d, p + '.embed', { kind: 'image', slot: 'imagen-adjunta.jpg', src: '', alt: '', caption: '', zoom: true, height: 220 })); h.toast('Recuadro agregado: arrastra la imagen o el video encima, o usa «Subir imagen». Posición en Todas las opciones.'); return }
+    if (a === 'hoja') { const tp = topOf(p) || p; const on = !getAt(d, tp)?.hoja_nueva; h.put(setAt(d, tp + '.hoja_nueva', on || undefined)); h.toast(on ? 'Desde esta casilla empieza una hoja nueva' : 'Salto de hoja quitado'); return }
+    if (a === 'pg') { const tp = topOf(p) || p; const izq = getAt(d, tp)?.pagina === 'izquierda'; h.put(setAt(d, tp + '.pagina', izq ? undefined : 'izquierda')); h.toast(izq ? 'La casilla pasó a la página derecha' : 'La casilla pasó a la página izquierda, bajo el título'); return }
     if (a === 'lock') { h.put(setAt(d, p + '.locked', !getAt(d, p)?.locked)); h.toast(getAt(d, p)?.locked ? 'Casilla desbloqueada' : 'Casilla bloqueada 🔒'); return }
     if (lockedAt(d, p)) { h.toast('Casilla bloqueada 🔒: desbloquéala para cambiarla'); return }
     if (a === 'parent') { const q = parentBlock(d, p); if (q) h.select(q); return }
     if (a === 'ungroup') { h.put(ungroup(d, p)); h.select(null); h.toast('Grupo deshecho'); return }
     if (a === 'topopup') { h.put(toPopup(d, p)); h.toast('Ahora es una ventana emergente: la casilla quedó adentro'); return }
     if (a === 'groupnext') { h.put(groupNext(d, p)); h.toast('Agrupada con la siguiente: se mueven juntas, o por partes'); return }
+    if (a === 'cols') { h.put(splitHalf(d, p, true)); h.select(null); h.toast('Dos columnas lado a lado: edita cada una; ajusta el ancho en Casilla › Ancho'); return }
+    if (a === 'half') { h.put(splitHalf(d, p)); h.select(null); h.toast('Dividida en dos: la segunda mitad quedó en una casilla nueva'); return }
     if (a === 'split') { h.put(splitBlock(d, p)); h.select(null); h.toast('Separada en casillas: ahora cada parte se arrastra sola'); return }
     if (a === 'up') h.put(listOps.move(d, p, -1)); else if (a === 'down') h.put(listOps.move(d, p, 1))
     else if (a === 'dup') h.put(listOps.dup(d, p))

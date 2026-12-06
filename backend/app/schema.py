@@ -97,6 +97,7 @@ class BlockBase(Base):
     id: Optional[str] = None
     title: Optional[str] = None
     hidden: bool = False
+    hoja_nueva: Optional[bool] = None   # empieza una hoja nueva en este punto (la sección se divide en hojas que se pasan con las flechas)
     locked: bool = False   # bloqueada: no se mueve, edita ni borra (los líderes no pueden cambiarla)
     span: Literal["full", "1/2", "1/3", "2/3", "1/4", "3/4"] = "full"   # ancho; las casillas consecutivas con ancho parcial quedan lado a lado
     bg: str = Hex          # color de fondo de la casilla (vacío = el del tema)
@@ -107,6 +108,8 @@ class BlockBase(Base):
     num_color: str = Hex   # color de las cifras de la casilla (vacío = el del estilo o el del tema)
     escala: int = Field(100, ge=50, le=250)   # tamaño del texto de la casilla, en % (100 = normal)
     text_align: Literal["", "left", "center", "right"] = ""   # alineación del texto (vacío = la de la casilla)
+    pagina: Optional[Literal["izquierda"]] = None   # Super ejecutivo: la casilla va en la página izquierda (la del título) en vez de la derecha
+    anim: Optional[Literal["aparecer", "subir", "bajar", "izquierda", "derecha", "zoom", "girar"]] = None   # animación de entrada de la casilla cada vez que se abre su página
     embed: Optional[Media] = None   # imagen, video o audio incrustado en cualquier casilla
     embed_pos: Literal["top", "bottom", "left", "right"] = "bottom"   # dónde queda frente al contenido de la casilla
 
@@ -296,8 +299,13 @@ class AgendaBlock(BlockBase):
 
 
 class Heading(BlockBase):
-    """Solo un título de sección (usa el campo Título)."""
+    """Un título suelto, para encabezar un grupo de casillas en cualquier página (usa el campo Título)."""
     type: Literal["heading"] = "heading"
+    kicker: Optional[str] = None      # rótulo pequeño sobre el título
+    subtitle: Optional[str] = None    # una línea bajo el título
+    size: Optional[Literal["grande", "mediano", "pequeno"]] = None
+    align: Optional[Literal["izquierda", "centro", "derecha"]] = None
+    line: Optional[bool] = None       # línea de acento bajo el título
 
 
 class WorkflowStep(Base):
@@ -471,6 +479,24 @@ class Group(BlockBase):
     blocks: list["Block"] = []
 
 
+class BannerCount(Base):
+    value: Union[str, int, float] = 0     # cifra; si es un número cuenta hacia arriba al aparecer
+    label: str = ""
+
+
+class BannerBlock(BlockBase):
+    """Banner de sección: foto grande con rótulo, título (con parte resaltada), subtítulo y cifras; greca dorada animada y barra tricolor al pie.
+    El título es el campo Título; «accent» es la parte final que sale en amarillo."""
+    type: Literal["banner"] = "banner"
+    kicker: str = ""                      # rótulo pequeño sobre el título
+    accent: str = ""                      # parte del título que sale en amarillo (va después del Título)
+    subtitle: str = ""
+    image: str = ""                       # foto de fondo; vacío = la foto del palacio del informe (Diseño → foto del palacio)
+    counters: list[BannerCount] = []
+    greca: bool = True                    # franja de greca dorada animada
+    tricolor: bool = True                 # barra amarillo-azul-rojo al pie
+
+
 class PopupBlock(BlockBase):
     """Ventana emergente: una tarjeta, botón o texto que, al hacer clic, abre un panel flotante con las casillas que pongas adentro."""
     type: Literal["popup"] = "popup"
@@ -487,7 +513,7 @@ Block = Annotated[
     Union[
         StatGrid, RowList, NoteList, CardList, RingCard, StatusList, NumberedCards, StepCards,
         LinkCards, Gallery, Table, Plants, Workflow, Agreement, Activities, Budget,
-        CalendarBlock, Proposals, Chart, MediaBlock, Grid, Group, PlantCard, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, PopupBlock, HtmlBlock,
+        CalendarBlock, Proposals, Chart, MediaBlock, Grid, Group, PlantCard, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, PopupBlock, HtmlBlock, BannerBlock,
     ],
     Field(discriminator="type"),
 ]
@@ -529,6 +555,19 @@ class Tab(Base):
     tren: bool = True             # con tema y sub-botones: los sub-botones son vagones de un tren con Santa, renos y duendes
 
 
+class Fondo(Base):
+    """Fondo de una página: foto con opacidad y un degradado encima."""
+    src: str = ""                  # foto: enlace, archivo subido o «@palacio:clave»
+    opacidad: int = Field(40, ge=0, le=100)      # opacidad de la foto, en %
+    desenfoque: int = Field(0, ge=0, le=30)      # desenfoque de la foto, en px
+    posicion: Literal["center", "top", "bottom", "left", "right"] = "center"
+    ajuste: Literal["cover", "contain"] = "cover"
+    color1: str = Hex              # degradado: color de inicio (vacío = sin degradado)
+    color2: str = Hex              # degradado: color final (vacío = el de inicio, transparente)
+    angulo: int = Field(180, ge=0, le=360)       # dirección del degradado, en grados
+    opacidad_degradado: int = Field(70, ge=0, le=100)   # opacidad del degradado, en %
+
+
 class Section(Base):
     id: str
     label: str                    # texto de la pestaña
@@ -537,6 +576,11 @@ class Section(Base):
     icon: Icon = "none"
     background: Optional[str] = None   # animación de fondo; None = la del icono
     hidden: bool = False
+    fondo: Optional[Fondo] = None   # foto y degradado de fondo de esta página
+    intro_corta: Optional[bool] = None   # vacío = sí; animación corta de esta sección antes de mostrar la información
+    fondo_anim: Optional[Literal["red", "neuronal", "malla", "ondas", "pulsos", "lineas", "hexagonos", "ninguna"]] = None   # animación de fondo de esta sección (vacío = la propia de la sección)
+    intro_foto: Optional[str] = None   # foto de la intro: enlace, archivo o «@palacio:clave»; «ninguna» = sin foto; vacío = la foto automática de la sección
+    cifras_titulo: Optional[bool] = None   # Super ejecutivo: mostrar (o no, con false) las cifras clave de la sección bajo el título; vacío = mostrarlas
     home: Optional[HomeCard] = None
     blocks: list[Block] = []
     tabs: list[Tab] = []
@@ -550,10 +594,18 @@ class Alert(Base):
 
 class Theme(Base):
     default: Literal["light", "dark"] = "light"
-    layout: Literal["clasico", "lateral", "editorial", "tablero", "continuo"] = "clasico"   # diseño completo: menú, disposición y densidad
+    layout: Literal["clasico", "lateral", "editorial", "tablero", "continuo", "ejecutivo", "libro", "cartilla", "resumen", "trend", "superejecutivo", "superejecutivo2", "superejecutivo3", "superejecutivo4"] = "clasico"   # diseño completo: menú, disposición y densidad
     look: Literal["institucional", "aire", "vidrio", "audaz", "suave", "revista"] = "institucional"   # estilo de las casillas, títulos y fondo
     cover: Literal["foto", "clasica", "aurora", "ondas", "malla", "palacio"] = "foto"   # animación de portada; "foto" = la original
+    identidad: Literal["", "piedra", "moderno"] = ""   # identidad visual: forma, tipografía y adornos propios; vacío = la de siempre
     palace_url: str = ""
+    ancho: Literal["estandar", "amplio", "extra", "completo"] = "estandar"   # ancho del contenedor de la página
+    intros_seccion: bool = True   # intros cortas (≈2 s) al abrir cada sección
+    red_fondo: bool = True   # red de puntos que se enlazan, muy sutil, detrás del contenedor de cada sección
+    variante: Literal["estandar","v2","v3","v4","v5"] = "estandar"   # variación de densidad/disposición para los diseños que no son Super ejecutivo
+    se_disposicion: Literal["pliego","equilibrado","estrecho","banda","invertido"] = "pliego"   # Super ejecutivo: cómo se reparten título y contenido
+    titulo_foto: str = ""   # Super ejecutivo: foto de las páginas de título (enlace, archivo o «@palacio:clave»); vacío = la fachada de la Casa de Nariño; «ninguna» = sin foto
+    flipbook: bool = False   # funcionamiento de flipbook en cualquier diseño: hoja que se voltea, flechas laterales y barra de páginas
     home: Literal["clasico", "galeria"] = "clasico"   # estilo de Inicio: tarjetas clásicas o panorama de paneles con foto
     logo_dark: str = ""
     logo_light: str = ""
