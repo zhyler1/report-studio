@@ -181,7 +181,8 @@ export default function Ribbon(p: RibProps) {
           <div className="fld"><label title="Vacío = la fachada de la Casa de Nariño. Puedes pegar un enlace o usar @palacio:fachada">Foto (enlace)</label><input type="text" placeholder="vacío = Casa de Nariño" value={th.palace_url || ''} onChange={e => setTh({ palace_url: e.target.value.trim() })} /></div></Grp>
         <Grp t="Foto y letra">
           <div className="fld"><label>Oscurecer la foto: {th.portada_velo ?? 75} %</label><input type="range" min={0} max={100} step={5} value={th.portada_velo ?? 75} onChange={e => setTh({ portada_velo: +e.target.value })} /></div>
-          <div className="fld"><label>Tamaño de la palabra: {th.portada_tam ?? 100} %</label><input type="range" min={30} max={130} step={5} value={th.portada_tam ?? 100} onChange={e => setTh({ portada_tam: +e.target.value })} /></div>
+          <div className="fld"><label><input type="checkbox" checked={th.portada_puntos !== false} onChange={e => setTh({ portada_puntos: e.target.checked })} /> Puntos animados sobre la portada</label></div>
+          <div className="fld"><label>Tamaño de la palabra: {th.portada_tam ?? 100} %</label><input type="range" min={20} max={150} step={5} value={th.portada_tam ?? 100} onChange={e => setTh({ portada_tam: +e.target.value })} /></div>
           <span className="rmut">La palabra siempre se ajusta sola para caber en la pantalla.</span></Grp>
         <Grp t="Textos de la portada">
           <div className="fld"><label>Palabra grande</label><input type="text" value={th.intro_word || ''} onChange={e => setTh({ intro_word: e.target.value })} /></div>

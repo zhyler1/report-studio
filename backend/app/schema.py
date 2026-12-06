@@ -611,13 +611,14 @@ class Theme(Base):
     logo_light: str = ""
     intro_word: str = "Presentación"
     portada_velo: int = 75   # portada: cuánto se oscurece la foto (0–100 %; 75 = el velo de siempre)
-    portada_tam: int = 100   # portada: tamaño de la palabra del título (30–130 %)
+    portada_tam: int = 100   # portada: tamaño de la palabra del título (20–150 %)
+    portada_puntos: bool = True   # portada: red de puntos animada encima de la foto
 
     @field_validator("portada_velo", "portada_tam", mode="before")
     @classmethod
     def _portada_rango(cls, v, info):
         """Si el valor viene vacío, raro o fuera de rango, se acomoda en vez de rechazar el informe."""
-        lo, hi, por_defecto = (0, 100, 75) if info.field_name == "portada_velo" else (30, 130, 100)
+        lo, hi, por_defecto = (0, 100, 75) if info.field_name == "portada_velo" else (20, 150, 100)
         try:
             v = int(float(v))
         except (TypeError, ValueError):

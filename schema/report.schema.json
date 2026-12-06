@@ -5627,6 +5627,7 @@
       "intro_word": "Presentación",
       "portada_velo": 75,
       "portada_tam": 100,
+      "portada_puntos": true,
       "palette": "presidencia",
       "primary": "",
       "accent": "",
@@ -10594,6 +10595,11 @@
      "default": 100,
      "title": "Portada Tam",
      "type": "integer"
+    },
+    "portada_puntos": {
+     "default": true,
+     "title": "Portada Puntos",
+     "type": "boolean"
     },
     "palette": {
      "default": "presidencia",

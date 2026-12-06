@@ -32,6 +32,7 @@
    "intro_word": "Presentación",
    "portada_velo": 75,
    "portada_tam": 100,
+   "portada_puntos": true,
    "palette": "presidencia",
    "primary": "",
    "accent": "",
