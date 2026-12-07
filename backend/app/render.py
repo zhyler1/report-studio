@@ -827,7 +827,7 @@ _SINT = ("personal", "nomina", "bienestar", "comunicacion", "historias", "sst")
 
 
 def sint_tipo(s: Section) -> str:
-    return s.id if (s.id in _SINT and s.intro_corta is not False) else ""
+    return attr(s.id) if (s.id not in ("inicio", "alertas") and s.intro_corta is not False) else ""   # las seccion propias (p. ej. «Despacho») tambien tienen intro
 
 
 def es_sup(th) -> bool:
