@@ -76,7 +76,7 @@ export default function Loader({ sections, defSection, onAdd, onOpenReport, onCl
     <p className="mut" style={{ marginTop: 0 }}>Sube el PDF, Word, PowerPoint, Excel o HTML que te enviaron, o pega el texto. La herramienta arma las casillas y tú eliges cuáles agregar.
       {engine === undefined ? '' : engine ? ` Lectura con IA (${engine === 'anthropic' ? 'Claude' : 'Llama local'}).` : ' Sin IA configurada: lectura básica de tablas, listas y cifras sueltas.'}</p>
     {!res && <>
-      <label className="drop"><input type="file" style={{ display: 'none' }} accept=".pdf,.docx,.pptx,.xlsx,.html,.htm,.txt,.md,.csv" onChange={e => { const f = e.target.files?.[0]; if (f) pick(f); e.target.value = '' }} />
+      <label className="drop"><input type="file" style={{ display: 'none' }} accept=".pdf,.docx,.pptx,.xlsx,.xlsm,.html,.htm,.txt,.md,.csv" onChange={e => { const f = e.target.files?.[0]; if (f) pick(f); e.target.value = '' }} />
         <b>{name ? `✔ ${name}` : 'Elegir archivo (PDF, Word, PPT, Excel, HTML, texto)'}</b></label>
       <p className="mut" style={{ margin: '10px 0 4px' }}>o pega el texto aquí</p>
       <textarea style={{ minHeight: 140 }} value={text} onChange={e => setText(e.target.value)} placeholder="Pega aquí el contenido del informe del grupo…" />

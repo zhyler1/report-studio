@@ -13,7 +13,7 @@ from . import llm
 from .schema import Block, Chart
 from .validate import check_chart
 
-EXT = {".pdf", ".docx", ".pptx", ".txt", ".md", ".csv", ".html", ".htm", ".xlsx"}
+EXT = {".pdf", ".docx", ".pptx", ".txt", ".md", ".csv", ".html", ".htm", ".xlsx", ".xlsm"}
 
 
 def _tsv(rows) -> str:
@@ -73,10 +73,22 @@ def extract_text(name: str, data: bytes) -> str:
                 if getattr(sh, "has_table", False) and sh.has_table:
                     out.append("[TABLA]\n" + _tsv([[c.text for c in r.cells] for r in sh.table.rows]) + "\n[/TABLA]")
         return "\n".join(out)
-    if ext == ".xlsx":
+    if ext in (".xlsx", ".xlsm"):
         import openpyxl
         wb = openpyxl.load_workbook(io.BytesIO(data), data_only=True)
-        return "\n".join(f"--- Hoja {ws.title} ---\n[TABLA]\n" + _tsv([[("" if c is None else str(c)) for c in r] for r in ws.iter_rows(values_only=True)]) + "\n[/TABLA]" for ws in wb)
+        out = []
+        for ws in wb:
+            if ws.sheet_state != "visible":  # hojas ocultas (catálogos, bases auxiliares) no entran al informe
+                continue
+            rows = [["" if c is None else str(c) for c in r] for r in ws.iter_rows(values_only=True)]
+            rows = [r for r in rows if any(c.strip() for c in r)][:600]
+            if not rows:
+                continue
+            ncol = max(i for r in rows for i, c in enumerate(r) if c.strip()) + 1
+            usadas = [i for i in range(ncol) if any(i < len(r) and r[i].strip() for r in rows)]  # sin columnas vacías
+            rows = [[r[i] if i < len(r) else "" for i in usadas] for r in rows]
+            out.append(f"--- Hoja {ws.title} ---\n[TABLA]\n" + _tsv(rows) + "\n[/TABLA]")
+        return "\n".join(out)
     txt = data.decode("utf-8", errors="replace") if ext != ".csv" else data.decode("utf-8", errors="replace")
     if ext in (".html", ".htm"):
         from bs4 import BeautifulSoup
