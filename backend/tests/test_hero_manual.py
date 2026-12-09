@@ -44,3 +44,23 @@ def test_ocultar_tarjetas_de_inicio():
     html = render(rep)
     assert 'id="homePT"' not in html and 'id="homePRES"' not in html
     assert html.count('class="card gcard" data-go=') == full.count('class="card gcard" data-go=') - 1
+
+
+def test_orden_de_tarjetas_de_inicio():
+    import re
+    d = json.load(open("seed/report.seed.json"))
+    d["meta"]["home_extra"] = [{"id": "zz", "title": "Mi tarjeta libre", "text": "hola", "go": ""}]
+    rep, _ = load(d)
+    base = render(rep)
+
+    def titulos(h):
+        i = h.index('id="homeCards"')
+        return [re.sub("<[^>]+>", "", t) for t in re.findall(r"<h3>(.*?)</h3>", h[i:])]
+    t0 = titulos(base)
+    assert t0.index("Mi tarjeta libre") > 0
+    d["meta"]["home_order"] = ["zz", "alertas", "clave-que-no-existe"]
+    rep, _ = load(d)
+    t1 = titulos(render(rep))
+    assert t1[0] == "Mi tarjeta libre"            # la libre pasa al principio
+    assert t1[1] == "Alertas de todos los grupos"  # y la fija de alertas va segunda
+    assert sorted(t1) == sorted(t0)                # no se pierde ni se repite ninguna

@@ -6,6 +6,7 @@ a partir de arreglos JSON que se inyectan aquí en los marcadores /*@BIEN*/ ... 
 """
 from __future__ import annotations
 
+from typing import Any
 import base64
 from functools import lru_cache
 import html as _html
@@ -903,7 +904,7 @@ def r_home_card(s: Section, i: int, ctx: Ctx) -> str:
     return _home_html(s.home, s.label, s.id, i, ctx)
 
 
-def _home_html(c, label: str, go: str, i: int, ctx: Ctx) -> str:
+def _home_html(c, label: str, go: str, i: int, ctx: Ctx, xi: int = -1) -> str:
     g = f' data-go="{attr(go)}"' if go else ""
     im = f";--img:url({attr(foto(c.image))})" if foto(getattr(c, "image", "")) else ""
     h = f'<div class="card gcard"{g} data-r data-n="{i:02d}" style="--i:{i}{im}"><h3>{esc(c.title or label)}</h3>'
@@ -932,28 +933,35 @@ def _home_html(c, label: str, go: str, i: int, ctx: Ctx) -> str:
         pid = f"hcPP{i}"
         mb = (f'<button type="button" class="lbtn rs-pp-go hc-btn" data-pp="{pid}">{esc(m.label)} ▸</button>'
               + ("" if ctx.edit else f'<div class="rs-pp" id="{pid}"><div class="rs-pp-src" data-title="{attr(m.modal_title or m.label)}" data-size="{m.size}">'
-                 f'{render_list(m.blocks, ctx, f"meta.home_extra.{i - 1}.modal.blocks")}</div></div>'))
+                 f'{render_list(m.blocks, ctx, f"meta.home_extra.{xi}.modal.blocks")}</div></div>'))
     return h + mb + ('<span class="go">Ver información →</span>' if go else "") + '</div>'
 
 
 def r_inicio(ctx: Ctx) -> str:
     m = ctx.rep.meta
     vis = [s for s in ctx.rep.sections if s.home and not s.home.hidden]
-    cards = "".join(r_home_card(s, i + 1, ctx) for i, s in enumerate(vis))
-    ex = [e for e in m.home_extra if not e.hidden]
-    cards += "".join(_home_html(e, "", e.go, len(vis) + k + 1, ctx) for k, e in enumerate(ex))
-    n = len(vis) + len(ex)
-    if "pt" not in m.home_hide:
-        cards += f'<div class="card gcard" id="homePT" data-r style="--i:{n + 1}"></div>'
-    if "pres" not in m.home_hide:
-        cards += f'<div class="card gcard" id="homePRES" data-goto="bienestar" data-r style="--i:{n + 2}"></div>'
     c = {"alto": 0, "medio": 0, "bajo": 0}
     for a in ctx.rep.alerts:
         c[a.level] += 1
     hid = "" if m.show_alerts else " hidden"
-    cards += (f'<div class="card gcard" data-go="alertas"{hid} data-r style="--i:{n + 3}"><h3>Alertas de todos los grupos</h3>'
-              f'<div class="mini" style="font-size:15px;gap:6px 20px"><span class="nv-alto"><i class="sd"></i><b id="h-alto">{c["alto"]}</b> alto</span><span class="nv-medio"><i class="sd"></i><b id="h-medio">{c["medio"]}</b> medio</span><span class="nv-bajo"><i class="sd"></i><b id="h-bajo">{c["bajo"]}</b> bajo</span></div>'
-              '<p class="muted">Vista transversal filtrable por nivel y por grupo.</p><span class="go">Ver alertas →</span></div>')
+
+    def alertas(i: int) -> str:
+        return (f'<div class="card gcard" data-go="alertas"{hid} data-r style="--i:{i}"><h3>Alertas de todos los grupos</h3>'
+                f'<div class="mini" style="font-size:15px;gap:6px 20px"><span class="nv-alto"><i class="sd"></i><b id="h-alto">{c["alto"]}</b> alto</span><span class="nv-medio"><i class="sd"></i><b id="h-medio">{c["medio"]}</b> medio</span><span class="nv-bajo"><i class="sd"></i><b id="h-bajo">{c["bajo"]}</b> bajo</span></div>'
+                '<p class="muted">Vista transversal filtrable por nivel y por grupo.</p><span class="go">Ver alertas →</span></div>')
+
+    items: list[tuple[str, Any]] = [(s.id, (lambda i, s=s: r_home_card(s, i, ctx))) for s in vis]
+    for k, e in enumerate(m.home_extra):
+        if not e.hidden:
+            items.append((e.id or f"x{k}", (lambda i, e=e, k=k: _home_html(e, "", e.go, i, ctx, k))))
+    if "pt" not in m.home_hide:
+        items.append(("pt", lambda i: f'<div class="card gcard" id="homePT" data-r style="--i:{i}"></div>'))
+    if "pres" not in m.home_hide:
+        items.append(("pres", lambda i: f'<div class="card gcard" id="homePRES" data-goto="bienestar" data-r style="--i:{i}"></div>'))
+    items.append(("alertas", alertas))
+    pos = {k: j for j, k in enumerate(m.home_order)}   # lo que el usuario ordenó va primero; el resto sigue su orden normal
+    items.sort(key=lambda t: pos.get(t[0], len(pos)))   # sort estable
+    cards = "".join(fn(i + 1) for i, (_, fn) in enumerate(items))
     th = m.theme
     con_foto = es_sup(th) and (th.titulo_foto != "ninguna" or th.layout in _SKINS)   # foto en la columna izquierda de Inicio, como en las demás secciones
     fondo = '<div class="pgbg pgdef" aria-hidden="true"><i class="pgi"></i></div>' if con_foto else ""

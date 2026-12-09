@@ -533,6 +533,7 @@ class HomeCard(Base):
 
 class ExtraHomeCard(HomeCard):
     """Tarjeta libre de Inicio, sin sección propia: puede llevar a una sección o ser solo informativa."""
+    id: str = ""                  # identificador propio (para ordenar las tarjetas de Inicio)
     go: str = ""                  # id de la sección a la que lleva al hacer clic ('' = no lleva a ningún lado)
     modal: Optional["PopupBlock"] = None   # agrega un botón que abre esta ventana (p. ej. una presentación)
 
@@ -647,6 +648,7 @@ class Meta(Base):
     show_alerts: bool = False
     thresholds: tuple[int, int, int] = (90, 80, 50)   # verde, amarillo, naranja; menos = rojo
     home_extra: list[ExtraHomeCard] = []   # tarjetas libres de Inicio agregadas a mano
+    home_order: list[str] = []   # orden de las tarjetas de Inicio: id de sección, id de tarjeta libre, o «pt», «pres», «alertas»; las que no estén van al final en su orden normal
     home_hide: list[Literal["pt", "pres"]] = []   # tarjetas fijas de Inicio que se ocultan: planta transitoria, presupuesto
     hero_mode: Optional[Literal["grupos"]] = None   # None = planta y presupuesto; «grupos» = la cifra principal de cada grupo, tomada sola de su tarjeta de Inicio
     hero_stats: Optional[list[Stat]] = None   # cifras de arriba del Inicio escritas a mano; None = se calculan solas de las casillas

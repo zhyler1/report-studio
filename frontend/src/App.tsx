@@ -50,7 +50,7 @@ function General({ d, set, frame }: { d: Json; set: (d: Json) => void; frame: { 
           <button className="danger" aria-label="Quitar cifra" onClick={() => setHs(hs.filter((_, j) => j !== i))}>✕</button></div>)}
         {hs.length < 6 && <button onClick={() => setHs([...hs, { value: '', label: '', prefix: '', suffix: '', animate: false, color: 'auto', long: false }])}>+ Agregar cifra</button>}</>}
     </div>
-    <div className="card"><MetaForm meta={(({ hero_stats, hero_mode, home_hide, home_extra, ...m }) => m)(d.meta)} set={m => set({ ...d, meta: { ...m, ...(d.meta.home_hide?.length ? { home_hide: d.meta.home_hide } : {}), ...(d.meta.hero_stats != null ? { hero_stats: d.meta.hero_stats } : {}), ...(d.meta.hero_mode ? { hero_mode: d.meta.hero_mode } : {}) } })} /></div></>
+    <div className="card"><MetaForm meta={(({ hero_stats, hero_mode, home_hide, home_extra, home_order, ...m }) => m)(d.meta)} set={m => set({ ...d, meta: { ...m, ...(d.meta.home_hide?.length ? { home_hide: d.meta.home_hide } : {}), ...(d.meta.hero_stats != null ? { hero_stats: d.meta.hero_stats } : {}), ...(d.meta.hero_mode ? { hero_mode: d.meta.hero_mode } : {}) } })} /></div></>
 }
 
 const sinIdDeep = (o: Json): Json => Array.isArray(o) ? o.map(sinIdDeep) : (o && typeof o === 'object') ? Object.fromEntries(Object.entries(o).filter(([k]) => !(k === 'id' && 'type' in o)).map(([k, v]) => [k, sinIdDeep(v)])) : o
@@ -201,11 +201,12 @@ function findWorkflow(o: Json, path: string): string | null {
 }
 
 // Tarjeta de Inicio copiada de otro informe: solo viaja el contenido (título, cifras, texto, etiqueta); el estilo lo pone el informe donde se pega
+const uid = () => 'h' + Math.random().toString(36).slice(2, 8)
 function adoptarTarjeta(h: Json, d: Json, go = ''): Json {
   const galeria = d.meta?.theme?.home === 'galeria'
   const ids: string[] = (d.sections || []).map((x: Json) => x.id)
   const stats = (h.stats || []).map((x: Json) => { const { bind: _b, ...r } = x; return { ...r, color: 'auto', long: String(r.value ?? '').length > 9 } })
-  const out: Json = { title: h.title || '', stats, text: h.text || '', tag: h.tag || '', tag_tone: h.tag_tone || 'red', columns: Math.min(h.columns || 0, 3), hidden: false, go: ids.includes(go) ? go : '' }
+  const out: Json = { id: uid(), title: h.title || '', stats, text: h.text || '', tag: h.tag || '', tag_tone: h.tag_tone || 'red', columns: Math.min(h.columns || 0, 3), hidden: false, go: ids.includes(go) ? go : '' }
   if (galeria && h.image) out.image = h.image
   if (h.modal) out.modal = JSON.parse(JSON.stringify(h.modal))
   return out
@@ -222,8 +223,33 @@ function InicioCards({ d, set, openDrawer, select }: { d: Json; set: (d: Json) =
   const putEx = (k: number, h: Json) => set({ ...d, meta: { ...d.meta, home_extra: extras.map((x, j) => (j === k ? h : x)) } })
   const entradas = [
     ...secs.map((s, i) => ({ s, i })).filter(x => x.s.home).map(({ s, i }) => ({ key: s.id, h: s.home, label: s.label, extra: false, put: (h: Json) => putHome(i, h), quit: () => putS(i, { ...s, home: null }) })),
-    ...extras.map((h, k) => ({ key: 'x' + k, h, label: 'Tarjeta', extra: true, put: (v: Json) => putEx(k, v), quit: () => set({ ...d, meta: { ...d.meta, home_extra: extras.filter((_, j) => j !== k) } }) })),
+    ...extras.map((h, k) => ({ key: h.id || 'x' + k, h, label: 'Tarjeta', extra: true, put: (v: Json) => putEx(k, v), quit: () => set({ ...d, meta: { ...d.meta, home_extra: extras.filter((_, j) => j !== k) } }) })),
   ]
+  const FIJAS = ['pt', 'pres', 'alertas']
+  const base = [...entradas.map(e => e.key), ...FIJAS]
+  const guardado: string[] = d.meta.home_order || []
+  const orden = [...guardado.filter(k => base.includes(k)), ...base.filter(k => !guardado.includes(k))]
+  const por: Record<string, (typeof entradas)[number]> = Object.fromEntries(entradas.map(e => [e.key, e]))
+  const mover = (key: string, delta: number) => {
+    const i = orden.indexOf(key), j = i + delta; if (i < 0 || j < 0 || j >= orden.length) return
+    const ids = extras.map(e => e.id || uid())   // a las tarjetas libres antiguas se les da un id fijo para que no se desordenen
+    const ren = (k: string) => (/^x\d+$/.test(k) && !extras.some(e => e.id === k) ? ids[Number(k.slice(1))] ?? k : k)
+    const o = orden.map(ren); [o[i], o[j]] = [o[j], o[i]]
+    set({ ...d, meta: { ...d.meta, home_extra: extras.map((e, k) => (e.id ? e : { ...e, id: ids[k] })), home_order: o } })
+  }
+  const flechas = (key: string) => <span style={{ display: 'inline-flex', gap: 2 }}>
+    <button title="Subir esta tarjeta" aria-label="Subir" disabled={orden[0] === key} onClick={() => mover(key, -1)}>▲</button>
+    <button title="Bajar esta tarjeta" aria-label="Bajar" disabled={orden[orden.length - 1] === key} onClick={() => mover(key, 1)}>▼</button></span>
+  const fijo = (key: string) => {
+    const nom = { pt: 'Planta transitoria', pres: 'Presupuesto (dona)', alertas: 'Alertas de todos los grupos' }[key as 'pt']
+    const on = key === 'alertas' ? !!d.meta.show_alerts : !hide.includes(key)
+    return <div className="card" key={key} style={on ? undefined : { opacity: .6 }}>
+      <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <input type="checkbox" style={{ width: 'auto' }} checked={on} onChange={e => key === 'alertas' ? set({ ...d, meta: { ...d.meta, show_alerts: e.target.checked } }) : setHide(key, !e.target.checked)} />
+        <b style={{ flex: 1 }}>{nom} <span className="mut" style={{ fontWeight: 400, fontSize: 12 }}>· fija</span></b>
+        {key === 'pt' && (wfPath ? <button title="Abre los pasos, el título y el texto de la planta transitoria" onClick={e => { e.preventDefault(); select(wfPath) }}>✎ Editar pasos</button> : <span className="mut" style={{ fontSize: 12 }}>(sin flujo en el informe)</span>)}
+        {flechas(key)}</label></div>
+  }
   const [clip, setClip] = useState<Json[]>(() => LS.get<Json[]>('homeclip', []) || [])
   const [aviso, setAviso] = useState('')
   const say = (t: string) => { setAviso(t); setTimeout(() => setAviso(''), 3500) }
@@ -232,10 +258,11 @@ function InicioCards({ d, set, openDrawer, select }: { d: Json; set: (d: Json) =
   const duplicar = (h: Json, go: string) => { nuevas([{ ...adoptarTarjeta(h, d, go), title: (h.title || 'Tarjeta') + ' (copia)' }]); say('Tarjeta duplicada al final de la lista') }
   const pegar = () => { if (!clip.length) return; nuevas(clip.map(h => adoptarTarjeta(h, d, h.go || ''))); say(clip.length === 1 ? 'Tarjeta pegada con el estilo de este informe ✓' : clip.length + ' tarjetas pegadas con el estilo de este informe ✓') }
   return <>
-    <p className="mut" style={{ marginTop: 0 }}>Cambia a mano lo que dice cada tarjeta de Inicio (cifras, texto y etiqueta) o quita lo que te sobre. Ocultar una tarjeta no borra la sección: su botón sigue ahí.</p>
-    {entradas.map(c => { const h = c.h; const stats: Json[] = h.stats || []
+    <p className="mut" style={{ marginTop: 0 }}>Cambia a mano lo que dice cada tarjeta de Inicio (cifras, texto y etiqueta), súbelas o bájalas con ▲▼ para ordenarlas, o quita lo que te sobre. Ocultar una tarjeta no borra la sección: su botón sigue ahí.</p>
+    {orden.map(key => { const c = por[key]; if (!c) return fijo(key); const h = c.h; const stats: Json[] = h.stats || []
       return <div className="card" key={c.key} style={h.hidden ? { opacity: .6 } : undefined}>
         <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}><input type="checkbox" style={{ width: 'auto' }} checked={!h.hidden} onChange={e => c.put({ ...h, hidden: !e.target.checked })} /><b style={{ flex: 1 }}>{h.title || c.label}</b>
+          {flechas(c.key)}
           <button title="Copiar esta tarjeta para pegarla en otro informe (toma el estilo del informe destino)" onClick={() => copiar([c.h], c.key, c.extra ? '' : c.key)}>Copiar</button>
           <button title="Duplicar esta tarjeta en este informe" onClick={() => duplicar(c.h, c.extra ? (c.h.go || '') : c.key)}>Duplicar</button>
           <button className="danger" title="Quitar la tarjeta de Inicio" onClick={() => { if (confirm('¿Quitar la tarjeta «' + (h.title || c.label) + '» de Inicio?' + (c.extra ? '' : ' La sección sigue; puedes volver a agregarla.'))) c.quit() }}>Quitar</button></label>
@@ -270,16 +297,11 @@ function InicioCards({ d, set, openDrawer, select }: { d: Json; set: (d: Json) =
         <button className="pri" disabled={!clip.length} onClick={pegar}>Pegar{clip.length ? ' (' + clip.length + ')' : ' tarjeta'}</button></div>
       <p className="mut" style={{ margin: '6px 0 0', fontSize: 12.5 }}>{clip.length ? 'Copiado: ' + clip.map(h => '«' + (h.title || 'Tarjeta') + '»').join(', ').slice(0, 120) + '. Al pegar, la tarjeta toma el diseño y los colores de este informe.' : 'Pulsa «Copiar» en una tarjeta, abre otro informe y pega aquí.'}</p>
       {aviso && <p style={{ margin: '6px 0 0', fontSize: 13, color: '#1a7f4b', fontWeight: 600 }}>{aviso}</p>}</div>
-    <div className="card"><button onClick={() => set({ ...d, meta: { ...d.meta, home_extra: [...extras, { title: 'Nueva tarjeta', stats: [], text: '', tag: '', tag_tone: 'red', columns: 0, hidden: false, go: '' }] } })}>+ Nueva tarjeta</button></div>
+    <div className="card"><button onClick={() => set({ ...d, meta: { ...d.meta, home_extra: [...extras, { id: uid(), title: 'Nueva tarjeta', stats: [], text: '', tag: '', tag_tone: 'red', columns: 0, hidden: false, go: '' }] } })}>+ Nueva tarjeta</button></div>
     {secs.some(s => !s.home) && <div className="card"><div className="rgl" style={{ margin: '0 0 6px' }}>Agregar tarjeta a Inicio</div>
       {secs.filter(s => !s.home).map(s => { const i = secs.indexOf(s)
         return <div key={s.id} style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6 }}><span style={{ flex: 1, fontSize: 13 }}>{s.label}</span>
           <button onClick={() => putHome(i, { title: s.label, stats: [], text: '', tag: '', tag_tone: 'red', columns: 0, hidden: false })}>+ Agregar</button></div> })}</div>}
-    <div className="card"><div className="rgl" style={{ margin: '0 0 6px' }}>Tarjetas fijas</div>
-      <label style={{ display: 'flex', gap: 8, marginBottom: 6, alignItems: 'center' }}><input type="checkbox" style={{ width: 'auto' }} checked={!hide.includes('pt')} onChange={e => setHide('pt', !e.target.checked)} /> <span style={{ flex: 1 }}>Planta transitoria</span>
-        {wfPath ? <button title="Abre los pasos, el título y el texto de la planta transitoria" onClick={() => select(wfPath)}>✎ Editar pasos</button> : <span className="mut" style={{ fontSize: 12 }}>(sin flujo en el informe)</span>}</label>
-      <label style={{ display: 'flex', gap: 8, marginBottom: 6 }}><input type="checkbox" style={{ width: 'auto' }} checked={!hide.includes('pres')} onChange={e => setHide('pres', !e.target.checked)} /> Presupuesto (dona)</label>
-      <label style={{ display: 'flex', gap: 8 }}><input type="checkbox" style={{ width: 'auto' }} checked={!!d.meta.show_alerts} onChange={e => set({ ...d, meta: { ...d.meta, show_alerts: e.target.checked } })} /> Alertas de todos los grupos</label></div>
     <div className="card"><div className="rgl" style={{ margin: '0 0 6px' }}>Cifras grandes de arriba</div>
       <button onClick={() => openDrawer('general')}>Editar en General →</button></div>
   </>

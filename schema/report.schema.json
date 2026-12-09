@@ -2838,6 +2838,11 @@
      "title": "Image",
      "type": "string"
     },
+    "id": {
+     "default": "",
+     "title": "Id",
+     "type": "string"
+    },
     "go": {
      "default": "",
      "title": "Go",
@@ -5679,6 +5684,14 @@
       "$ref": "#/$defs/ExtraHomeCard"
      },
      "title": "Home Extra",
+     "type": "array"
+    },
+    "home_order": {
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "title": "Home Order",
      "type": "array"
     },
     "home_hide": {
