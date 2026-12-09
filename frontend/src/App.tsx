@@ -200,6 +200,17 @@ function findWorkflow(o: Json, path: string): string | null {
   return null
 }
 
+// Tarjeta de Inicio copiada de otro informe: solo viaja el contenido (título, cifras, texto, etiqueta); el estilo lo pone el informe donde se pega
+function adoptarTarjeta(h: Json, d: Json, go = ''): Json {
+  const galeria = d.meta?.theme?.home === 'galeria'
+  const ids: string[] = (d.sections || []).map((x: Json) => x.id)
+  const stats = (h.stats || []).map((x: Json) => { const { bind: _b, ...r } = x; return { ...r, color: 'auto', long: String(r.value ?? '').length > 9 } })
+  const out: Json = { title: h.title || '', stats, text: h.text || '', tag: h.tag || '', tag_tone: h.tag_tone || 'red', columns: Math.min(h.columns || 0, 3), hidden: false, go: ids.includes(go) ? go : '' }
+  if (galeria && h.image) out.image = h.image
+  if (h.modal) out.modal = JSON.parse(JSON.stringify(h.modal))
+  return out
+}
+
 function InicioCards({ d, set, openDrawer, select }: { d: Json; set: (d: Json) => void; openDrawer: (k: string) => void; select: (p: string | null) => void }) {
   const secs: Json[] = d.sections
   const hide: string[] = d.meta.home_hide || []
@@ -213,11 +224,20 @@ function InicioCards({ d, set, openDrawer, select }: { d: Json; set: (d: Json) =
     ...secs.map((s, i) => ({ s, i })).filter(x => x.s.home).map(({ s, i }) => ({ key: s.id, h: s.home, label: s.label, extra: false, put: (h: Json) => putHome(i, h), quit: () => putS(i, { ...s, home: null }) })),
     ...extras.map((h, k) => ({ key: 'x' + k, h, label: 'Tarjeta', extra: true, put: (v: Json) => putEx(k, v), quit: () => set({ ...d, meta: { ...d.meta, home_extra: extras.filter((_, j) => j !== k) } }) })),
   ]
+  const [clip, setClip] = useState<Json[]>(() => LS.get<Json[]>('homeclip', []) || [])
+  const [aviso, setAviso] = useState('')
+  const say = (t: string) => { setAviso(t); setTimeout(() => setAviso(''), 3500) }
+  const copiar = (hs: Json[], _k = '', go = '') => { const v = JSON.parse(JSON.stringify(hs.map(h => ({ ...h, go: h.go ?? go })))); LS.set('homeclip', v); setClip(v); say(v.length === 1 ? 'Tarjeta copiada · abre otro informe y pulsa «Pegar tarjeta»' : v.length + ' tarjetas copiadas · abre otro informe y pulsa «Pegar»') }
+  const nuevas = (hs: Json[]) => set({ ...d, meta: { ...d.meta, home_extra: [...extras, ...hs] } })
+  const duplicar = (h: Json, go: string) => { nuevas([{ ...adoptarTarjeta(h, d, go), title: (h.title || 'Tarjeta') + ' (copia)' }]); say('Tarjeta duplicada al final de la lista') }
+  const pegar = () => { if (!clip.length) return; nuevas(clip.map(h => adoptarTarjeta(h, d, h.go || ''))); say(clip.length === 1 ? 'Tarjeta pegada con el estilo de este informe ✓' : clip.length + ' tarjetas pegadas con el estilo de este informe ✓') }
   return <>
     <p className="mut" style={{ marginTop: 0 }}>Cambia a mano lo que dice cada tarjeta de Inicio (cifras, texto y etiqueta) o quita lo que te sobre. Ocultar una tarjeta no borra la sección: su botón sigue ahí.</p>
     {entradas.map(c => { const h = c.h; const stats: Json[] = h.stats || []
       return <div className="card" key={c.key} style={h.hidden ? { opacity: .6 } : undefined}>
         <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}><input type="checkbox" style={{ width: 'auto' }} checked={!h.hidden} onChange={e => c.put({ ...h, hidden: !e.target.checked })} /><b style={{ flex: 1 }}>{h.title || c.label}</b>
+          <button title="Copiar esta tarjeta para pegarla en otro informe (toma el estilo del informe destino)" onClick={() => copiar([c.h], c.key, c.extra ? '' : c.key)}>Copiar</button>
+          <button title="Duplicar esta tarjeta en este informe" onClick={() => duplicar(c.h, c.extra ? (c.h.go || '') : c.key)}>Duplicar</button>
           <button className="danger" title="Quitar la tarjeta de Inicio" onClick={() => { if (confirm('¿Quitar la tarjeta «' + (h.title || c.label) + '» de Inicio?' + (c.extra ? '' : ' La sección sigue; puedes volver a agregarla.'))) c.quit() }}>Quitar</button></label>
         {stats.map((x, k) => <div key={k} style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 6 }}>
           <span style={{ flex: 1, fontSize: 13 }}><b>{(x.prefix || '') + String(x.value ?? '') + (x.suffix || '')}</b> <span className="mut">{x.label}</span></span>
@@ -244,6 +264,12 @@ function InicioCards({ d, set, openDrawer, select }: { d: Json; set: (d: Json) =
             {h.tag && <button className="danger" title="Quitar la etiqueta" onClick={() => c.put({ ...h, tag: '' })}>✕</button>}</div>
         </details>
       </div> })}
+    <div className="card"><div className="rgl" style={{ margin: '0 0 6px' }}>Copiar y pegar entre informes</div>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <button onClick={() => copiar(entradas.map(e => ({ ...e.h, go: e.h.go ?? (e.extra ? '' : e.key) })))}>Copiar todas</button>
+        <button className="pri" disabled={!clip.length} onClick={pegar}>Pegar{clip.length ? ' (' + clip.length + ')' : ' tarjeta'}</button></div>
+      <p className="mut" style={{ margin: '6px 0 0', fontSize: 12.5 }}>{clip.length ? 'Copiado: ' + clip.map(h => '«' + (h.title || 'Tarjeta') + '»').join(', ').slice(0, 120) + '. Al pegar, la tarjeta toma el diseño y los colores de este informe.' : 'Pulsa «Copiar» en una tarjeta, abre otro informe y pega aquí.'}</p>
+      {aviso && <p style={{ margin: '6px 0 0', fontSize: 13, color: '#1a7f4b', fontWeight: 600 }}>{aviso}</p>}</div>
     <div className="card"><button onClick={() => set({ ...d, meta: { ...d.meta, home_extra: [...extras, { title: 'Nueva tarjeta', stats: [], text: '', tag: '', tag_tone: 'red', columns: 0, hidden: false, go: '' }] } })}>+ Nueva tarjeta</button></div>
     {secs.some(s => !s.home) && <div className="card"><div className="rgl" style={{ margin: '0 0 6px' }}>Agregar tarjeta a Inicio</div>
       {secs.filter(s => !s.home).map(s => { const i = secs.indexOf(s)
