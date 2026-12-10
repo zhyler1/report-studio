@@ -165,7 +165,7 @@ def test_inicio_de_la_ia_se_sanea():
 
 
 def test_prompt_pide_detalle_completo_y_no_resumir(monkeypatch):
-    """La IA no debe condensar: el prompt exige copiar el contenido completo y deja margen de casillas y de respuesta."""
+    """La IA no debe condensar: corrige la redacción y profundiza el análisis sin cortar conceptos, con margen de casillas y de respuesta."""
     from app import ingest, llm
     vistos = {}
 
@@ -175,6 +175,7 @@ def test_prompt_pide_detalle_completo_y_no_resumir(monkeypatch):
     monkeypatch.setattr(llm, "engine", lambda: "anthropic")
     monkeypatch.setattr(llm, "complete", falso)
     ingest.propose("texto " * 40000, section="bienestar")   # ~240 mil caracteres
+    assert "NO RESUMAS NI CORTES CONCEPTOS" in vistos["system"] and "CORRIGE LA REDACCIÓN" in vistos["system"] and "DA PROFUNDIDAD" in vistos["system"]
     assert "NO RESUMAS" in vistos["system"] and "hasta 40 casillas" in vistos["system"] and "máximo 12" not in vistos["system"]
     assert "NO es un límite" in vistos["system"]           # la guía de la reunión orienta, no recorta
     assert len(vistos["user"]) > 100000                    # ya no se corta a 60 mil caracteres
