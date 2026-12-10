@@ -249,3 +249,8 @@ html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard:befo
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard h3{padding-right:30px}
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .stat .num{padding-right:28px;overflow-wrap:anywhere}
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard:nth-child(7) .rs-pp-go,html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard:nth-child(8) .rs-pp-go{background:var(--red,#C8102E);color:#fff}
+/* tarjetas compactas: mismo tamaño y tipografía de título en todas; cifras en otro color */
+html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard{padding:9px 14px 8px;gap:2px}
+html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard h3{font:800 15px/1.2 var(--sans)!important;margin:0 0 3px;padding-right:30px}
+html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .muted{font-size:12px}
+html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .stat .num,html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .stat .num.long{font-size:20px;color:#E07B00!important;padding-right:0}
