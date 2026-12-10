@@ -286,7 +286,7 @@ html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .st-
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .go{font-size:14.5px}
 }
 /* alturas intermedias (p. ej. vista previa del editor): tarjetas medianas que llenan el alto */
-@media (min-height:960px) and (max-height:1199px) and (min-width:1700px){
+@media (min-height:1070px) and (max-height:1199px) and (min-width:1700px){
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)){min-height:calc(100vh - 385px);grid-auto-rows:1fr;gap:12px}
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard{padding:16px 22px 14px;gap:6px}
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard h3{font:800 18.5px/1.2 var(--sans)!important;padding-right:50px}
