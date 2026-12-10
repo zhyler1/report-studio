@@ -71,6 +71,7 @@ html[data-theme="dark"] .rs-fl .num,html[data-theme="dark"] .rs-fl .cn{color:col
 html[data-theme="dark"] .rs-l-papel{background:linear-gradient(90deg,transparent 52px,color-mix(in srgb,var(--red) 45%,transparent) 52px 54px,transparent 54px),repeating-linear-gradient(color-mix(in srgb,var(--yellow) 10%,var(--panel)) 0 29px,rgba(255,255,255,.07) 29px 30px)}
 /* color de cifras elegido a mano: manda sobre el del estilo */
 .rs-nc .num,.rs-nc .cn,.rs-nc .arl-i b{color:var(--numc)!important}
+html[data-layout] .rs-nc .card.stat .num,html[data-layout][data-skin] .rs-nc .card.stat .num,html[data-layout][data-skin] .rs-nc .num{color:var(--numc)!important}
 @media print{.rs-lk{box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rs-lk::after{display:none!important}}
 /* enlaces */
 .rs-links{margin-bottom:14px}.rs-links h3.st{margin-bottom:10px}
