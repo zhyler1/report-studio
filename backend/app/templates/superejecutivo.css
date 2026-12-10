@@ -265,3 +265,10 @@ html[data-layout=superejecutivo] #homeCards .gcard:nth-child(6):before{backgroun
 html[data-layout=superejecutivo] #homeCards .gcard:nth-child(7):before{background:#B8860B!important;color:#fff!important}
 html[data-layout=superejecutivo] #homeCards .gcard:nth-child(8):before{background:#D81B60!important;color:#fff!important}
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard:before{width:26px;height:26px;font-size:12px}
+/* tarjetas y numeración un poco más grandes */
+html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard{padding:13px 20px 11px;gap:4px}
+html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard h3{font:800 16.5px/1.2 var(--sans)!important;padding-right:42px;margin:0 0 4px}
+html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .muted{font-size:13px}
+html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard:before{width:34px;height:34px;font-size:14px;right:14px;top:13px}
+html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .stat .num,html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .stat .num.long{font-size:22px}
+html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .st-btn,html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .rs-pp-go{padding:6px 14px;font-size:13px}
