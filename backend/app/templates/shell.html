@@ -114,6 +114,9 @@ html body .panel>.pgbg{position:absolute!important;inset:0!important;z-index:-1!
 .hero small{font-weight:800;letter-spacing:.12em;color:var(--gold);font-size:12px}
 .hero h2{font-size:clamp(28px,4.4vw,52px);line-height:1.08;font-weight:800;margin:10px 0}
 .hero p{max-width:700px;color:#D9DEE8;font-size:15px}
+.alstrip{display:inline-flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:2px 0 8px;padding:9px 18px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;cursor:pointer;position:relative;z-index:1;text-decoration:none;backdrop-filter:blur(6px);transition:background .2s}
+.alstrip:hover{background:rgba(255,255,255,.2)}.alstrip>b{letter-spacing:.08em;text-transform:uppercase;font-size:12px;color:var(--gold)}
+.alstrip span{display:inline-flex;align-items:center;gap:6px;font-weight:600}.alstrip span b{font-size:17px}.alstrip em{font-style:normal;font-weight:700;opacity:.9}
 .gcard{cursor:pointer;display:flex;flex-direction:column;gap:12px;border-top:6px solid var(--gold)}
 .gcard:nth-child(2){border-top-color:var(--red)}
 .gcard:nth-child(3){border-top-color:var(--blue)}
@@ -1031,6 +1034,7 @@ h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.03em}
     function on(c){cs.forEach(function(x){x.classList.toggle('on',x===c)})}
     cs.forEach(function(c){c.addEventListener('mouseenter',function(){on(c)});c.addEventListener('focus',function(){on(c)});c.addEventListener('touchstart',function(){on(c)},{passive:true});c.setAttribute('tabindex','0')});
     on(cs[0])})();
+  var alS=document.querySelector('.alstrip');if(alS){alS.addEventListener('click',function(){show('alertas')});alS.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();show('alertas')}})}
   document.getElementById('homeCards').addEventListener('click',function(e){if(e.target.closest('[data-ptbtn],.rs-pp-go'))return;var c=e.target.closest('[data-go],[data-goto]');if(c)show(c.getAttribute('data-go')||c.getAttribute('data-goto'))});
   function move(d){var i=TABS.indexOf(cur)+d;if(i<0)i=TABS.length-1;if(i>=TABS.length)i=0;show(TABS[i])}
   document.getElementById('prev').onclick=function(){move(-1)};

@@ -64,3 +64,22 @@ def test_orden_de_tarjetas_de_inicio():
     assert t1[0] == "Mi tarjeta libre"            # la libre pasa al principio
     assert t1[1] == "Alertas de todos los grupos"  # y la fija de alertas va segunda
     assert sorted(t1) == sorted(t0)                # no se pierde ni se repite ninguna
+
+
+def test_alertas_como_franja_bajo_el_titulo():
+    d = json.load(open("seed/report.seed.json"))
+    d["meta"]["show_alerts"] = True
+    rep, _ = load(d)
+    h = render(rep)
+    def cuadricula(x):
+        i = x.index('id="homeCards"')
+        return x[i:x.index("</section>", i)]
+    assert 'class="alstrip"' not in h and "Alertas de todos los grupos" in cuadricula(h)     # por defecto: tarjeta
+    d["meta"]["alertas_bajo_titulo"] = True
+    rep, _ = load(d)
+    h = render(rep)
+    assert h.count('id="h-alto"') == 1 and 'class="alstrip"' in h and "Alertas de todos los grupos" not in cuadricula(h)
+    assert h.index('class="alstrip"') > h.index("<h2>") and h.index('class="alstrip"') < h.index('id="heroStats"')   # bajo el título
+    d["meta"]["show_alerts"] = False
+    rep, _ = load(d)
+    assert 'class="alstrip"' not in render(rep)                                  # sin alertas activas no hay franja

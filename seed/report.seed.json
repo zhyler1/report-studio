@@ -38,6 +38,7 @@
    "accent": "",
    "font": "public"
   },
+  "alertas_bajo_titulo": false,
   "show_alerts": false,
   "thresholds": [
    90,

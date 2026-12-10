@@ -5656,6 +5656,11 @@
      "title": "Show Alerts",
      "type": "boolean"
     },
+    "alertas_bajo_titulo": {
+     "default": false,
+     "title": "Alertas Bajo Titulo",
+     "type": "boolean"
+    },
     "thresholds": {
      "default": [
       90,

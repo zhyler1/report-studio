@@ -950,6 +950,7 @@ def r_inicio(ctx: Ctx) -> str:
                 f'<div class="mini" style="font-size:15px;gap:6px 20px"><span class="nv-alto"><i class="sd"></i><b id="h-alto">{c["alto"]}</b> alto</span><span class="nv-medio"><i class="sd"></i><b id="h-medio">{c["medio"]}</b> medio</span><span class="nv-bajo"><i class="sd"></i><b id="h-bajo">{c["bajo"]}</b> bajo</span></div>'
                 '<p class="muted">Vista transversal filtrable por nivel y por grupo.</p><span class="go">Ver alertas →</span></div>')
 
+    franja = m.show_alerts and m.alertas_bajo_titulo
     items: list[tuple[str, Any]] = [(s.id, (lambda i, s=s: r_home_card(s, i, ctx))) for s in vis]
     for k, e in enumerate(m.home_extra):
         if not e.hidden:
@@ -958,16 +959,20 @@ def r_inicio(ctx: Ctx) -> str:
         items.append(("pt", lambda i: f'<div class="card gcard" id="homePT" data-r style="--i:{i}"></div>'))
     if "pres" not in m.home_hide:
         items.append(("pres", lambda i: f'<div class="card gcard" id="homePRES" data-goto="bienestar" data-r style="--i:{i}"></div>'))
-    items.append(("alertas", alertas))
+    if not franja:
+        items.append(("alertas", alertas))
     pos = {k: j for j, k in enumerate(m.home_order)}   # lo que el usuario ordenó va primero; el resto sigue su orden normal
     items.sort(key=lambda t: pos.get(t[0], len(pos)))   # sort estable
     cards = "".join(fn(i + 1) for i, (_, fn) in enumerate(items))
+    strip = (f'<a class="alstrip" data-go="alertas" role="button" tabindex="0" title="Ver las alertas de todos los grupos"><b>Alertas</b>'
+             f'<span class="nv-alto"><i class="sd"></i><b id="h-alto">{c["alto"]}</b> alto</span><span class="nv-medio"><i class="sd"></i><b id="h-medio">{c["medio"]}</b> medio</span><span class="nv-bajo"><i class="sd"></i><b id="h-bajo">{c["bajo"]}</b> bajo</span>'
+             '<em>Ver alertas →</em></a>') if franja else ""
     th = m.theme
     con_foto = es_sup(th) and (th.titulo_foto != "ninguna" or th.layout in _SKINS)   # foto en la columna izquierda de Inicio, como en las demás secciones
     fondo = '<div class="pgbg pgdef" aria-hidden="true"><i class="pgi"></i></div>' if con_foto else ""
     return (f'<section class="panel active{" has-bg" if con_foto else ""}" id="p-inicio" data-fa="red">{fondo}<div class="hero' + (' gal' if m.theme.home == 'galeria' else '') + '" data-r>'
             f'<div class="hero-qr" id="heroQr" title="Ver en el celular"><div id="qrHero" title="{attr(m.share_url)}"></div><small>Ábrelo en tu celular</small></div>'
-            f'<small>{esc(m.hero_kicker)}</small><h2>{esc(m.hero_title)}</h2><p>{esc(m.hero_text)}</p><div class="hstats" id="heroStats"></div></div>'
+            f'<small>{esc(m.hero_kicker)}</small><h2>{esc(m.hero_title)}</h2>{strip}<p>{esc(m.hero_text)}</p><div class="hstats" id="heroStats"></div></div>'
             + hero_modals(ctx) +
             f'<div class="grid g3 sec{" gal" if m.theme.home == "galeria" else ""}" id="homeCards">{cards}</div></section>')
 

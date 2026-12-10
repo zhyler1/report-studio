@@ -646,6 +646,7 @@ class Meta(Base):
     theme: Theme = Theme()
     name: Optional[str] = None    # nombre en la lista de la barra lateral (si no, «título · subtítulo»); no cambia la portada
     show_alerts: bool = False
+    alertas_bajo_titulo: bool = False   # las alertas salen como franja bajo el título de Inicio (conteo alto/medio/bajo) en vez de tarjeta en la cuadrícula
     thresholds: tuple[int, int, int] = (90, 80, 50)   # verde, amarillo, naranja; menos = rojo
     home_extra: list[ExtraHomeCard] = []   # tarjetas libres de Inicio agregadas a mano
     home_order: list[str] = []   # orden de las tarjetas de Inicio: id de sección, id de tarjeta libre, o «pt», «pres», «alertas»; las que no estén van al final en su orden normal

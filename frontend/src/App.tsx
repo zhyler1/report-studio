@@ -50,7 +50,7 @@ function General({ d, set, frame }: { d: Json; set: (d: Json) => void; frame: { 
           <button className="danger" aria-label="Quitar cifra" onClick={() => setHs(hs.filter((_, j) => j !== i))}>✕</button></div>)}
         {hs.length < 6 && <button onClick={() => setHs([...hs, { value: '', label: '', prefix: '', suffix: '', animate: false, color: 'auto', long: false }])}>+ Agregar cifra</button>}</>}
     </div>
-    <div className="card"><MetaForm meta={(({ hero_stats, hero_mode, home_hide, home_extra, home_order, ...m }) => m)(d.meta)} set={m => set({ ...d, meta: { ...m, ...(d.meta.home_hide?.length ? { home_hide: d.meta.home_hide } : {}), ...(d.meta.hero_stats != null ? { hero_stats: d.meta.hero_stats } : {}), ...(d.meta.hero_mode ? { hero_mode: d.meta.hero_mode } : {}) } })} /></div></>
+    <div className="card"><MetaForm meta={(({ hero_stats, hero_mode, home_hide, home_extra, home_order, alertas_bajo_titulo, ...m }) => m)(d.meta)} set={m => set({ ...d, meta: { ...m, ...(d.meta.home_hide?.length ? { home_hide: d.meta.home_hide } : {}), ...(d.meta.hero_stats != null ? { hero_stats: d.meta.hero_stats } : {}), ...(d.meta.hero_mode ? { hero_mode: d.meta.hero_mode } : {}) } })} /></div></>
 }
 
 const sinIdDeep = (o: Json): Json => Array.isArray(o) ? o.map(sinIdDeep) : (o && typeof o === 'object') ? Object.fromEntries(Object.entries(o).filter(([k]) => !(k === 'id' && 'type' in o)).map(([k, v]) => [k, sinIdDeep(v)])) : o
@@ -248,7 +248,8 @@ function InicioCards({ d, set, openDrawer, select }: { d: Json; set: (d: Json) =
         <input type="checkbox" style={{ width: 'auto' }} checked={on} onChange={e => key === 'alertas' ? set({ ...d, meta: { ...d.meta, show_alerts: e.target.checked } }) : setHide(key, !e.target.checked)} />
         <b style={{ flex: 1 }}>{nom} <span className="mut" style={{ fontWeight: 400, fontSize: 12 }}>· fija</span></b>
         {key === 'pt' && (wfPath ? <button title="Abre los pasos, el título y el texto de la planta transitoria" onClick={e => { e.preventDefault(); select(wfPath) }}>✎ Editar pasos</button> : <span className="mut" style={{ fontSize: 12 }}>(sin flujo en el informe)</span>)}
-        {flechas(key)}</label></div>
+        {flechas(key)}</label>
+      {key === 'alertas' && on && <label className="mut" style={{ display: 'flex', gap: 6, alignItems: 'center', margin: '8px 0 0', fontSize: 13 }}><input type="checkbox" style={{ width: 'auto' }} checked={!!d.meta.alertas_bajo_titulo} onChange={e => set({ ...d, meta: { ...d.meta, alertas_bajo_titulo: e.target.checked } })} />Mostrarlas como franja bajo el título de Inicio (en vez de tarjeta)</label>}</div>
   }
   const [clip, setClip] = useState<Json[]>(() => LS.get<Json[]>('homeclip', []) || [])
   const [aviso, setAviso] = useState('')
