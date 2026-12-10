@@ -253,4 +253,6 @@ html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard:nth-
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard{padding:9px 14px 8px;gap:2px}
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard h3{font:800 15px/1.2 var(--sans)!important;margin:0 0 3px;padding-right:30px}
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .muted{font-size:12px}
-html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .stat .num,html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .stat .num.long{font-size:20px;color:#E07B00!important;padding-right:0}
+html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .stat .num,html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .stat .num.long{font-size:20px;padding-right:0}
+/* numeración 01..08 de las tarjetas: naranja con texto blanco */
+html[data-layout=superejecutivo] #homeCards .gcard:before{background:#E07B00!important;color:#fff!important}
