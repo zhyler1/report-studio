@@ -62,7 +62,7 @@ def engine() -> str | None:
     return None
 
 
-def complete(system: str, user: str, max_tokens: int = 6000) -> str:
+def complete(system: str, user: str, max_tokens: int = 16000) -> str:   # holgado: un documento completo en casillas es largo y, si se corta, el JSON queda inválido
     e = engine()
     if e == "anthropic":
         r = httpx.post(
@@ -70,9 +70,12 @@ def complete(system: str, user: str, max_tokens: int = 6000) -> str:
             headers={"x-api-key": api_key()[0], "anthropic-version": "2023-06-01", "content-type": "application/json"},
             json={"model": model_name(), "max_tokens": max_tokens, "system": system,
                   "messages": [{"role": "user", "content": user}]},
-            timeout=180)
+            timeout=600)
         r.raise_for_status()
-        return "".join(b.get("text", "") for b in r.json()["content"])
+        j = r.json()
+        if j.get("stop_reason") == "max_tokens":
+            raise RuntimeError("La respuesta de la IA se cortó por ser muy larga: carga el documento por partes (por ejemplo, un tema a la vez).")
+        return "".join(b.get("text", "") for b in j["content"])
     if e == "ollama":
         url = os.environ.get("RS_OLLAMA_URL", "http://localhost:11434").rstrip("/")
         r = httpx.post(f"{url}/api/chat", json={

@@ -202,10 +202,13 @@ def basic_blocks(text: str) -> list[dict]:
 # ───────────── propuesta con IA ─────────────
 SYSTEM = """Eres un asistente que convierte documentos de una oficina de Talento Humano (Presidencia de Colombia) en casillas para un informe interactivo.
 Responde SOLO con un objeto JSON {"blocks":[...]} sin texto adicional. Reglas:
+- NO RESUMAS. Tu trabajo es ordenar el documento en casillas, no condensarlo. Conserva el contenido completo: copia los textos con las mismas palabras del documento (cada párrafo, viñeta, punto o frase importante, sin acortarlos ni parafrasearlos), todas las filas y columnas de cada tabla, todas las cifras con su contexto (periodo, unidad, norma, responsable, fecha) y todos los nombres, códigos y fechas. Si una lista trae 15 puntos, la casilla trae los 15. Solo quita lo puramente repetido.
+- Una parte larga no se acorta: se reparte en varias casillas (por tema o subtítulo) para que quepa. Prefiere más casillas y más detalle a menos casillas y más superficiales.
+- Cuando el documento explique, justifique o dé una razón («porque», «con el fin de», «lo que implica…»), conserva esa explicación; es lo que da profundidad.
 - Usa únicamente datos que estén en el documento. No inventes cifras, fechas ni nombres. Copia las cifras tal cual.
 - Escribe en español, con el tono institucional del documento.
-- Elige el tipo de casilla que mejor represente cada parte (máximo 12 casillas):
-  {"type":"stat_grid","title":null,"items":[{"value":"159","label":"descripción de la cifra","prefix":"","suffix":""}]}  (cifras destacadas, hasta 8)
+- Elige el tipo de casilla que mejor represente cada parte (hasta 40 casillas; usa las que hagan falta para no perder contenido):
+  {"type":"stat_grid","title":null,"items":[{"value":"159","label":"descripción de la cifra","prefix":"","suffix":""}]}  (cifras destacadas, hasta 8 por casilla; si hay más, otra casilla)
   {"type":"card_list","title":"...","style":"plain|checks|warn","items":["texto con **negrita** opcional"]}  (listas; warn para riesgos)
   {"type":"note_list","header":"OBSERVACIONES","items":["..."]}
   {"type":"row_list","header":"...","items":[{"n":1,"title":"...","text":"...","evidence":"..."}]}  (acciones con evidencia)
@@ -213,7 +216,7 @@ Responde SOLO con un objeto JSON {"blocks":[...]} sin texto adicional. Reglas:
   {"type":"chart","title":"...","kind":"bar|hbar|line|pie|donut|stacked|area|kpi","labels":["..."],"series":[{"name":"...","values":[1,2]}],"unit":""}
     (solo si el documento trae series numéricas comparables; cada serie con tantos valores como etiquetas)
 - Las tablas del documento aparecen entre [TABLA] y [/TABLA] con columnas separadas por tabulador.
-- Si algo no encaja, déjalo fuera antes que inventarlo.
+- Si algo no encaja en ningún tipo, ponlo como note_list o card_list con su texto completo antes que dejarlo fuera. Nunca inventes.
 - Si el documento trata varios temas o actividades distintos (cada uno con su título), agrega a cada casilla el campo "tema" con un nombre corto del tema (máximo 4 palabras, el mismo texto para todas las casillas de ese tema). Con un solo tema no uses "tema".
 - Las líneas «[IMAGEN: archivo.jpg | descripción]» son espacios para imágenes que se suben después: crea por cada una {"type":"media","media":{"kind":"image","slot":"archivo.jpg","src":"","alt":"[IMAGEN: archivo.jpg] descripción","caption":"descripción","zoom":true,"height":170}} y colócala justo después de la casilla del texto al que acompaña. Nunca inventes una URL en src.
 
@@ -239,7 +242,8 @@ GRUPOS: dict[str, str] = {
     "bienestar": "Grupo de Bienestar y Desarrollo. Busca: avances de Presidencia te escucha (socialización con sindicatos PIC y PDB), estado de las actividades pendientes y cronograma de cierre de diciembre, y riesgos por vencimientos o ejecución de actividades programadas.",
     "sst": "Grupo de Seguridad y Salud en el Trabajo. Busca: estado del SG-SST, cumplimiento del plan anual de trabajo, resultados de inspecciones y acciones correctivas, seguimiento de ARL (casos críticos) y estado de contratos.",
 }
-GUIA_GENERAL = ("Cada diapositiva de seguimiento debe responder: qué alertas tenía el área, qué se ha hecho para gestionarlas, qué resultados concretos se obtuvieron "
+GUIA_GENERAL = ("Esta guía solo orienta qué buscar y cómo titular las casillas; NO es un límite ni pide resumir: incluye también todo lo demás que traiga el documento, completo. "
+                "El informe de seguimiento debe permitir responder: qué alertas tenía el área, qué se ha hecho para gestionarlas, qué resultados concretos se obtuvieron "
                 "y qué apoyo o decisión requiere la dependencia para cerrar los riesgos. Estructura esperada: estado general, seguimiento a alertas y riesgos "
                 "(situación, acciones, avance %, fecha de cierre, riesgo alto/medio/bajo), alertas nuevas, requerimientos y decisiones, y compromisos de 15 a 30 días "
                 "(actividad, responsable, fecha, resultado esperado).")
@@ -274,7 +278,7 @@ def propose(text: str, hint: str = "", section: str = "") -> dict:
         ok = _validate(basic_blocks(text))[0]
         return {"engine": None, "blocks": ok, "inicio": _inicio(None, ok), "issues": ["Sin motor de IA configurado: lectura básica (tablas, listas y cifras sueltas)."]}
     system = SYSTEM + "\n\nGuía de la reunión: " + GUIA_GENERAL + (("\n" + GRUPOS[section]) if section in GRUPOS else "")
-    user = (f"Contexto adicional: {hint}\n\n" if hint else "") + "DOCUMENTO:\n" + text[:60000]
+    user = (f"Contexto adicional: {hint}\n\n" if hint else "") + "DOCUMENTO:\n" + text[:150000]
     raw = llm.complete(system, user)
     try:
         data = _json_from(raw)

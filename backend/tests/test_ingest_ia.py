@@ -162,3 +162,19 @@ def test_inicio_de_la_ia_se_sanea():
     ini = ingest._inicio({"stats": [{"value": 64, "label": "actos"}, {"value": None, "label": "x"}, {"value": "$ 59.808.760", "label": "cartera", "prefix": ""}], "tag": "Al día"}, [])
     assert [x["value"] for x in ini["stats"]] == [64, "$ 59.808.760"] and ini["tag"] == "Al día"
     assert ingest._inicio({"stats": []}, []) is None
+
+
+def test_prompt_pide_detalle_completo_y_no_resumir(monkeypatch):
+    """La IA no debe condensar: el prompt exige copiar el contenido completo y deja margen de casillas y de respuesta."""
+    from app import ingest, llm
+    vistos = {}
+
+    def falso(system, user, max_tokens=16000):
+        vistos.update(system=system, user=user, max_tokens=max_tokens)
+        return '{"blocks":[],"dudas":[]}'
+    monkeypatch.setattr(llm, "engine", lambda: "anthropic")
+    monkeypatch.setattr(llm, "complete", falso)
+    ingest.propose("texto " * 40000, section="bienestar")   # ~240 mil caracteres
+    assert "NO RESUMAS" in vistos["system"] and "hasta 40 casillas" in vistos["system"] and "máximo 12" not in vistos["system"]
+    assert "NO es un límite" in vistos["system"]           # la guía de la reunión orienta, no recorta
+    assert len(vistos["user"]) > 100000                    # ya no se corta a 60 mil caracteres
