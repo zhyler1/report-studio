@@ -273,16 +273,16 @@ html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard:befo
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .stat .num,html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .stat .num.long{font-size:22px}
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .st-btn,html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .rs-pp-go{padding:6px 14px;font-size:13px}
 /* aprovechar el alto disponible: las tarjetas se estiran sin provocar desplazamiento */
-@media (min-height:1200px) and (min-width:1700px){
+@media (min-height:1200px) and (min-width:1300px){
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)){min-height:calc(100vh - 380px);grid-auto-rows:1fr}
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)){gap:14px}
-html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard{padding:20px 26px 18px;gap:7px}
-html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard h3{font:800 20px/1.2 var(--sans)!important;padding-right:56px}
-html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .muted{font-size:15px}
+html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard{padding:17px 26px 15px;gap:6px}
+html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard h3{font:800 19.5px/1.2 var(--sans)!important;padding-right:56px}
+html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .muted{font-size:14.5px}
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard:before{width:42px;height:42px;font-size:17px;right:18px;top:18px}
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .stat .num,html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .stat .num.long{font-size:28px}
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .stat .lbl{font-size:13.5px}
-html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .st-btn,html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .rs-pp-go{padding:9px 20px;font-size:15px;margin-top:6px}
+html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .st-btn,html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .rs-pp-go{padding:8px 19px;font-size:14.5px;margin-top:4px}
 html[data-layout=superejecutivo] #homeCards:has(.gcard:nth-child(7)) .gcard .go{font-size:14.5px}
 }
 /* alturas intermedias (p. ej. vista previa del editor): tarjetas medianas que llenan el alto */
