@@ -1,3 +1,4 @@
+import Outline from './Outline'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MetaForm, SectionForm, Defs, blank, BlockForm, blockTypes } from './SchemaForm'
 import { attach, getAt, setAt, listOps, lockedAt, splitBlock, ungroup, toPopup, groupNext, parentBlock } from './editLayer'
@@ -639,6 +640,18 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
     if (g && doc.getElementById('intro')?.getBoundingClientRect().height) g.click()
     ;(doc.querySelector(`.tab[data-t="${sid}"]`) as HTMLElement | null)?.click()
   }
+  const goTo = (path: string) => {  // desde el árbol de Estructura: lleva la vista previa a la casilla y la selecciona
+    const m = /^sections\.(\d+)(?:\.tabs\.(\d+))?(?:\.tabs\.(\d+))?\.blocks\.\d+/.exec(path); const doc = frame.current?.contentDocument
+    if (!m || !d || !doc) return
+    const sec = d.sections[+m[1]]; const tab = m[2] !== undefined ? sec?.tabs?.[+m[2]] : null; const sub = m[3] !== undefined ? tab?.tabs?.[+m[3]] : null
+    if (!sec) return
+    goPreview(sec.id)
+    setTimeout(() => {
+      if (tab) (doc.querySelector(`.sbtn[data-s="${tab.id}"]`) as HTMLElement | null)?.click()
+      if (sub) (doc.querySelector(`.sbtn[data-s2="${sub.id}"]`) as HTMLElement | null)?.click()
+      setTimeout(() => { select(path); (doc.querySelector(`.rs-b[data-bp="${path}"]`) as HTMLElement | null)?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, 150)
+    }, 150)
+  }
   const save = async () => {
     if (!d || id === null) return
     const note = prompt('¿Qué cambió? (opcional)') ?? ''
@@ -691,6 +704,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
       }} /></label>
       {rows.map(r => <div key={r.id} className={'item' + (r.id === id ? ' on' : '')} onClick={e => { if (e.detail < 2 && ren?.id !== r.id) open(r.id) }} onDoubleClick={() => startRen(r)} title="Doble clic para cambiar el nombre"><button className="itedit" title="Cambiar el nombre" aria-label={'Renombrar ' + r.title} onClick={e => { e.stopPropagation(); startRen(r) }}>✎</button><button className="itdel" title="Eliminar este informe" aria-label={'Eliminar ' + r.title} onClick={e => { e.stopPropagation(); removeRow(r) }}>✕</button>{ren?.id === r.id ? <input className="itren" autoFocus value={ren.text} onClick={e => e.stopPropagation()} onChange={e => setRen({ id: r.id, text: e.target.value })} onFocus={e => e.target.select()} onBlur={() => { if (Date.now() - renAt.current > 400) commitRename() }} onKeyDown={e => { if (e.key === 'Enter') commitRename(); if (e.key === 'Escape') setRen(null) }} /> : r.title}<small>v{r.version} · {new Date(r.updated).toLocaleDateString('es-CO')}</small></div>)}
       {!rows.length && <p className="mut">Aún no hay informes. Importa el JSON del seed para empezar.</p>}
+      {ready && d && id !== null && <Outline d={d} setD={setD} sel={sel} go={goTo} goSection={goPreview} />}
     </aside>
     {ready && d && id !== null ? <div className="main2">
       <Ribbon d={d} setD={setD} undo={undo} redo={redo} nu={hn.u} nr={hn.r} sel={sel} rib={rib} setRib={setRib} dirty={dirty} blocked={issues.length > 0} msg={msg} id={id} save={save} remove={remove}
