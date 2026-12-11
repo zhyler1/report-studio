@@ -129,9 +129,15 @@ function Medida({ label, value, onChange, max, title }: { label: string; value: 
     <input type="number" min={0} max={max} step={2} value={value ?? ''} placeholder="Auto" style={{ width: 70, padding: '6px 8px', borderRadius: 9, fontSize: 12.5 }}
       onChange={e => { const v = e.target.value; onChange(v === '' ? undefined : Math.max(0, Math.min(max, Math.round(+v)))) }} /></div>
 }
+/** Número en px que admite negativos (desplazamiento libre). */
+function Desp({ label, value, onChange, title }: { label: string; value: number | undefined | null; onChange: (v: number | undefined) => void; title?: string }) {
+  return <div className="fld" title={title}><label>{label}</label>
+    <input type="number" min={-2000} max={2000} step={2} value={value ?? ''} placeholder="0" style={{ width: 70, padding: '6px 8px', borderRadius: 9, fontSize: 12.5 }}
+      onChange={e => { const v = e.target.value; onChange(v === '' || +v === 0 ? undefined : Math.max(-2000, Math.min(2000, Math.round(+v)))) }} /></div>
+}
 const SOMBRAS: [string, string][] = [['', 'Sin sombra propia'], ['suave', 'Suave'], ['media', 'Media'], ['fuerte', 'Fuerte']]
 const ALINEAR_CAJA: [string, string][] = [['', 'Automática'], ['izquierda', 'Izquierda'], ['centro', 'Centro'], ['derecha', 'Derecha']]
-const MEDIDAS = ['ancho_px', 'alto_min', 'relleno', 'radio', 'borde', 'borde_color', 'sombra', 'alinear']
+const MEDIDAS = ['ancho_px', 'alto_min', 'relleno', 'radio', 'borde', 'borde_color', 'sombra', 'alinear', 'desp_x', 'desp_y', 'capa']
 
 function Color({ label, value, onChange, fallback }: { label: string; value: string; onChange: (v: string) => void; fallback: string }) {
   return <label className="rcol"><span>{label}</span><span style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
@@ -327,6 +333,9 @@ export default function Ribbon(p: RibProps) {
           <Color label="Color del borde" value={b.borde_color} fallback="#14243f" onChange={v => putB({ borde_color: v || undefined })} />
           <div className="fld"><label>Sombra</label><select value={b.sombra || ''} onChange={e => putB({ sombra: e.target.value || undefined })}>{SOMBRAS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
           <div className="fld"><label>Posición (con ancho propio)</label><select value={b.alinear || ''} onChange={e => putB({ alinear: e.target.value || undefined })}>{ALINEAR_CAJA.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+          <Desp label="Mover → (px)" value={b.desp_x} title="Desplazamiento libre hacia la derecha (negativo = izquierda). No mueve a las otras casillas. También puedes usar «✥ Mover libre» sobre la casilla" onChange={v => putB({ desp_x: v })} />
+          <Desp label="Mover ↓ (px)" value={b.desp_y} title="Desplazamiento libre hacia abajo (negativo = arriba)" onChange={v => putB({ desp_y: v })} />
+          <Medida label="Capa (1-50)" value={b.capa} max={50} title="Orden cuando se encima con otra casilla: mayor = por delante. Vacío = el normal" onChange={v => putB({ capa: v || undefined })} />
           <Btn i="trash" l="Quitar medidas" title="Vuelve a las medidas del diseño" onClick={() => putB(Object.fromEntries(MEDIDAS.map(k => [k, undefined])))} /></Grp>
         <Grp t="Página y hojas">
           {(() => { const tp = sel ? topOf(sel) : null; const tb = tp ? getAt(d, tp) : null; const put = (patch: Json) => tp && setD(setAt(d, tp, { ...tb, ...patch })); return <>

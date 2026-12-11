@@ -257,6 +257,7 @@ const CSS = `
   add:hover{background:rgba(33,96,176,.12)}
 #rsHov,#rsSel{position:absolute;pointer-events:none;border-radius:10px;z-index:99990;display:none}
 #rsHov{outline:2px dashed #2160b0;outline-offset:2px}#rsSel{outline:3px solid #E8711A;outline-offset:2px}#rsSel i.rz{position:absolute;background:#E8711A;border:2px solid #fff;border-radius:4px;pointer-events:auto;touch-action:none;z-index:2}#rsSel i.rz[data-rz=se]{right:-12px;bottom:-12px;width:16px;height:16px;cursor:nwse-resize}#rsSel i.rz[data-rz=e]{right:-12px;top:calc(50% - 10px);width:10px;height:20px;cursor:ew-resize}#rsSel i.rz[data-rz=s]{bottom:-12px;left:calc(50% - 10px);width:20px;height:10px;cursor:ns-resize}#rsSel .rzl{position:absolute;right:0;bottom:-34px;background:#0f1b33;color:#fff;font:600 11px Inter,system-ui,sans-serif;padding:3px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}
+#rsGx,#rsGy{position:absolute;background:#E8711A;pointer-events:none;z-index:2147483640;display:none}#rsGx{width:1px}#rsGy{height:1px}.rs-free,.rs-free *{cursor:move!important;user-select:none!important}
 #rsHov .rsch{position:absolute;top:8px;left:8px;display:flex;gap:6px;pointer-events:none}
 #rsHov u{pointer-events:auto;cursor:pointer;text-decoration:none;background:#475569;color:#fff;font:700 12px Inter,system-ui,sans-serif;padding:6px 10px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 .rs-b .step{position:relative}.rs-idup{position:absolute;top:8px;right:8px;z-index:5;display:none;font:700 12px Inter,system-ui,sans-serif;border:0;border-radius:8px;padding:6px 10px;background:#2160b0;color:#fff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}.rs-b .step:hover .rs-idup{display:block}.rs-idup.rs-iemb{right:150px}
@@ -336,7 +337,7 @@ export function attach(doc: Document, h: Host) {
     const kinds = t === 'chart' ? `<select id="rsK">${h.kinds.map(k => `<option value="${k}"${b?.kind === k ? ' selected' : ''}>${k}</option>`).join('')}</select>` : ''
     const vl = t === 'budget' ? [VIZ_BUD, 'donut'] : t === 'plants' ? [VIZ_PLA, 'bars'] : (t === 'ring_card' || t === 'agreement') ? [VIZ, 'ring'] : null
     const viz = vl ? `<select id="rsV" title="Cómo se dibuja">${(vl[0] as [string, string][]).map(([k, l]) => `<option value="${k}"${(b?.viz || vl[1]) === k ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''
-    bar.innerHTML = `<button data-a="drag" class="rs-drag" style="touch-action:none" title="Arrastra para mover la casilla">⠿ Arrastrar</button><button data-a="up" title="Subir">↑</button><button data-a="down" title="Bajar">↓</button><button data-a="dup" title="Duplicar">⧉ Duplicar</button>${mediaPaths(b, p).length ? '<button data-a="img" title="Sube una imagen, video o audio desde tu equipo (también puedes arrastrar el archivo sobre la imagen, pegarlo, o hacer doble clic en ella)">🖼 Subir imagen</button>' : ''}${b && !b.embed && !['media', 'gallery', 'grid', 'group'].includes(b.type) ? '<button data-a="embed" title="Incrusta una imagen, video o audio en esta casilla">🖼 ＋ Imagen/video</button>' : ''}<button data-a="add" title="Agregar casilla debajo">＋ Debajo</button><label title="Color de fondo de la casilla">Fondo<input type="color" id="rsBg" value="${b?.bg || '#ffffff'}"></label><label title="Color del texto dentro de la casilla">Texto<input type="color" id="rsFg" value="${b?.fg || '#14243f'}"></label><button data-a="clr" title="Quitar colores de la casilla">Sin color</button>${halfKey(b) ? '<button data-a="cols" title="Parte la casilla en dos columnas lado a lado: la lista se reparte por la mitad (luego puedes mover elementos entre ellas)">⫼ En 2 columnas</button><button data-a="half" title="Parte esta casilla en dos mitades: la segunda queda en una casilla nueva (y, si es de primer nivel, en una hoja nueva)">✂ Dividir en 2 hojas</button>' : ''}${canSplit(b) ? '<button data-a="split" title="Convierte el bloque en casillas sueltas: cada parte se arrastra e intercambia sola">⧉ Separar en casillas</button>' : ''}${parentBlock(h.get(), p) ? '<button data-a="parent" title="Seleccionar el bloque que contiene a esta casilla">⬆ Contenedor</button>' : ''}${b?.type === 'popup' ? '<button data-a="ungroup" title="Saca las casillas de la ventana emergente">Sacar de la ventana</button>' : (b ? '<button data-a="topopup" title="Convierte esta casilla en una ventana emergente: se abre al hacer clic">🪟 En ventana</button>' : '')}${b?.type === 'group' ? '<button data-a="ungroup" title="Suelta las casillas del grupo">Desagrupar</button>' : '<button data-a="groupnext" title="Junta esta casilla con la siguiente en un grupo">Agrupar con la siguiente</button>'}${b && topOf(p) && String(h.get()?.meta?.theme?.layout || '').startsWith('superejecutivo') ? (() => { const tb = getAt(h.get(), topOf(p)!); return `<button data-a="pg" title="Cambia el bloque de página: debajo del título (izquierda) o en la página de contenido (derecha)">${tb?.pagina === 'izquierda' ? '▶ A la página derecha' : '◀ A la página izquierda'}</button>` })() : ''}<button data-a="lock" title="Bloquear: nadie la mueve, edita ni borra por accidente">🔒</button>${kinds}${viz}<button data-a="del" class="x" title="Eliminar">✕</button>`
+    bar.innerHTML = `<button data-a="drag" class="rs-drag" style="touch-action:none" title="Arrastra para mover la casilla">⠿ Arrastrar</button><button data-a="free" style="touch-action:none" title="Arrastra para colocarla donde quieras, con guías de alineación (Alt = sin imán · Shift = un solo eje). Se guarda como desplazamiento.">✥ Mover libre</button><button data-a="up" title="Subir">↑</button><button data-a="down" title="Bajar">↓</button><button data-a="dup" title="Duplicar">⧉ Duplicar</button>${mediaPaths(b, p).length ? '<button data-a="img" title="Sube una imagen, video o audio desde tu equipo (también puedes arrastrar el archivo sobre la imagen, pegarlo, o hacer doble clic en ella)">🖼 Subir imagen</button>' : ''}${b && !b.embed && !['media', 'gallery', 'grid', 'group'].includes(b.type) ? '<button data-a="embed" title="Incrusta una imagen, video o audio en esta casilla">🖼 ＋ Imagen/video</button>' : ''}<button data-a="add" title="Agregar casilla debajo">＋ Debajo</button><label title="Color de fondo de la casilla">Fondo<input type="color" id="rsBg" value="${b?.bg || '#ffffff'}"></label><label title="Color del texto dentro de la casilla">Texto<input type="color" id="rsFg" value="${b?.fg || '#14243f'}"></label><button data-a="clr" title="Quitar colores de la casilla">Sin color</button>${halfKey(b) ? '<button data-a="cols" title="Parte la casilla en dos columnas lado a lado: la lista se reparte por la mitad (luego puedes mover elementos entre ellas)">⫼ En 2 columnas</button><button data-a="half" title="Parte esta casilla en dos mitades: la segunda queda en una casilla nueva (y, si es de primer nivel, en una hoja nueva)">✂ Dividir en 2 hojas</button>' : ''}${canSplit(b) ? '<button data-a="split" title="Convierte el bloque en casillas sueltas: cada parte se arrastra e intercambia sola">⧉ Separar en casillas</button>' : ''}${parentBlock(h.get(), p) ? '<button data-a="parent" title="Seleccionar el bloque que contiene a esta casilla">⬆ Contenedor</button>' : ''}${b?.type === 'popup' ? '<button data-a="ungroup" title="Saca las casillas de la ventana emergente">Sacar de la ventana</button>' : (b ? '<button data-a="topopup" title="Convierte esta casilla en una ventana emergente: se abre al hacer clic">🪟 En ventana</button>' : '')}${b?.type === 'group' ? '<button data-a="ungroup" title="Suelta las casillas del grupo">Desagrupar</button>' : '<button data-a="groupnext" title="Junta esta casilla con la siguiente en un grupo">Agrupar con la siguiente</button>'}${b && topOf(p) && String(h.get()?.meta?.theme?.layout || '').startsWith('superejecutivo') ? (() => { const tb = getAt(h.get(), topOf(p)!); return `<button data-a="pg" title="Cambia el bloque de página: debajo del título (izquierda) o en la página de contenido (derecha)">${tb?.pagina === 'izquierda' ? '▶ A la página derecha' : '◀ A la página izquierda'}</button>` })() : ''}<button data-a="lock" title="Bloquear: nadie la mueve, edita ni borra por accidente">🔒</button>${kinds}${viz}<button data-a="del" class="x" title="Eliminar">✕</button>`
     bar.style.display = 'flex'
     bar.style.left = Math.max(4, r.l) + 'px'; bar.style.top = Math.max(4, r.t - 42) + 'px'
   }
@@ -782,6 +783,58 @@ export function attach(doc: Document, h: Host) {
       if (kind !== 's' && w !== w0) patch.ancho_px = Math.min(2400, w)
       if (kind !== 'e' && hh !== h0) patch.alto_min = Math.min(2000, hh)
       h.put(setAt(h.get(), p, { ...b, ...patch })); h.toast('Medidas guardadas · se pueden ajustar o quitar en la pestaña Casilla')
+    }
+    doc.addEventListener('pointermove', mv, true); doc.addEventListener('pointerup', up, true)
+  })
+
+  // ── mover libre: desplaza la casilla (desp_x / desp_y) con guías de alineación respecto a las demás ──
+  const gx = mk('rsGx'), gy = mk('rsGy')
+  bar.addEventListener('pointerdown', e => {
+    const btn = (e.target as HTMLElement).closest('button[data-a="free"]'); const p = h.sel()
+    if (!btn || !p || e.button !== 0) return
+    e.preventDefault(); e.stopPropagation()
+    const el = blockAt(p); const r0 = el && rectOf(el); const b0 = getAt(h.get(), p); if (!el || !r0 || !b0) return
+    if (lockedAt(h.get(), p)) { h.toast('Casilla bloqueada 🔒: desbloquéala para moverla'); return }
+    const ox = b0.desp_x || 0, oy = b0.desp_y || 0, x0 = e.clientX, y0 = e.clientY
+    // líneas de las demás casillas visibles (bordes y centro) para pegarse a ellas
+    const otros: { l: number; t: number; w: number; h: number }[] = []
+    doc.querySelectorAll('.rs-b').forEach(o => {
+      const q = o.getAttribute('data-bp') || ''; if (q === p || q.startsWith(p + '.') || p.startsWith(q + '.')) return
+      const r = rectOf(o); if (r && r.w > 8 && r.h > 8) otros.push(r)
+    })
+    const kids = [...el.children] as HTMLElement[]
+    let nx = ox, ny = oy
+    doc.body.classList.add('rs-free'); hov.style.display = 'none'
+    const mv = (ev: PointerEvent) => {
+      let dx = ev.clientX - x0, dy = ev.clientY - y0
+      if (ev.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0 }
+      let lx: number | null = null, ly: number | null = null
+      if (!ev.altKey) {
+        const TOL = 6
+        const mx = [r0.l + dx, r0.l + r0.w / 2 + dx, r0.l + r0.w + dx], my = [r0.t + dy, r0.t + r0.h / 2 + dy, r0.t + r0.h + dy]
+        let bx: { d: number; t: number } | null = null, by: { d: number; t: number } | null = null
+        for (const o of otros) {
+          for (const tx of [o.l, o.l + o.w / 2, o.l + o.w]) for (const m of mx) { const d = tx - m; if (Math.abs(d) <= TOL && (!bx || Math.abs(d) < Math.abs(bx.d))) bx = { d, t: tx } }
+          for (const ty of [o.t, o.t + o.h / 2, o.t + o.h]) for (const m of my) { const d = ty - m; if (Math.abs(d) <= TOL && (!by || Math.abs(d) < Math.abs(by.d))) by = { d, t: ty } }
+        }
+        if (bx) { dx += bx.d; lx = bx.t }
+        if (by) { dy += by.d; ly = by.t }
+      }
+      nx = Math.max(-2000, Math.min(2000, Math.round(ox + dx))); ny = Math.max(-2000, Math.min(2000, Math.round(oy + dy)))
+      kids.forEach(k => { k.style.transform = `translate(${nx}px,${ny}px)` })
+      const H = doc.documentElement.scrollHeight, W = doc.documentElement.scrollWidth
+      Object.assign(gx.style, lx === null ? { display: 'none' } : { display: 'block', left: lx + 'px', top: '0px', height: H + 'px' })
+      Object.assign(gy.style, ly === null ? { display: 'none' } : { display: 'block', top: ly + 'px', left: '0px', width: W + 'px' })
+      const rr = rectOf(el); if (rr) place(sel, el)
+      drop.innerHTML = `<em>${nx} , ${ny} px</em>`; drop.dataset.tone = ''
+      Object.assign(drop.style, { display: 'block', background: 'transparent', border: '0', boxShadow: '', left: (r0.l + dx) + 'px', top: (r0.t + dy) + 'px', width: '1px', height: '1px' })
+    }
+    const up = () => {
+      doc.removeEventListener('pointermove', mv, true); doc.removeEventListener('pointerup', up, true)
+      doc.body.classList.remove('rs-free'); gx.style.display = 'none'; gy.style.display = 'none'; drop.style.display = 'none'
+      dragEnd = Date.now()
+      const b = getAt(h.get(), p); if (!b || (nx === ox && ny === oy)) { kids.forEach(k => { k.style.transform = '' }); drawSel(); return }
+      h.put(setAt(h.get(), p, { ...b, desp_x: nx || undefined, desp_y: ny || undefined })); h.toast(`Movida a ${nx}, ${ny} px · se puede ajustar o quitar en Propiedades`)
     }
     doc.addEventListener('pointermove', mv, true); doc.addEventListener('pointerup', up, true)
   })

@@ -76,3 +76,31 @@ def test_tarjeta_de_inicio_con_medidas():
 def test_tarjeta_de_inicio_rechaza_valores_malos(patch):
     rep, issues = _inicio(patch)
     assert rep is None and issues
+
+
+def test_desplazamiento_libre_llega_al_html():
+    rep, issues = _con({"desp_x": 40, "desp_y": -24, "capa": 5})
+    assert rep is not None, issues
+    h = render(rep)
+    assert "transform:translate(40px,-24px);" in h
+    assert "position:relative;z-index:5;" in h
+    assert "padding:0;border-radius:0;margin-bottom:0;" in h      # solo se movió: sin relleno extra
+
+
+def test_desplazamiento_con_otras_medidas_no_borra_el_relleno():
+    rep, _ = _con({"desp_x": 10, "relleno": 24})
+    h = render(rep)
+    assert "padding:24px;" in h and "padding:0;border-radius:0;margin-bottom:0;" not in h
+
+
+@pytest.mark.parametrize("patch", [{"desp_x": 2001}, {"desp_y": -2001}, {"capa": 0}, {"capa": 51}])
+def test_desplazamiento_fuera_de_rango(patch):
+    rep, issues = _con(patch)
+    assert rep is None and issues
+
+
+def test_sin_desplazamiento_no_aparece_transform():
+    d = json.loads(SEED.read_text(encoding="utf-8"))
+    rep, _ = load(d)
+    import re
+    assert not re.search(r'class="rs-sty[^"]*" style="[^"]*translate\(', render(rep))

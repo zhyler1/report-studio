@@ -672,7 +672,7 @@ def r_proposals(b: Proposals, ctx: Ctx) -> str:
 
 
 def r_chart(b: Chart, ctx: Ctx) -> str:
-    spec = b.model_dump(mode="json", exclude={"id", "title", "hidden", "type", "caption", "span", "bg", "fg", "tints", "ancho_px", "alto_min", "relleno", "radio", "borde", "borde_color", "sombra", "alinear"})
+    spec = b.model_dump(mode="json", exclude={"id", "title", "hidden", "type", "caption", "span", "bg", "fg", "tints", "ancho_px", "alto_min", "relleno", "radio", "borde", "borde_color", "desp_x", "desp_y", "capa", "sombra", "alinear"})
     h = f"<h3>{esc(b.title)}</h3>" if b.title else ""
     cap = f'<p class="cap">{esc(b.caption)}</p>' if b.caption else ""
     return f'<div class="card chart-card" data-r>{h}<div class="rs-chart" data-spec="{attr(json.dumps(spec, ensure_ascii=False, separators=(",", ":")))}"></div>{cap}</div>'
@@ -829,6 +829,12 @@ def _caja(b) -> str:
         st += f"border:{b.borde}px solid {b.borde_color or 'rgba(20,36,63,.35)'};"
     if b.sombra in SOMBRAS:
         st += f"box-shadow:{SOMBRAS[b.sombra]};"
+    if b.desp_x or b.desp_y:
+        st += f"transform:translate({b.desp_x or 0}px,{b.desp_y or 0}px);"
+        if not (b.ancho_px or b.alto_min or b.relleno is not None or b.radio is not None or b.borde or b.sombra in SOMBRAS):
+            st = "padding:0;border-radius:0;margin-bottom:0;" + st   # solo se movió: que el envoltorio no cambie el aspecto
+    if b.capa:
+        st += f"position:relative;z-index:{b.capa};"
     return st
 
 

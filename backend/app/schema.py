@@ -116,6 +116,9 @@ class BlockBase(Base):
     borde_color: Optional[str] = Field(None, pattern=r"^(#[0-9a-fA-F]{6})?$")   # color del borde (vacío = gris azulado translúcido)
     sombra: Optional[Literal["suave", "media", "fuerte"]] = None   # sombra bajo la casilla
     alinear: Optional[Literal["izquierda", "centro", "derecha"]] = None   # dónde queda la casilla cuando tiene ancho propio
+    desp_x: Optional[int] = Field(None, ge=-2000, le=2000)     # desplazamiento libre en px hacia la derecha (negativo = izquierda); no mueve a las demás casillas
+    desp_y: Optional[int] = Field(None, ge=-2000, le=2000)     # desplazamiento libre en px hacia abajo (negativo = arriba)
+    capa: Optional[int] = Field(None, ge=1, le=50)             # orden de superposición cuando se encima con otra casilla (mayor = por delante)
     pagina: Optional[Literal["izquierda"]] = None   # Super ejecutivo: la casilla va en la página izquierda (la del título) en vez de la derecha
     anim: Optional[Literal["aparecer", "subir", "bajar", "izquierda", "derecha", "zoom", "girar"]] = None   # animación de entrada de la casilla cada vez que se abre su página
     embed: Optional[Media] = None   # imagen, video o audio incrustado en cualquier casilla

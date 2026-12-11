@@ -287,6 +287,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -717,6 +759,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -1089,6 +1173,48 @@
      ],
      "default": null,
      "title": "Alinear"
+    },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
     },
     "pagina": {
      "anyOf": [
@@ -1564,6 +1690,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -1982,6 +2150,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -2384,6 +2594,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -2757,6 +3009,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -3121,6 +3415,48 @@
      ],
      "default": null,
      "title": "Alinear"
+    },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
     },
     "pagina": {
      "anyOf": [
@@ -3495,6 +3831,48 @@
      ],
      "default": null,
      "title": "Alinear"
+    },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
     },
     "pagina": {
      "anyOf": [
@@ -4376,6 +4754,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -4767,6 +5187,48 @@
      ],
      "default": null,
      "title": "Alinear"
+    },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
     },
     "pagina": {
      "anyOf": [
@@ -5276,6 +5738,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -5767,6 +6271,48 @@
      ],
      "default": null,
      "title": "Alinear"
+    },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
     },
     "pagina": {
      "anyOf": [
@@ -6345,6 +6891,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -6749,6 +7337,48 @@
      ],
      "default": null,
      "title": "Alinear"
+    },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
     },
     "pagina": {
      "anyOf": [
@@ -7164,6 +7794,48 @@
      ],
      "default": null,
      "title": "Alinear"
+    },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
     },
     "pagina": {
      "anyOf": [
@@ -7669,6 +8341,48 @@
      ],
      "default": null,
      "title": "Alinear"
+    },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
     },
     "pagina": {
      "anyOf": [
@@ -8230,6 +8944,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -8626,6 +9382,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -9019,6 +9817,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -9399,6 +10239,48 @@
      ],
      "default": null,
      "title": "Alinear"
+    },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
     },
     "pagina": {
      "anyOf": [
@@ -9828,6 +10710,48 @@
      ],
      "default": null,
      "title": "Alinear"
+    },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
     },
     "pagina": {
      "anyOf": [
@@ -10362,6 +11286,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -10828,6 +11794,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -11284,6 +12292,48 @@
      ],
      "default": null,
      "title": "Alinear"
+    },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
     },
     "pagina": {
      "anyOf": [
@@ -12135,6 +13185,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -12544,6 +13636,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -12951,6 +14085,48 @@
      ],
      "default": null,
      "title": "Alinear"
+    },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
     },
     "pagina": {
      "anyOf": [
@@ -13686,6 +14862,48 @@
      "default": null,
      "title": "Alinear"
     },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -14073,6 +15291,48 @@
      ],
      "default": null,
      "title": "Alinear"
+    },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
     },
     "pagina": {
      "anyOf": [
@@ -14681,6 +15941,48 @@
      ],
      "default": null,
      "title": "Alinear"
+    },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
     },
     "pagina": {
      "anyOf": [
