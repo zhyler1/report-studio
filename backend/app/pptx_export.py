@@ -31,7 +31,7 @@ CHART_OK = {"bar": XL_CHART_TYPE.COLUMN_CLUSTERED, "hbar": XL_CHART_TYPE.BAR_CLU
 
 def clean(s) -> str:
     s = "" if s is None else str(s)
-    s = re.sub(r"\{\{#[0-9a-fA-F]{3,8}\|(.*?)\}\}", r"\1", s)   # marcas de color de texto
+    s = re.sub(r"\{\{(?:#[0-9a-fA-F]{3,8}|[a-z]{1,2}(?::[^;|{}]*)?(?:;[a-z]{1,2}(?::[^;|{}]*)?)*)\|(.*?)\}\}", r"\1", s)   # marcas de formato de texto
     return s.replace("**", "").replace("&nbsp;", " ").strip()
 
 

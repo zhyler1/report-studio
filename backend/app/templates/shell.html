@@ -1414,16 +1414,33 @@ h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.03em}
   window.addEventListener('hashchange',function(){var x='';try{x=location.hash.replace('#','')}catch(e){}if(TABS.indexOf(x)>=0&&x!==cur)show(x,false)});
   window.TH={renderHomeX:renderHomeX,PER:PER,renderPer:renderPer,applyLogo:applyLogo,ACU:ACU,renderAcu:renderAcu,semc:semc,TABS:TABS,DEV:DEV,renderDev:renderDev,BIEN:BIEN,PT:PT,AL:AL,renderTb:renderTb,renderPres:renderPres,renderAl:renderAl,updAl:updAl,refreshPT:refreshPT,applySlots:applySlots,renderHero:renderHero,renderCal:renderCal,renderSem:renderSem,setPres:setPres,show:show,esc:esc,fmt:fmt};
 
-  /* colores puntuales: {{#hex|texto}} dentro de un texto, y tints (texto o cifra completa) por casilla */
+  /* formato puntual: {{#hex|texto}} (color) o {{c:#hex;s:130;i;u|texto}} dentro de un texto, y tints (texto o cifra completa) por casilla */
   (function(){
-    var RC=/\{\{(#[0-9a-fA-F]{6})\|([\s\S]*?)\}\}/g,busy=0,tm=0;
+    var RC=/\{\{(#[0-9a-fA-F]{6}|[a-z]{1,2}(?::[^;|{}]*)?(?:;[a-z]{1,2}(?::[^;|{}]*)?)*)\|([\s\S]*?)\}\}/g,busy=0,tm=0;
+    var HEX=/^#[0-9a-fA-F]{6}$/,FF={public:"'Public Sans',system-ui,sans-serif",sistema:"system-ui,-apple-system,'Segoe UI',Arial,sans-serif",georgia:"Georgia,'Times New Roman',serif",verdana:"Verdana,Geneva,sans-serif",trebuchet:"'Trebuchet MS',Helvetica,sans-serif",mono:"ui-monospace,Menlo,Consolas,monospace"};
+    /* formato de un fragmento: {{#hex|t}} (color, clásico) o {{c:#hex;bg:#hex;s:130;f:georgia;b;i;u;x;a:https://…|t}} */
+    function specOf(sp){var o={};if(HEX.test(sp)){o.c=sp;return o}
+      sp.split(';').forEach(function(t){var k=t.split(':')[0],v=t.indexOf(':')>-1?t.slice(t.indexOf(':')+1):'';
+        if(k==='c'||k==='bg'){if(HEX.test(v))o[k]=v}
+        else if(k==='s'){var n=parseInt(v,10);if(n>=50&&n<=300)o.s=n}
+        else if(k==='f'){if(FF[v])o.f=v}
+        else if(k==='a'){var u=v;try{u=decodeURIComponent(v)}catch(e){}if(/^(https?:\/\/|mailto:)/i.test(u))o.a=u}
+        else if(k==='b'||k==='i'||k==='u'||k==='x')o[k]=1});return o}
     function leafOk(x){return !x.querySelector('*:not(b):not(br):not([data-rc])')}
     function numOf(s){return Number(String(s).replace(/\./g,'').replace(',','.'))}
+    function mkSpan(sp,txt){var o=specOf(sp),e=document.createElement(o.a?'a':'span'),st=e.style,td=[];
+      e.className='rc';e.setAttribute('data-rc',sp);
+      if(o.a){e.href=o.a;e.target='_blank';e.rel='noopener noreferrer'}
+      if(o.c)st.color=o.c;if(o.bg){st.backgroundColor=o.bg;st.padding='0 .15em';st.borderRadius='3px'}
+      if(o.s)st.fontSize=o.s+'%';if(o.f)st.fontFamily=FF[o.f];if(o.b)st.fontWeight='800';if(o.i)st.fontStyle='italic';
+      if(o.u)td.push('underline');if(o.x)td.push('line-through');if(td.length)st.textDecoration=td.join(' ');
+      e.textContent=txt;return e}
     function rcPass(){
-      var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||(p.closest&&p.closest('[contenteditable=true]')))return 2;return n.nodeValue.indexOf('{{#')>-1?1:2}}),a=[];
+      var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||(p.closest&&p.closest('[contenteditable=true]')))return 2;return n.nodeValue.indexOf('{{')>-1?1:2}}),a=[];
       while(w.nextNode())a.push(w.currentNode);
       a.forEach(function(n){var s=n.nodeValue,f=document.createDocumentFragment(),i=0,m;RC.lastIndex=0;
-        while((m=RC.exec(s))){if(m.index>i)f.appendChild(document.createTextNode(s.slice(i,m.index)));var sp=document.createElement('span');sp.className='rc';sp.setAttribute('data-rc',m[1]);sp.style.color=m[1];sp.textContent=m[2];f.appendChild(sp);i=m.index+m[0].length}
+        while((m=RC.exec(s))){if(m.index>i)f.appendChild(document.createTextNode(s.slice(i,m.index)));f.appendChild(mkSpan(m[1],m[2]));i=m.index+m[0].length}
+        if(i===0)return;
         if(i<s.length)f.appendChild(document.createTextNode(s.slice(i)));n.parentNode.replaceChild(f,n)});
     }
     function tintPass(){

@@ -200,7 +200,7 @@ export function applyText(d: Json, blockPath: string, old: string, k: number, ne
   return setAt(d, blockPath + '.' + l.path, v)
 }
 
-// texto con colores parciales: los <span data-rc> se vuelven {{#hex|texto}}
+// texto con formato parcial: los <span data-rc> se vuelven {{formato|texto}}; formato = #hex (color, clásico) o c:#hex;bg:#hex;s:130;f:georgia;b;i;u;x;a:url
 const ser = (x: Node): string => {
   let s = ''
   x.childNodes.forEach(n => {
@@ -210,10 +210,43 @@ const ser = (x: Node): string => {
   })
   return s
 }
+export type Fmt = { c?: string; bg?: string; s?: number; f?: string; b?: 1; i?: 1; u?: 1; x?: 1; a?: string }
+const HEX6 = /^#[0-9a-fA-F]{6}$/
+export const FUENTES_TX: [string, string][] = [['', 'Letra'], ['public', 'Public Sans'], ['sistema', 'Sistema'], ['georgia', 'Georgia'], ['verdana', 'Verdana'], ['trebuchet', 'Trebuchet'], ['mono', 'Mono']]
+/** Lee un formato guardado ({{…|texto}}) como objeto. */
+export const parseFmt = (sp: string): Fmt => {
+  const o: Fmt = {}
+  if (!sp) return o
+  if (HEX6.test(sp)) return { c: sp }
+  for (const t of sp.split(';')) {
+    const i = t.indexOf(':'); const k = i < 0 ? t : t.slice(0, i); const v = i < 0 ? '' : t.slice(i + 1)
+    if ((k === 'c' || k === 'bg') && HEX6.test(v)) o[k] = v
+    else if (k === 's') { const n = parseInt(v, 10); if (n >= 50 && n <= 300) o.s = n }
+    else if (k === 'f') { if (FUENTES_TX.some(f => f[0] === v && v)) o.f = v }
+    else if (k === 'a') { let u = v; try { u = decodeURIComponent(v) } catch { /* sin cambios */ } if (/^(https?:\/\/|mailto:)/i.test(u)) o.a = u }
+    else if (k === 'b' || k === 'i' || k === 'u' || k === 'x') o[k] = 1
+  }
+  return o
+}
+/** Guarda un formato como texto. Solo color → forma clásica {{#hex|…}}, para no cambiar los informes que ya existen. */
+export const serFmt = (f: Fmt): string => {
+  const k = Object.keys(f).filter(x => (f as Json)[x] !== undefined && (f as Json)[x] !== '')
+  if (!k.length) return ''
+  if (k.length === 1 && f.c) return f.c
+  const p: string[] = []
+  if (f.c) p.push('c:' + f.c)
+  if (f.bg) p.push('bg:' + f.bg)
+  if (f.s && f.s !== 100) p.push('s:' + f.s)
+  if (f.f) p.push('f:' + f.f)
+  if (f.b) p.push('b'); if (f.i) p.push('i'); if (f.u) p.push('u'); if (f.x) p.push('x')
+  if (f.a) p.push('a:' + f.a.replace(/[;|{}%]/g, ch => '%' + ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')))
+  return p.join(';')
+}
 const isLeaf = (x: Element) => !x.querySelector('*:not(b):not(br):not([data-rc])')
 export const VIZ_BUD: [string, string][] = [['donut', 'Dona (original)'], ['gauge', 'Medidor'], ['radialbar', 'Anillo de gráfico'], ['bullet', 'Barra con meta'], ['bar', 'Barra'], ['kpi', 'Cifra grande']]
 export const VIZ_PLA: [string, string][] = [['bars', 'Barra apilada (original)'], ['donut', 'Dona'], ['bar', 'Barras'], ['kpi', 'Cifra grande']]
 export const VIZ: [string, string][] = [['ring', 'Anillo (original)'], ['gauge', 'Medidor'], ['radialbar', 'Anillo de gráfico'], ['donut', 'Dona'], ['bullet', 'Barra con meta'], ['bar', 'Barra'], ['kpi', 'Cifra grande']]
+const RESALTES = ['#FFF3A3', '#FFD6A5', '#FFC9C9', '#CFF5D8', '#CDE4FF', '#E5D9FF']
 const COLORS = ['#C62828', '#E8711A', '#FDC800', '#2E9E5B', '#1F5FAF', '#7C3AED', '#14243F', '#FFFFFF']
 
 const CSS = `
@@ -240,7 +273,7 @@ body.rs-dragmode,body.rs-dragmode *{cursor:grabbing!important;user-select:none!i
 body.rs-dragmode .tab{outline:2px dashed #E8711A;outline-offset:2px}
 #rsDrop{box-shadow:0 0 0 4px rgba(232,113,26,.28)!important}
 #rsDrop em{position:absolute;top:-24px;left:0;background:#E8711A;color:#fff;font:700 11px Inter,system-ui,sans-serif;font-style:normal;padding:3px 9px;border-radius:7px;white-space:nowrap}.rs-drag{cursor:grab!important}.rs-b.rs-dragging{opacity:.45}
-#rsTx{position:absolute;z-index:99999;display:none;gap:6px;background:#0f1b33;padding:6px 8px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.35);align-items:center;color:#fff;font:600 11px Inter,system-ui,sans-serif}
+#rsTx{position:absolute;z-index:99999;display:none;flex-direction:column;gap:6px;background:#0f1b33;padding:7px 9px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.35);color:#fff;font:600 11px Inter,system-ui,sans-serif;max-width:520px}#rsTx .r1,#rsTx .r2{display:flex;gap:5px;align-items:center;flex-wrap:wrap}#rsTx span{opacity:.7;font-size:10px;text-transform:uppercase;letter-spacing:.04em}#rsTx select,#rsTx input[type=text],#rsTx #rsTa{font:600 11px Inter,system-ui,sans-serif;border:0;border-radius:6px;padding:4px 6px;background:#26385c;color:#fff}#rsTx #rsTa{width:130px}#rsTx select option{color:#000}
 #rsTx i{width:20px;height:20px;border-radius:50%;border:2px solid #fff;cursor:pointer;display:inline-block}#rsTx i:hover{transform:scale(1.2)}
 #rsTx input[type=color],#rsBar input[type=color]{width:26px;height:24px;padding:0;border:0;background:none;cursor:pointer}
 #rsTx button{font:600 11px Inter,system-ui,sans-serif;border:0;border-radius:6px;padding:4px 7px;background:#26385c;color:#fff;cursor:pointer}
@@ -420,35 +453,72 @@ export function attach(doc: Document, h: Host) {
     h.select(el.getAttribute('data-bp'))
   }, true)
   // ── color de texto o cifra al seleccionar ──
-  type Pend = { bp: string; text: string; kt: number; old: string; k: number; s0: number; e0: number; whole: boolean; segs: { t: string; c: string }[] }
+  type Seg = { t: string; c: string }
+  type Pend = { bp: string; text: string; kt: number; old: string; k: number; s0: number; e0: number; whole: boolean; plain: boolean; segs: Seg[] }
   let pend: Pend | null = null
   const hideTx = () => { tx.style.display = 'none'; pend = null }
-  tx.innerHTML = COLORS.map(c => `<i data-c="${c}" style="background:${c}" title="${c}"></i>`).join('') + '<input type="color" id="rsTc" title="Otro color"><button data-c="">Sin color</button>'
-  const applyColor = (c: string) => {
+  const sw = (cls: string, list: string[]) => list.map(c => `<i data-${cls}="${c}" style="background:${c}" title="${c}"></i>`).join('')
+  tx.innerHTML = `<div class="r1"><button data-f="b" title="Negrilla"><b>B</b></button><button data-f="i" title="Cursiva"><span style="font-style:italic;font-weight:700">I</span></button><button data-f="u" title="Subrayado"><u>U</u></button><button data-f="x" title="Tachado"><s>S</s></button><button data-f="s-" title="Texto más pequeño">A−</button><button data-f="s+" title="Texto más grande">A+</button><select id="rsTf" title="Letra">${FUENTES_TX.map(f => `<option value="${f[0]}">${f[1]}</option>`).join('')}</select><input id="rsTa" placeholder="🔗 https://…" title="Enlace: escribe la dirección y pulsa Enter (vacío = quitar)"><button data-f="clr" title="Quita todo el formato de lo seleccionado">Sin formato</button></div>`
+    + `<div class="r2"><span>Texto</span>${sw('c', COLORS)}<input type="color" id="rsTc" title="Otro color de texto"><button data-c="">Sin color</button></div><div class="r2"><span>Resalte</span>${sw('bg', RESALTES)}<input type="color" id="rsTb" title="Otro color de resalte"><button data-bg="">Sin resalte</button></div>`
+  /** Formato actual de cada tramo que toca la selección. */
+  const selFmts = (): Fmt[] => {
+    const p = pend; if (!p) return []
+    const out: Fmt[] = []; let pos = 0
+    for (const sg of p.segs) { const a = pos, b2 = pos + sg.t.length; pos = b2; if (Math.max(a, p.s0) < Math.min(b2, p.e0)) out.push(parseFmt(sg.c)) }
+    return out
+  }
+  /** Cambia el color de una cifra o texto completo (por casilla, como siempre). */
+  const colorWhole = (c: string) => {
     const p = pend; if (!p) return
-    const d = h.get()
-    if (p.whole) {
-      const b = getAt(d, p.bp); const l = (b.tints || []).filter((x: Json) => !(x.t === p.text && x.k === p.kt)); if (c) l.push({ t: p.text, k: p.kt, c })
-      h.put(setAt(d, p.bp + '.tints', l)); hideTx(); return
-    }
-    const out: { t: string; c: string }[] = []; let pos = 0
-    for (const s of p.segs) {
-      const a = pos, b2 = pos + s.t.length; pos = b2
+    const d = h.get(); const b = getAt(d, p.bp)
+    const l = (b.tints || []).filter((x: Json) => !(x.t === p.text && x.k === p.kt)); if (c) l.push({ t: p.text, k: p.kt, c })
+    h.put(setAt(d, p.bp + '.tints', l)); hideTx()
+  }
+  /** Aplica `patch` al formato de cada tramo seleccionado y guarda el texto con las marcas {{…|…}}. */
+  const applyFmt = (patch: (f: Fmt) => Fmt) => {
+    const p = pend; if (!p) return
+    const out: Seg[] = []; let pos = 0
+    for (const sg of p.segs) {
+      const a = pos, b2 = pos + sg.t.length; pos = b2
       const i0 = Math.max(a, p.s0), i1 = Math.min(b2, p.e0)
-      if (i0 >= i1) { out.push(s); continue }
-      if (i0 > a) out.push({ t: s.t.slice(0, i0 - a), c: s.c })
-      out.push({ t: s.t.slice(i0 - a, i1 - a), c })
-      if (i1 < b2) out.push({ t: s.t.slice(i1 - a), c: s.c })
+      if (i0 >= i1) { out.push(sg); continue }
+      if (i0 > a) out.push({ t: sg.t.slice(0, i0 - a), c: sg.c })
+      out.push({ t: sg.t.slice(i0 - a, i1 - a), c: serFmt(patch(parseFmt(sg.c))) })
+      if (i1 < b2) out.push({ t: sg.t.slice(i1 - a), c: sg.c })
     }
-    const m: { t: string; c: string }[] = []
-    for (const s of out) { if (!s.t) continue; const l = m[m.length - 1]; if (l && l.c === s.c) l.t += s.t; else m.push({ ...s }) }
-    const neu = m.map(s => (s.c ? `{{${s.c}|${s.t}}}` : s.t)).join('')
-    const r = applyText(d, p.bp, p.old, p.k, neu)
+    const m: Seg[] = []
+    for (const sg of out) { if (!sg.t) continue; const l = m[m.length - 1]; if (l && l.c === sg.c) l.t += sg.t; else m.push({ ...sg }) }
+    const neu = m.map(sg => (sg.c ? `{{${sg.c}|${sg.t}}}` : sg.t)).join('')
+    const r = applyText(h.get(), p.bp, p.old, p.k, neu)
     if (r) { h.put(r); hideTx() } else h.toast('Ese texto se calcula o viene de otro dato; edítalo en el panel')
   }
-  tx.addEventListener('mousedown', e => { if ((e.target as HTMLElement).tagName !== 'INPUT') e.preventDefault() })
-  tx.addEventListener('click', e => { const c = (e.target as HTMLElement).closest('[data-c]') as HTMLElement | null; if (c) applyColor(c.dataset.c!) })
-  tx.addEventListener('change', e => { const i = e.target as HTMLInputElement; if (i.id === 'rsTc') applyColor(i.value) })
+  /** Los ajustes de estilo no aplican a cifras ni a textos con salto de línea (se ajustan por casilla en el panel). */
+  const needText = (): boolean => { if (pend && pend.whole && !pend.plain) { h.toast('En cifras solo se cambia el color aquí; el tamaño y el estilo se ajustan por casilla en el panel'); return false } return !!pend }
+  const setKey = (f: Fmt, k: keyof Fmt, v: Fmt[keyof Fmt] | undefined): Fmt => { const g: Json = { ...f }; if (v === undefined || v === '' || v === null) delete g[k]; else g[k] = v; return g }
+  const setColor = (k: 'c' | 'bg', c: string) => { if (k === 'c' && pend && pend.whole) { colorWhole(c); return } if (k === 'bg' && !needText()) return; applyFmt(f => setKey(f, k, c)) }
+  tx.addEventListener('mousedown', e => { const t = e.target as HTMLElement; if (t.tagName !== 'INPUT' && t.tagName !== 'SELECT' && t.tagName !== 'OPTION') e.preventDefault() })
+  tx.addEventListener('click', e => {
+    const t = e.target as HTMLElement
+    const c = t.closest('[data-c]') as HTMLElement | null; if (c) { setColor('c', c.dataset.c!); return }
+    const bg = t.closest('[data-bg]') as HTMLElement | null; if (bg) { setColor('bg', bg.dataset.bg!); return }
+    const fb = t.closest('[data-f]') as HTMLElement | null; if (!fb || !needText()) return
+    const a = fb.dataset.f!
+    if (a === 'b' || a === 'i' || a === 'u' || a === 'x') { const on = !selFmts().every(f => f[a]); applyFmt(f => setKey(f, a, on ? 1 : undefined)) }
+    else if (a === 's+' || a === 's-') applyFmt(f => setKey(f, 's', Math.max(50, Math.min(300, (f.s || 100) + (a === 's+' ? 10 : -10)))))
+    else if (a === 'clr') applyFmt(() => ({}))
+  })
+  tx.addEventListener('change', e => {
+    const i = e.target as HTMLInputElement
+    if (i.id === 'rsTc') setColor('c', i.value)
+    else if (i.id === 'rsTb') setColor('bg', i.value)
+    else if (i.id === 'rsTf' && needText()) applyFmt(f => setKey(f, 'f', i.value))
+  })
+  tx.addEventListener('keydown', e => {
+    const i = e.target as HTMLInputElement; if (i.id !== 'rsTa' || e.key !== 'Enter') return
+    e.preventDefault(); if (!needText()) return
+    let u = i.value.trim(); if (u && !/^(https?:\/\/|mailto:)/i.test(u)) u = /@/.test(u) ? 'mailto:' + u : 'https://' + u
+    applyFmt(f => setKey(f, 'a', u))
+  })
   doc.addEventListener('mousedown', e => { if (!(e.target as HTMLElement).closest('#rsTx')) hideTx() })
   doc.addEventListener('mouseup', e => {
     if ((e.target as HTMLElement).closest('#rsTx,#rsBar')) return
@@ -463,17 +533,18 @@ export function attach(doc: Document, h: Host) {
       const text = (el.textContent || '').trim(); if (!text) return
       const whole = r.toString().trim() === text || el.hasAttribute('data-to') || /^[\d.,\s%$]+$/.test(text) || !!el.querySelector('br')
       const segs: { t: string; c: string }[] = []
-      const walk = (x: Node, c: string) => x.childNodes.forEach(m => { if (m.nodeType === 3) segs.push({ t: m.nodeValue || '', c }); else if ((m as HTMLElement).hasAttribute?.('data-rc')) walk(m, (m as HTMLElement).getAttribute('data-rc')!); else walk(m, c) })
+      const walk = (x: Node, c: string) => x.childNodes.forEach(m => { if (m.nodeType === 3) segs.push({ t: m.nodeValue || '', c }); else if ((m as HTMLElement).hasAttribute?.('data-rc')) walk(m, (m as HTMLElement).getAttribute('data-rc')!); else if (/^(B|STRONG)$/.test((m as HTMLElement).nodeName)) walk(m, serFmt({ ...parseFmt(c), b: 1 })); else walk(m, c) })
       walk(el, '')
       const r0 = doc.createRange(); r0.selectNodeContents(el); r0.setEnd(r.startContainer, r.startOffset)
       const r1 = doc.createRange(); r1.selectNodeContents(el); r1.setEnd(r.endContainer, r.endOffset)
       const old = ser(el)
       const same = Array.from(blk.querySelectorAll('*')).filter(x => isLeaf(x) && ser(x) === old)
       const sameT = Array.from(blk.querySelectorAll('*')).filter(x => isLeaf(x) && (x.textContent || '').trim() === text)
-      pend = { bp: blk.getAttribute('data-bp')!, text, kt: Math.max(0, sameT.indexOf(el)), old, k: Math.max(0, same.indexOf(el)), s0: r0.toString().length, e0: r1.toString().length, whole, segs }
+      const plain = !el.hasAttribute('data-to') && !/^[\d.,\s%$]+$/.test(text) && !el.querySelector('br')
+      pend = { bp: blk.getAttribute('data-bp')!, text, plain, kt: Math.max(0, sameT.indexOf(el)), old, k: Math.max(0, same.indexOf(el)), s0: r0.toString().length, e0: r1.toString().length, whole, segs }
       const rc = r.getBoundingClientRect()
       tx.style.display = 'flex'
-      tx.style.left = Math.max(4, rc.left + win.scrollX) + 'px'; tx.style.top = Math.max(4, rc.top + win.scrollY - 44) + 'px'
+      tx.style.left = Math.max(4, rc.left + win.scrollX) + 'px'; tx.style.top = Math.max(4, rc.top + win.scrollY - 118) + 'px'
     }, 280)
   })
   doc.addEventListener('dblclick', e => {
