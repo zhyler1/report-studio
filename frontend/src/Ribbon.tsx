@@ -119,6 +119,16 @@ const tonosGama = (p: string, a: string): [string, string][] => [
   ['Acento muy suave', mixHex(a, '#ffffff', 0.88)], ['Acento suave', mixHex(a, '#ffffff', 0.7)], ['Acento', a], ['Principal', p], ['Principal oscuro', mixHex(p, '#000000', 0.4)],
 ]
 
+/** Número en px con "Auto" cuando está vacío. */
+function Medida({ label, value, onChange, max, title }: { label: string; value: number | undefined | null; onChange: (v: number | undefined) => void; max: number; title?: string }) {
+  return <div className="fld" title={title}><label>{label}</label>
+    <input type="number" min={0} max={max} step={2} value={value ?? ''} placeholder="Auto" style={{ width: 70, padding: '6px 8px', borderRadius: 9, fontSize: 12.5 }}
+      onChange={e => { const v = e.target.value; onChange(v === '' ? undefined : Math.max(0, Math.min(max, Math.round(+v)))) }} /></div>
+}
+const SOMBRAS: [string, string][] = [['', 'Sin sombra propia'], ['suave', 'Suave'], ['media', 'Media'], ['fuerte', 'Fuerte']]
+const ALINEAR_CAJA: [string, string][] = [['', 'Automática'], ['izquierda', 'Izquierda'], ['centro', 'Centro'], ['derecha', 'Derecha']]
+const MEDIDAS = ['ancho_px', 'alto_min', 'relleno', 'radio', 'borde', 'borde_color', 'sombra', 'alinear']
+
 function Color({ label, value, onChange, fallback }: { label: string; value: string; onChange: (v: string) => void; fallback: string }) {
   return <label className="rcol"><span>{label}</span><span style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
     <input type="color" value={value || fallback} onChange={e => onChange(e.target.value)} />
@@ -269,6 +279,16 @@ export default function Ribbon(p: RibProps) {
       {rib === 'casilla' && b && !b.locked && <>
         <Grp t="Tamaño"><div className="fld"><label>Ancho</label><select value={b.span || 'full'} onChange={e => putB({ span: e.target.value })}>{ANCHOS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
           <Btn i="side" l="Casilla al lado" title="Agrega otra casilla a la derecha de esta" onClick={() => p.insert('__pick', true)} /></Grp>
+        <Grp t="Medidas de la casilla">
+          <Medida label="Ancho (px)" value={b.ancho_px} max={2400} title="Ancho fijo en píxeles. Nunca pasa del espacio disponible. Vacío = el del diseño" onChange={v => putB({ ancho_px: v || undefined })} />
+          <Medida label="Alto mín. (px)" value={b.alto_min} max={2000} title="Alto mínimo en píxeles. Vacío = el del contenido" onChange={v => putB({ alto_min: v || undefined })} />
+          <Medida label="Relleno (px)" value={b.relleno} max={120} title="Espacio entre el borde de la casilla y su contenido" onChange={v => putB({ relleno: v })} />
+          <Medida label="Redondeo (px)" value={b.radio} max={80} title="Redondeo de las esquinas" onChange={v => putB({ radio: v })} />
+          <Medida label="Borde (px)" value={b.borde} max={12} title="Grosor del borde propio de la casilla" onChange={v => putB({ borde: v || undefined })} />
+          <Color label="Color del borde" value={b.borde_color} fallback="#14243f" onChange={v => putB({ borde_color: v || undefined })} />
+          <div className="fld"><label>Sombra</label><select value={b.sombra || ''} onChange={e => putB({ sombra: e.target.value || undefined })}>{SOMBRAS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+          <div className="fld"><label>Posición (con ancho propio)</label><select value={b.alinear || ''} onChange={e => putB({ alinear: e.target.value || undefined })}>{ALINEAR_CAJA.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+          <Btn i="trash" l="Quitar medidas" title="Vuelve a las medidas del diseño" onClick={() => putB(Object.fromEntries(MEDIDAS.map(k => [k, undefined])))} /></Grp>
         <Grp t="Página y hojas">
           {(() => { const tp = sel ? topOf(sel) : null; const tb = tp ? getAt(d, tp) : null; const put = (patch: Json) => tp && setD(setAt(d, tp, { ...tb, ...patch })); return <>
             {th.layout.startsWith('superejecutivo') && <div className="fld"><label>Página (Super ejecutivo)</label><select value={tb?.pagina || ''} disabled={!tb} onChange={e => put({ pagina: e.target.value || undefined })}><option value="">Derecha (contenido)</option><option value="izquierda">Izquierda (bajo el título)</option></select></div>}

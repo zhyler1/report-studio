@@ -254,7 +254,7 @@ const CSS = `
 .rs-ctr{display:flex;align-items:center;gap:10px;margin:8px 0 4px;font:600 12px Inter,system-ui,sans-serif;color:#5a6785}.rs-cdel{font:700 12px Inter,system-ui,sans-serif;border:1px solid #e3b3b3;background:#fff4f4;color:#b02121;border-radius:8px;padding:4px 10px;cursor:pointer}.rs-cdel:hover{background:#fde4e4}
 .rs-add:hover{background:rgba(33,96,176,.12)}
 #rsHov,#rsSel{position:absolute;pointer-events:none;border-radius:10px;z-index:99990;display:none}
-#rsHov{outline:2px dashed #2160b0;outline-offset:2px}#rsSel{outline:3px solid #E8711A;outline-offset:2px}
+#rsHov{outline:2px dashed #2160b0;outline-offset:2px}#rsSel{outline:3px solid #E8711A;outline-offset:2px}#rsSel i.rz{position:absolute;background:#E8711A;border:2px solid #fff;border-radius:4px;pointer-events:auto;touch-action:none;z-index:2}#rsSel i.rz[data-rz=se]{right:-12px;bottom:-12px;width:16px;height:16px;cursor:nwse-resize}#rsSel i.rz[data-rz=e]{right:-12px;top:calc(50% - 10px);width:10px;height:20px;cursor:ew-resize}#rsSel i.rz[data-rz=s]{bottom:-12px;left:calc(50% - 10px);width:20px;height:10px;cursor:ns-resize}#rsSel .rzl{position:absolute;right:0;bottom:-34px;background:#0f1b33;color:#fff;font:600 11px Inter,system-ui,sans-serif;padding:3px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}
 #rsHov .rsch{position:absolute;top:8px;left:8px;display:flex;gap:6px;pointer-events:none}
 #rsHov u{pointer-events:auto;cursor:pointer;text-decoration:none;background:#475569;color:#fff;font:700 12px Inter,system-ui,sans-serif;padding:6px 10px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 .rs-b .step{position:relative}.rs-idup{position:absolute;top:8px;right:8px;z-index:5;display:none;font:700 12px Inter,system-ui,sans-serif;border:0;border-radius:8px;padding:6px 10px;background:#2160b0;color:#fff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}.rs-b .step:hover .rs-idup{display:block}.rs-idup.rs-iemb{right:150px}
@@ -321,8 +321,9 @@ export function attach(doc: Document, h: Host) {
   const drawSel = () => {
     const p = h.sel(); const el = blockAt(p)
     const r = place(sel, el)
-    if (!r || !p || !el) { bar.style.display = 'none'; return }
+    if (!r || !p || !el) { bar.style.display = 'none'; sel.innerHTML = ''; return }
     const t = el.getAttribute('data-bt'); const b = getAt(h.get(), p)
+    sel.innerHTML = lockedAt(h.get(), p) ? '' : '<i class="rz" data-rz="e" title="Arrastra para cambiar el ancho"></i><i class="rz" data-rz="s" title="Arrastra para cambiar el alto"></i><i class="rz" data-rz="se" title="Arrastra para cambiar ancho y alto (Shift = mantener proporción)"></i>'
     if (lockedAt(h.get(), p)) {
       bar.innerHTML = b?.locked
         ? `<span style="color:#fff;font:600 12px Inter,system-ui,sans-serif;padding:0 6px">🔒 Casilla bloqueada</span>${b && topOf(p) && getAt(h.get(), topOf(p)!)?.pagina !== 'izquierda' ? (() => { const tb = getAt(h.get(), topOf(p)!); return `<button data-a="hoja" title="Divide la sección en hojas: este bloque y los siguientes pasan a una hoja nueva, que se pasa con las flechas">${tb?.hoja_nueva ? '✕ Quitar salto de hoja' : '📄 Nueva hoja desde aquí'}</button>` })() : ''}<button data-a="lock" title="Quitar el bloqueo">🔓 Desbloquear</button>`
@@ -416,14 +417,14 @@ export function attach(doc: Document, h: Host) {
   bar.addEventListener('change', e => { const s = e.target as HTMLSelectElement; const p0 = h.sel(); if (p0 && (s.id === 'rsBg' || s.id === 'rsFg')) { h.put(setAt(h.get(), p0 + (s.id === 'rsBg' ? '.bg' : '.fg'), s.value)); return } if (s.id === 'rsV') { const p = h.sel(); if (p) h.put(setAt(h.get(), p + '.viz', s.value)); return } if (s.id === 'rsK') { const p = h.sel(); if (p) h.put(setAt(h.get(), p + '.kind', s.value)) } })
 
   doc.addEventListener('mousemove', e => {
-    const t = e.target as HTMLElement; if (e.buttons || t.closest('#rsBar') || t.closest('#rsHov') || doc.querySelector('[contenteditable=true]')) return
+    const t = e.target as HTMLElement; if (e.buttons || t.closest('#rsBar') || t.closest('#rsSel') || t.closest('#rsHov') || doc.querySelector('[contenteditable=true]')) return
     const el = t.closest('.rs-b'); if (!el) { hov.style.display = 'none'; return }
     hovP = el.getAttribute('data-bp'); place(hov, el, label(el))
   })
   doc.addEventListener('click', e => {
     if (Date.now() - dragEnd < 350) { e.preventDefault(); e.stopPropagation(); return }
     const t = e.target as HTMLElement
-    if (t.closest('#rsBar') || t.closest('[contenteditable=true]')) return
+    if (t.closest('#rsBar') || t.closest('#rsSel') || t.closest('[contenteditable=true]')) return
     const du = t.closest('[data-idup]') as HTMLElement | null
     if (du) { e.preventDefault(); e.stopPropagation(); h.put(listOps.dup(h.get(), du.dataset.idup!)); h.toast('Paso duplicado: cámbiale el título, la fecha y el texto'); return }
     const cd = t.closest('[data-cdel]') as HTMLElement | null
@@ -711,7 +712,7 @@ export function attach(doc: Document, h: Host) {
   doc.addEventListener('pointerdown', e => {
     if (e.button !== 0 || dragP || e.pointerType === 'touch') return
     const t = e.target as HTMLElement
-    if (t.closest('#rsBar,#rsTx,#rsHov,[contenteditable=true],input,select,textarea,.rs-add,a,button,.tab,svg')) return
+    if (t.closest('#rsBar,#rsTx,#rsHov,#rsSel,[contenteditable=true],input,select,textarea,.rs-add,a,button,.tab,svg')) return
     const el = t.closest('.rs-b'); if (!el) return
     const p = el.getAttribute('data-bp')!, x0 = e.clientX, y0 = e.clientY
     const end = () => { clearTimeout(timer); doc.removeEventListener('pointermove', mv, true); doc.removeEventListener('pointerup', end, true) }
@@ -719,6 +720,35 @@ export function attach(doc: Document, h: Host) {
     const timer = setTimeout(() => { end(); startDrag(p, e) }, 480)
     doc.addEventListener('pointermove', mv, true); doc.addEventListener('pointerup', end, true)
   }, true)
+  // ── redimensionar la casilla seleccionada arrastrando las manijas: guarda ancho_px y/o alto_min ──
+  sel.addEventListener('pointerdown', e => {
+    const m = (e.target as HTMLElement).closest('i.rz') as HTMLElement | null; const p = h.sel()
+    if (!m || !p || e.button !== 0) return
+    e.preventDefault(); e.stopPropagation()
+    const kind = m.dataset.rz!; const el = blockAt(p); const r0 = el && rectOf(el); if (!r0) return
+    const x0 = e.clientX, y0 = e.clientY; const w0 = r0.w, h0 = r0.h
+    let w = w0, hh = h0
+    const lab = doc.createElement('div'); lab.className = 'rzl'; sel.appendChild(lab)
+    m.setPointerCapture?.(e.pointerId)
+    const mv = (ev: PointerEvent) => {
+      const dx = ev.clientX - x0, dy = ev.clientY - y0
+      w = kind === 's' ? w0 : Math.max(60, Math.round(w0 + dx))
+      hh = kind === 'e' ? h0 : Math.max(24, Math.round(h0 + dy))
+      if (kind === 'se' && ev.shiftKey) hh = Math.max(24, Math.round(w * h0 / w0))
+      sel.style.width = w + 'px'; sel.style.height = hh + 'px'
+      lab.textContent = `${kind === 's' ? '' : 'Ancho ' + w + ' px'}${kind === 'se' ? ' · ' : ''}${kind === 'e' ? '' : 'Alto ' + hh + ' px'}`
+    }
+    const up = () => {
+      doc.removeEventListener('pointermove', mv, true); doc.removeEventListener('pointerup', up, true); lab.remove()
+      dragEnd = Date.now()
+      const b = getAt(h.get(), p); if (!b || (w === w0 && hh === h0)) { drawSel(); return }
+      const patch: Json = {}
+      if (kind !== 's' && w !== w0) patch.ancho_px = Math.min(2400, w)
+      if (kind !== 'e' && hh !== h0) patch.alto_min = Math.min(2000, hh)
+      h.put(setAt(h.get(), p, { ...b, ...patch })); h.toast('Medidas guardadas · se pueden ajustar o quitar en la pestaña Casilla')
+    }
+    doc.addEventListener('pointermove', mv, true); doc.addEventListener('pointerup', up, true)
+  })
   win.addEventListener('resize', drawSel)
   const redraw = () => drawSel()
   ;(doc as any).__rsRedraw = redraw

@@ -200,7 +200,7 @@ function RichEditor({ value, set }: { value: any; set: (v: any) => void }) {
   </div>
 }
 
-const ESTILO = new Set(['locked', 'span', 'bg', 'fg', 'tints', 'embed', 'embed_pos', 'font', 'look', 'num_color', 'escala', 'text_align'])
+const ESTILO = new Set(['locked', 'span', 'bg', 'fg', 'tints', 'embed', 'embed_pos', 'font', 'look', 'num_color', 'escala', 'text_align', 'ancho_px', 'alto_min', 'relleno', 'radio', 'borde', 'borde_color', 'sombra', 'alinear'])
 export function ObjectField({ s, value, set, bare }: { s: S; value: any; set: (v: any) => void; bare?: boolean }) {
   const kind = useContext(KindCtx)
   const isChart = s.title === 'Chart', isSeries = s.title === 'Series'

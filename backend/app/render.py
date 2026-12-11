@@ -672,7 +672,7 @@ def r_proposals(b: Proposals, ctx: Ctx) -> str:
 
 
 def r_chart(b: Chart, ctx: Ctx) -> str:
-    spec = b.model_dump(mode="json", exclude={"id", "title", "hidden", "type", "caption", "span", "bg", "fg", "tints"})
+    spec = b.model_dump(mode="json", exclude={"id", "title", "hidden", "type", "caption", "span", "bg", "fg", "tints", "ancho_px", "alto_min", "relleno", "radio", "borde", "borde_color", "sombra", "alinear"})
     h = f"<h3>{esc(b.title)}</h3>" if b.title else ""
     cap = f'<p class="cap">{esc(b.caption)}</p>' if b.caption else ""
     return f'<div class="card chart-card" data-r>{h}<div class="rs-chart" data-spec="{attr(json.dumps(spec, ensure_ascii=False, separators=(",", ":")))}"></div>{cap}</div>'
@@ -783,8 +783,9 @@ def render_block(b, ctx: Ctx, path: str = "") -> str:
             out = f'<div class="eg" style="grid-template-columns:minmax(0,1fr) minmax(240px,420px)"><div>{out}</div>{fig}</div>'
         else:
             out = out + fig
-    if b.bg or b.fg or b.num_color or b.font or b.escala != 100 or b.text_align:
-        st = (f"background:{b.bg};--card:transparent;--card-h:transparent;" if b.bg else "") + (f"color:{b.fg};--text:{b.fg};--head:{b.fg};--muted:{b.fg};" if b.fg else "")
+    caja = _caja(b)
+    if b.bg or b.fg or b.num_color or b.font or b.escala != 100 or b.text_align or caja:
+        st = caja + (f"background:{b.bg};--card:transparent;--card-h:transparent;" if b.bg else "") + (f"color:{b.fg};--text:{b.fg};--head:{b.fg};--muted:{b.fg};" if b.fg else "")
         if b.num_color:
             st += f"--numc:{b.num_color};"
         if b.font and b.font in FONTS:
@@ -807,6 +808,28 @@ def render_block(b, ctx: Ctx, path: str = "") -> str:
     elif tint:
         out = f'<div class="rs-t"{tint} style="display:contents">{out}</div>'
     return out
+
+
+SOMBRAS = {"suave": "0 2px 8px rgba(20,36,63,.12)", "media": "0 8px 24px rgba(20,36,63,.18)", "fuerte": "0 16px 40px rgba(20,36,63,.28)"}
+ALINEAR = {"izquierda": "margin-left:0;margin-right:auto;", "centro": "margin-left:auto;margin-right:auto;", "derecha": "margin-left:auto;margin-right:0;"}
+
+
+def _caja(b) -> str:
+    """Medidas propias de la casilla (ancho, alto, relleno, redondeo, borde, sombra); vacío si no se tocó nada."""
+    st = ""
+    if b.ancho_px:
+        st += f"width:{b.ancho_px}px;max-width:100%;box-sizing:border-box;" + ALINEAR.get(b.alinear, "")
+    if b.alto_min:
+        st += f"min-height:{b.alto_min}px;"
+    if b.relleno is not None:
+        st += f"padding:{b.relleno}px;"
+    if b.radio is not None:
+        st += f"border-radius:{b.radio}px;"
+    if b.borde:
+        st += f"border:{b.borde}px solid {b.borde_color or 'rgba(20,36,63,.35)'};"
+    if b.sombra in SOMBRAS:
+        st += f"box-shadow:{SOMBRAS[b.sombra]};"
+    return st
 
 
 def add_slot(ctx: Ctx, path: str) -> str:

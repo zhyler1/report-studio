@@ -108,6 +108,14 @@ class BlockBase(Base):
     num_color: str = Hex   # color de las cifras de la casilla (vacío = el del estilo o el del tema)
     escala: int = Field(100, ge=50, le=250)   # tamaño del texto de la casilla, en % (100 = normal)
     text_align: Literal["", "left", "center", "right"] = ""   # alineación del texto (vacío = la de la casilla)
+    ancho_px: Optional[int] = Field(None, ge=1, le=2400)       # ancho de la casilla en px (vacío = el que le da el diseño); nunca pasa del ancho disponible
+    alto_min: Optional[int] = Field(None, ge=1, le=2000)       # alto mínimo en px (vacío = el del contenido)
+    relleno: Optional[int] = Field(None, ge=0, le=120)         # espacio interior en px (vacío = el del diseño)
+    radio: Optional[int] = Field(None, ge=0, le=80)            # redondeo de las esquinas en px (vacío = el del diseño)
+    borde: Optional[int] = Field(None, ge=1, le=12)            # grosor del borde propio en px (vacío = sin borde propio)
+    borde_color: Optional[str] = Field(None, pattern=r"^(#[0-9a-fA-F]{6})?$")   # color del borde (vacío = gris azulado translúcido)
+    sombra: Optional[Literal["suave", "media", "fuerte"]] = None   # sombra bajo la casilla
+    alinear: Optional[Literal["izquierda", "centro", "derecha"]] = None   # dónde queda la casilla cuando tiene ancho propio
     pagina: Optional[Literal["izquierda"]] = None   # Super ejecutivo: la casilla va en la página izquierda (la del título) en vez de la derecha
     anim: Optional[Literal["aparecer", "subir", "bajar", "izquierda", "derecha", "zoom", "girar"]] = None   # animación de entrada de la casilla cada vez que se abre su página
     embed: Optional[Media] = None   # imagen, video o audio incrustado en cualquier casilla

@@ -170,6 +170,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -483,6 +600,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -738,6 +972,123 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
     },
     "pagina": {
      "anyOf": [
@@ -1096,6 +1447,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -1397,6 +1865,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -1682,6 +2267,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -1938,6 +2640,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -2185,6 +3004,123 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
     },
     "pagina": {
      "anyOf": [
@@ -2442,6 +3378,123 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
     },
     "pagina": {
      "anyOf": [
@@ -3107,6 +4160,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -3381,6 +4551,123 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
     },
     "pagina": {
      "anyOf": [
@@ -3773,6 +5060,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -4148,6 +5552,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -4509,6 +6030,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -4796,6 +6434,123 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
     },
     "pagina": {
      "anyOf": [
@@ -5094,6 +6849,123 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
     },
     "pagina": {
      "anyOf": [
@@ -5482,6 +7354,123 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
     },
     "pagina": {
      "anyOf": [
@@ -5926,6 +7915,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -6205,6 +8311,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -6481,6 +8704,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -6744,6 +9084,123 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
     },
     "pagina": {
      "anyOf": [
@@ -7056,6 +9513,123 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
     },
     "pagina": {
      "anyOf": [
@@ -7473,6 +10047,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -7822,6 +10513,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -8161,6 +10969,123 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
     },
     "pagina": {
      "anyOf": [
@@ -8895,6 +11820,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -9187,6 +12229,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -9477,6 +12636,123 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
     },
     "pagina": {
      "anyOf": [
@@ -10095,6 +13371,123 @@
      "title": "Text Align",
      "type": "string"
     },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
     "pagina": {
      "anyOf": [
       {
@@ -10365,6 +13758,123 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
     },
     "pagina": {
      "anyOf": [
@@ -10856,6 +14366,123 @@
      ],
      "title": "Text Align",
      "type": "string"
+    },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
     },
     "pagina": {
      "anyOf": [
