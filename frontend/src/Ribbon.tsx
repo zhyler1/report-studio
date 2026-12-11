@@ -1,9 +1,10 @@
 import { LookPicker } from './Looks'
-import { useState, type ReactNode } from 'react'
+import { useState, useEffect, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { getAt, setAt, VIZ, canSplit, parentBlock, topOf } from './editLayer'
 import { api, type Json } from './api'
 
-export type RibTab = 'inicio' | 'insertar' | 'temas' | 'variantes' | 'portada' | 'diseno' | 'casilla' | 'datos'
+export type RibTab = 'secciones' | 'insertar' | 'casilla' | 'temas' | 'variantes' | 'portada' | 'diseno' | 'publicar'
 export const PALETAS: { k: string; n: string; c: [string, string, string] }[] = [
   { k: 'presidencia', n: 'Presidencia', c: ['#1F5FAF', '#FDC800', '#C62828'] },
   { k: 'oceano', n: 'Océano', c: ['#0E7490', '#38BDF8', '#E39A0B'] },
@@ -110,6 +111,9 @@ const Btn = ({ i, l, onClick, cls, title, disabled }: { i: string; l: string; on
   <button className={'rb ' + (cls || '')} onClick={onClick} title={title} disabled={disabled}><span className="ri"><Ic n={i} /></span><span>{l}</span></button>
 const Grp = ({ t, children }: { t: string; children: ReactNode }) => <div className="rg"><div className="rgi">{children}</div><div className="rgt">{t}</div></div>
 
+/** Sección plegable del panel de la casilla. */
+const Sec = ({ t, closed, children }: { t: string; closed?: boolean; children: ReactNode }) => <details className="psec" open={!closed}><summary>{t}</summary><div className="pbody">{children}</div></details>
+
 const hx = (h: string) => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); const n = m ? parseInt(m[1], 16) : 0; return [n >> 16 & 255, n >> 8 & 255, n & 255] }
 const mixHex = (a: string, b: string, t: number) => '#' + hx(a).map((v, i) => Math.round(v * (1 - t) + hx(b)[i] * t).toString(16).padStart(2, '0')).join('')
 const oscuro = (h: string) => { const [r, g, b] = hx(h); return (0.299 * r + 0.587 * g + 0.114 * b) < 140 }
@@ -136,12 +140,19 @@ function Color({ label, value, onChange, fallback }: { label: string; value: str
 }
 
 const INSERTAR: [string, string, string][] = [['chart', 'chart', 'Gráfico'], ['media', 'film', 'Video / imagen'], ['table', 'table', 'Tabla'], ['stat_grid', 'hash', 'Cifras'], ['card_list', 'text', 'Texto y listas'], ['link', 'link', 'Enlace'], ['agenda', 'calendar', 'Calendario'], ['popup', 'window', 'Ventana'], ['banner', 'film', 'Banner'], ['grid', 'columns', 'Columnas'], ['heading', 'text', 'Título']]
-const TABS: [RibTab, string][] = [['inicio', 'Inicio'], ['insertar', 'Insertar'], ['temas', 'Temas'], ['variantes', 'Variantes'], ['portada', 'Portada'], ['diseno', 'Diseño'], ['casilla', 'Casilla'], ['datos', 'Datos']]
+/** Tres pasos; cada uno agrupa las pestañas de siempre con nombres en lenguaje normal. */
+const PASOS: { k: string; n: string; ayuda: string; tabs: [RibTab, string][] }[] = [
+  { k: 'contenido', n: 'Contenido', ayuda: 'Escribe, agrega y ordena lo que va en el informe.', tabs: [['secciones', 'Secciones y textos'], ['insertar', 'Agregar casillas'], ['casilla', 'Casilla seleccionada']] },
+  { k: 'diseno', n: 'Diseño', ayuda: 'Cómo se ve: tema, colores, letra y portada.', tabs: [['temas', 'Temas'], ['variantes', 'Variantes'], ['portada', 'Portada'], ['diseno', 'Colores y letra']] },
+  { k: 'publicar', n: 'Publicar', ayuda: 'Guarda, exporta y revisa versiones.', tabs: [['publicar', 'Guardar y exportar']] },
+]
 
 export default function Ribbon(p: RibProps) {
   const { d, setD, sel, rib, setRib } = p
   const th = d.meta.theme
   const [limpiar, setLimpiar] = useState(true)
+  const [host, setHost] = useState<HTMLElement | null>(null)
+  useEffect(() => { const h = document.getElementById('rs-prop'); if (h !== host) setHost(h) })
   const setTh = (patch: Json) => setD(setAt(d, 'meta.theme', { ...th, ...patch }))
   // cambiar de tema, estructura, estilo o identidad: además, las casillas sueltan lo que traían del tema anterior
   const aplicarTema = (patch: Json) => {
@@ -165,19 +176,32 @@ export default function Ribbon(p: RibProps) {
     <span className="thw"><button className={'thc' + (on ? ' on' : '')} title={dd || n} onClick={() => aplicarTema({ identidad: '', ...t })}>
       <span className="sws">{sw(t).map(c => <i key={c} style={{ background: c }} />)}</span><b>{n}</b></button>
       {del && <button className="rx thx" title="Borrar este tema" onClick={del}>✕</button>}</span>
+  const paso = PASOS.find(x => x.tabs.some(([k]) => k === rib)) || PASOS[0]
+  const subtabs = paso.tabs.filter(([k]) => k !== 'casilla' || sel)
+  const ir = (x: typeof PASOS[number]) => setRib(x.k === 'contenido' && sel ? 'casilla' : x.tabs[0][0])
   return <div className="ribbon">
-    <div className="rtabs">{TABS.filter(([k]) => k !== 'casilla' || sel).map(([k, l]) => <button key={k} className={rib === k ? 'on' : ''} onClick={() => setRib(k)}>{l}</button>)}
-      <span className="rstat">{p.dirty ? <><i className="dot" />Cambios sin guardar</> : p.msg}</span></div>
-    <div className="rbody">
-      {rib === 'inicio' && <>
-        <Grp t="Historial"><Btn i="undo" l={'Deshacer' + (p.nu ? ` (${p.nu})` : '')} title="Ctrl/Cmd + Z" onClick={p.undo} disabled={!p.nu} /><Btn i="redo" l="Rehacer" title="Ctrl/Cmd + Mayús + Z" onClick={p.redo} disabled={!p.nr} /></Grp>
-        <Grp t="Informe"><Btn i="save" l="Guardar" cls={p.dirty && !p.blocked ? 'pri' : ''} onClick={p.save} /><Btn i="import" l="Cargar documento" onClick={() => p.insert('__doc')} /></Grp>
-        <Grp t="Exportar"><a href={`/api/reports/${p.id}/export.rsz`} title="Para seguir editando en otro computador: el informe y sus imágenes en un solo archivo"><Btn i="save" l="Paquete (.rsz)" onClick={() => { }} /></a><a href={`/api/reports/${p.id}/export.html`}><Btn i="html" l="Exportar HTML" onClick={() => { }} /></a><Btn i="html" l="HTML + imágenes" title="HTML liviano y la carpeta de imágenes aparte, para subir al servidor. Puedes poner la dirección donde quedarán las imágenes" onClick={() => { const b = window.prompt('Dirección donde quedará la carpeta de imágenes (déjalo vacío si el HTML y la carpeta «imagenes» van juntos):', ''); if (b === null) return; window.location.href = `/api/reports/${p.id}/export.zip` + (b.trim() ? `?base=${encodeURIComponent(b.trim())}` : ''); }} /><a href={`/api/reports/${p.id}/export.pdf`}><Btn i="pdf" l="Exportar PDF" onClick={() => { }} /></a><a href={`/api/reports/${p.id}/export.pptx`}><Btn i="pdf" l="Exportar PowerPoint" onClick={() => { }} /></a></Grp>
+    <div className="rtop">
+      <div className="steps">{PASOS.map((x, i) => <button key={x.k} className={'step' + (x === paso ? ' on' : '')} onClick={() => ir(x)}><i>{i + 1}</i>{x.n}</button>)}</div>
+      <span className="rhelp">{paso.ayuda}</span>
+      <span className="rstat">{p.dirty ? <><i className="dot" />Cambios sin guardar</> : p.msg}</span>
+      <button className="ubtn" title="Ctrl/Cmd + Z" onClick={p.undo} disabled={!p.nu}>↶ Deshacer{p.nu ? ` (${p.nu})` : ''}</button>
+      <button className="ubtn" title="Ctrl/Cmd + Mayús + Z" onClick={p.redo} disabled={!p.nr}>↷ Rehacer</button>
+      <button className={'pri gsave'} onClick={p.save}>{p.dirty && !p.blocked ? '● Guardar' : 'Guardar'}</button>
+    </div>
+    {subtabs.length > 1 && <div className="rtabs">{subtabs.map(([k, l]) => <button key={k} className={rib === k ? 'on' : ''} onClick={() => setRib(k)}>{l}</button>)}</div>}
+    <div className={'rbody' + (rib === 'casilla' ? ' none' : '')}>
+      {rib === 'secciones' && <>
         <Grp t="Limpiar"><Btn i="trash" l="Quitar vacíos" title="Quita de todo el informe los grupos y columnas que no tienen nada" onClick={() => p.op('clean')} /></Grp>
         <Grp t="Inicio"><Btn i="sliders" l="Tarjetas de Inicio" title="Ocultar tarjetas o quitar cifras del botón Inicio" onClick={() => p.openDrawer('inicio')} /></Grp>
         <Grp t="Secciones"><Btn i="layers" l="Botones y secciones" title="Agregar, renombrar, mover o quitar botones de una sección, y las secciones mismas" onClick={() => p.openDrawer('secciones')} /></Grp>
-        <Grp t="Otros"><Btn i="trash" l="Eliminar informe" cls="danger" onClick={p.remove} /></Grp>
+        <Grp t="Datos generales"><Btn i="info" l="General" onClick={() => p.openDrawer('general')} /><Btn i="type" l="Textos fijos" onClick={() => p.openDrawer('textos')} /></Grp>
+        <Grp t="Contenido"><Btn i="alert" l="Alertas" onClick={() => p.openDrawer('alertas')} /></Grp>
         <span className="rmut"><Ic n="info" /> Para dar color a un texto o cifra (como el «01»): selecciónalo arrastrando el mouse, sin doble clic. Doble clic es para escribir.</span>
+      </>}
+      {rib === 'publicar' && <>
+        <Grp t="Exportar"><a href={`/api/reports/${p.id}/export.rsz`} title="Para seguir editando en otro computador: el informe y sus imágenes en un solo archivo"><Btn i="save" l="Paquete (.rsz)" onClick={() => { }} /></a><a href={`/api/reports/${p.id}/export.html`}><Btn i="html" l="Exportar HTML" onClick={() => { }} /></a><Btn i="html" l="HTML + imágenes" title="HTML liviano y la carpeta de imágenes aparte, para subir al servidor. Puedes poner la dirección donde quedarán las imágenes" onClick={() => { const b = window.prompt('Dirección donde quedará la carpeta de imágenes (déjalo vacío si el HTML y la carpeta «imagenes» van juntos):', ''); if (b === null) return; window.location.href = `/api/reports/${p.id}/export.zip` + (b.trim() ? `?base=${encodeURIComponent(b.trim())}` : ''); }} /><a href={`/api/reports/${p.id}/export.pdf`}><Btn i="pdf" l="Exportar PDF" onClick={() => { }} /></a><a href={`/api/reports/${p.id}/export.pptx`}><Btn i="pdf" l="Exportar PowerPoint" onClick={() => { }} /></a></Grp>
+        <Grp t="Versiones y avanzado"><Btn i="braces" l="JSON" onClick={() => p.openDrawer('json')} /><Btn i="history" l="Versiones" onClick={() => p.openDrawer('versiones')} />{p.admin && <Btn i="sliders" l="Motor de IA" title="Clave de la API de Claude para cargar documentos (solo administrador)" onClick={() => p.openDrawer('ia')} />}</Grp>
+        <Grp t="Otros"><Btn i="trash" l="Eliminar informe" cls="danger" onClick={p.remove} /></Grp>
       </>}
       {rib === 'insertar' && <>
         <Grp t="Casillas">{INSERTAR.map(([k, i, l]) => <Btn key={k} i={i} l={l} onClick={() => p.insert(k)} />)}</Grp>
@@ -272,11 +296,26 @@ export default function Ribbon(p: RibProps) {
           <div className="fld"><label>Al abrir</label><select value={th.default} onChange={e => setTh({ default: e.target.value })}><option value="light">Claro</option><option value="dark">Oscuro</option></select></div></Grp>
         <Grp t="Secciones"><Btn i="layers" l="Íconos de sección" title="Elige entre 20 íconos animados para cada sección" onClick={() => p.openDrawer('secciones')} /></Grp>
       </>}
-      {rib === 'casilla' && b && b.locked && <>
+      {rib === 'casilla' && b && host && createPortal(<div className="pane"><div className="phead"><b>Casilla seleccionada</b><span>{b.type}</span></div>
+        {b.locked ? <>
         <Grp t="Bloqueo"><Btn i="unlock" l="Desbloquear" title="Quita el bloqueo para poder cambiarla" onClick={() => p.op('lock')} /></Grp>
         <span className="rmut"><Ic n="lock" /> Esta casilla está bloqueada: no se mueve, edita ni borra, y los líderes no pueden cambiarla.</span>
-      </>}
-      {rib === 'casilla' && b && !b.locked && <>
+        </> : <>
+        <Sec t="Texto y letra">
+        <Grp t="Letra de la casilla"><div className="fld"><label>Tipo</label><select value={b.font || ''} onChange={e => putB({ font: e.target.value })}><option value="">La del informe</option>{FUENTES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+          <div className="fld"><label>Tamaño</label><select value={b.escala || 100} onChange={e => putB({ escala: +e.target.value })}>{[70, 80, 90, 100, 115, 130, 150, 175, 200].map(z => <option key={z} value={z}>{z === 100 ? 'Normal (100 %)' : z + ' %'}</option>)}</select></div>
+          <div className="fld"><label>Alineación</label><select value={b.text_align || ''} onChange={e => putB({ text_align: e.target.value })}><option value="">Automática</option><option value="left">Izquierda</option><option value="center">Centro</option><option value="right">Derecha</option></select></div></Grp>
+        </Sec>
+        <Sec t="Color y fondo">
+        <Grp t="Estilo predeterminado"><LookPicker value={b.look || ''} onPick={k => putB({ look: k })} pal={pal.c} />
+          <Btn i="layers" l="Variar estilos de la lista" title="Reparte estilos distintos entre las casillas sin estilo de esta pestaña, usando los colores del tema" onClick={() => p.op('variar')} />
+          <Btn i="trash" l="Quitar estilos de la lista" title="Quita el estilo predeterminado de todas las casillas de esta pestaña" onClick={() => p.op('sinestilo')} /></Grp>
+        <Grp t="Fondo con colores de la gama"><div className="gtones">{tonosGama(th.primary || pal.c[0], th.accent || pal.c[1] || pal.c[0]).map(([n, c]) => <button key={n} className={'gt' + (b.bg?.toLowerCase() === c ? ' on' : '')} title={n} style={{ background: c }} onClick={() => putB({ bg: c, fg: oscuro(c) ? '#ffffff' : '' })} />)}<button className="gt gx" title="Quitar el color de fondo" onClick={() => putB({ bg: '', fg: '' })}>✕</button></div></Grp>
+        <Grp t="Color de la casilla"><Color label="Fondo" value={b.bg} fallback="#ffffff" onChange={v => putB({ bg: v })} /><Color label="Texto" value={b.fg} fallback="#14243f" onChange={v => putB({ fg: v })} /><Color label="Cifras" value={b.num_color} fallback={pal.c[0]} onChange={v => putB({ num_color: v })} /></Grp>
+        {b.type === 'media' && (b.media?.kind || 'image') === 'image' && <Grp t="Imagen"><div className="fld"><label>Cómo se ve</label><select value={b.media?.size || 'auto'} onChange={e => putB({ media: { ...b.media, size: e.target.value } })}><option value="pequena">Pequeña (hasta 200 px)</option><option value="auto">Automática (hasta 360 px)</option><option value="grande">Grande (hasta 560 px)</option><option value="xl">Muy grande (hasta 700 px)</option><option value="xxl">Extra grande (hasta 900 px)</option><option value="completa">Completa (sin límite)</option></select></div>
+          <div className="fld"><label>Posición</label><select value={b.media?.align || 'center'} onChange={e => putB({ media: { ...b.media, align: e.target.value } })}><option value="left">Izquierda</option><option value="center">Centro</option><option value="right">Derecha</option></select></div></Grp>}
+        </Sec>
+        <Sec t="Tamaño y posición" closed>
         <Grp t="Tamaño"><div className="fld"><label>Ancho</label><select value={b.span || 'full'} onChange={e => putB({ span: e.target.value })}>{ANCHOS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
           <Btn i="side" l="Casilla al lado" title="Agrega otra casilla a la derecha de esta" onClick={() => p.insert('__pick', true)} /></Grp>
         <Grp t="Medidas de la casilla">
@@ -295,31 +334,22 @@ export default function Ribbon(p: RibProps) {
             <div className="fld"><label title="Divide la sección en hojas: este bloque y los siguientes pasan a una hoja nueva, que se pasa con las flechas"><input type="checkbox" disabled={!tb || tb.pagina === 'izquierda'} checked={!!tb?.hoja_nueva} onChange={e => put({ hoja_nueva: e.target.checked || undefined })} /> Empieza una hoja nueva aquí</label></div>
           </> })()}
         </Grp>
-        <Grp t="Animación de entrada"><div className="fld"><label>Al abrir la página</label><select value={b.anim || ''} onChange={e => putB({ anim: e.target.value || undefined })}>{ANIMS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div></Grp>
-        <Grp t="Estilo predeterminado"><LookPicker value={b.look || ''} onPick={k => putB({ look: k })} pal={pal.c} />
-          <Btn i="layers" l="Variar estilos de la lista" title="Reparte estilos distintos entre las casillas sin estilo de esta pestaña, usando los colores del tema" onClick={() => p.op('variar')} />
-          <Btn i="trash" l="Quitar estilos de la lista" title="Quita el estilo predeterminado de todas las casillas de esta pestaña" onClick={() => p.op('sinestilo')} /></Grp>
-        <Grp t="Letra de la casilla"><div className="fld"><label>Tipo</label><select value={b.font || ''} onChange={e => putB({ font: e.target.value })}><option value="">La del informe</option>{FUENTES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-          <div className="fld"><label>Tamaño</label><select value={b.escala || 100} onChange={e => putB({ escala: +e.target.value })}>{[70, 80, 90, 100, 115, 130, 150, 175, 200].map(z => <option key={z} value={z}>{z === 100 ? 'Normal (100 %)' : z + ' %'}</option>)}</select></div>
-          <div className="fld"><label>Alineación</label><select value={b.text_align || ''} onChange={e => putB({ text_align: e.target.value })}><option value="">Automática</option><option value="left">Izquierda</option><option value="center">Centro</option><option value="right">Derecha</option></select></div></Grp>
-        <Grp t="Fondo con colores de la gama"><div className="gtones">{tonosGama(th.primary || pal.c[0], th.accent || pal.c[1] || pal.c[0]).map(([n, c]) => <button key={n} className={'gt' + (b.bg?.toLowerCase() === c ? ' on' : '')} title={n} style={{ background: c }} onClick={() => putB({ bg: c, fg: oscuro(c) ? '#ffffff' : '' })} />)}<button className="gt gx" title="Quitar el color de fondo" onClick={() => putB({ bg: '', fg: '' })}>✕</button></div></Grp>
-        <Grp t="Color de la casilla"><Color label="Fondo" value={b.bg} fallback="#ffffff" onChange={v => putB({ bg: v })} /><Color label="Texto" value={b.fg} fallback="#14243f" onChange={v => putB({ fg: v })} /><Color label="Cifras" value={b.num_color} fallback={pal.c[0]} onChange={v => putB({ num_color: v })} /></Grp>
-        {b.type === 'media' && (b.media?.kind || 'image') === 'image' && <Grp t="Imagen"><div className="fld"><label>Cómo se ve</label><select value={b.media?.size || 'auto'} onChange={e => putB({ media: { ...b.media, size: e.target.value } })}><option value="pequena">Pequeña (hasta 200 px)</option><option value="auto">Automática (hasta 360 px)</option><option value="grande">Grande (hasta 560 px)</option><option value="xl">Muy grande (hasta 700 px)</option><option value="xxl">Extra grande (hasta 900 px)</option><option value="completa">Completa (sin límite)</option></select></div>
-          <div className="fld"><label>Posición</label><select value={b.media?.align || 'center'} onChange={e => putB({ media: { ...b.media, align: e.target.value } })}><option value="left">Izquierda</option><option value="center">Centro</option><option value="right">Derecha</option></select></div></Grp>}
+        <Grp t="Organizar"><Btn i="left" l="Antes" title="Alt + ↑" onClick={() => p.op('up')} /><Btn i="right" l="Después" title="Alt + ↓" onClick={() => p.op('down')} /><Btn i="copy" l="Duplicar" title="Ctrl/Cmd + D" onClick={() => p.op('dup')} /></Grp>
+        </Sec>
+        <Sec t="Gráfico, partes y animación" closed>
         {b.type === 'chart' && <Grp t="Gráfico"><div className="fld"><label>Tipo</label><select value={b.kind} onChange={e => putB({ kind: e.target.value })}>{p.kinds.map(k => <option key={k} value={k}>{k}</option>)}</select></div></Grp>}
         {(b.type === 'ring_card' || b.type === 'agreement') && <Grp t="Visualización"><div className="fld"><label>Cómo se dibuja</label>
           <select value={b.viz || 'ring'} onChange={e => putB({ viz: e.target.value })}>{VIZ.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div></Grp>}
         {canSplit(b) && <Grp t="Partes"><Btn i="columns" l="Separar en casillas" title="Cada parte pasa a ser una casilla que se arrastra, intercambia y bloquea sola" onClick={() => p.op('split')} /></Grp>}
         <Grp t="Agrupar">{b.type !== 'popup' ? <Btn i="window" l="Ventana emergente" title="Convierte esta casilla en una tarjeta que, al hacer clic, abre la casilla en una ventana" onClick={() => p.op('topopup')} /> : <Btn i="columns" l="Sacar de ventana" title="Saca las casillas de la ventana emergente" onClick={() => p.op('ungroup')} />}{b.type === 'group' ? <Btn i="columns" l="Desagrupar" title="Suelta las casillas del grupo" onClick={() => p.op('ungroup')} /> : <Btn i="layers" l="Unir con siguiente" title="Juntas se mueven como un bloque, y cada una se puede mover sola" onClick={() => p.op('groupnext')} />}{sel && parentBlock(d, sel) && <Btn i="left" l="Contenedor" title="Selecciona el bloque que contiene a esta casilla" onClick={() => p.op('parent')} />}</Grp>
-        <Grp t="Organizar"><Btn i="left" l="Antes" title="Alt + ↑" onClick={() => p.op('up')} /><Btn i="right" l="Después" title="Alt + ↓" onClick={() => p.op('down')} /><Btn i="copy" l="Duplicar" title="Ctrl/Cmd + D" onClick={() => p.op('dup')} /></Grp>
+        <Grp t="Animación de entrada"><div className="fld"><label>Al abrir la página</label><select value={b.anim || ''} onChange={e => putB({ anim: e.target.value || undefined })}>{ANIMS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div></Grp>
+        </Sec>
+        <Sec t="Copiar, bloquear y quitar" closed>
         <Grp t="Entre botones y secciones"><Btn i="copy" l="Copiar" title="Ctrl/Cmd + C: copia la casilla para pegarla en otro botón o sección" onClick={() => p.op('copy')} /><Btn i="trash" l="Cortar" title="Ctrl/Cmd + X: la mueve a otro botón o sección" onClick={() => p.op('cut')} /><Btn i="import" l="Pegar" title="Ctrl/Cmd + V: pega debajo de la casilla seleccionada o al final del botón que estás viendo" onClick={() => p.op('paste')} /></Grp>
         <Grp t="Más"><Btn i="sliders" l="Todas las opciones" onClick={() => p.openDrawer('casilla')} /><Btn i="lock" l="Bloquear" title="Nadie la mueve, edita ni borra por accidente" onClick={() => p.op('lock')} /><Btn i="trash" l="Quitar" cls="danger" title="Supr" onClick={() => p.op('del')} /></Grp>
-      </>}
-      {rib === 'datos' && <>
-        <Grp t="Informe"><Btn i="info" l="General" onClick={() => p.openDrawer('general')} /><Btn i="layers" l="Secciones" onClick={() => p.openDrawer('secciones')} /><Btn i="type" l="Textos fijos" onClick={() => p.openDrawer('textos')} /></Grp>
-        <Grp t="Contenido"><Btn i="alert" l="Alertas" onClick={() => p.openDrawer('alertas')} /></Grp>
-        <Grp t="Avanzado"><Btn i="braces" l="JSON" onClick={() => p.openDrawer('json')} /><Btn i="history" l="Versiones" onClick={() => p.openDrawer('versiones')} />{p.admin && <Btn i="sliders" l="Motor de IA" title="Clave de la API de Claude para cargar documentos (solo administrador)" onClick={() => p.openDrawer('ia')} />}</Grp>
-      </>}
+        </Sec>
+        </>}
+      </div>, host)}
     </div>
   </div>
 }

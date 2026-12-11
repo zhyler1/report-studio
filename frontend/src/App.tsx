@@ -369,7 +369,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
   const [id, setId] = useState<number | null>(null)
   const [d, setDRaw] = useState<Json | null>(null)
   const [saved, setSaved] = useState('')
-  const [rib, setRib] = useState<RibTab>('inicio')
+  const [rib, setRib] = useState<RibTab>('secciones')
   const [drawer, setDrawer] = useState<string | null>(() => LS.get<string | null>('drawer', null))
   const openDrawer = (k: string | null) => { setDrawer(k); LS.set('drawer', k) }
   const [issues, setIssues] = useState<string[]>([])
@@ -417,7 +417,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
   }, [])
   useEffect(() => { window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey) }, [onKey])
   const selRef = useRef<string | null>(null); selRef.current = sel
-  const select = useCallback((p: string | null) => { setSelS(p); if (p) setDrawer(cur => { const v = cur && ['secciones', 'general', 'textos', 'inicio', 'alertas'].includes(cur) ? 'casilla' : cur; if (v !== cur) LS.set('drawer', v); return v }); setRib(r => (p ? 'casilla' : r === 'casilla' ? 'inicio' : r)); setTimeout(() => (frame.current?.contentDocument as any)?.__rsRedraw?.(), 60) }, [])
+  const select = useCallback((p: string | null) => { setSelS(p); if (p) setDrawer(cur => { const v = cur && ['secciones', 'general', 'textos', 'inicio', 'alertas'].includes(cur) ? 'casilla' : cur; if (v !== cur) LS.set('drawer', v); return v }); setRib(r => (p ? (['secciones', 'insertar', 'casilla'].includes(r) ? 'casilla' : r) : r === 'casilla' ? 'secciones' : r)); setTimeout(() => (frame.current?.contentDocument as any)?.__rsRedraw?.(), 60) }, [])
   useEffect(() => { if (sel) document.querySelector('.drawer')?.scrollTo?.({ top: 0 }) }, [sel])
   const flash = useCallback((m: string) => { setToast(m); setTimeout(() => setToast(''), 3500) }, [])
   const kinds = useMemo(() => { const k: any = Defs.current?.Chart?.properties?.kind; const r = k?.$ref ? Defs.current[k.$ref.split('/').pop()] : k; return (r?.enum || []) as string[] }, [id, ready])
@@ -712,6 +712,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
       {issues.length > 0 && <div className="issues" style={{ margin: '6px 12px' }}><b>Avisos (para guardar hay que corregirlos):</b><ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{issues.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
       <div className="work">
         <div className="prev"><iframe ref={frame} onLoad={onLoad} title="Vista previa" srcDoc={html} sandbox="allow-scripts allow-same-origin allow-modals allow-popups" /></div>
+        <div id="rs-prop" className="prop" />
         {drawer && <div className="drawer">
           <div className="dhead"><b style={{ flex: 1 }}>{({ casilla: 'Opciones de la casilla', general: 'General', textos: 'Textos fijos', secciones: 'Secciones', inicio: 'Tarjetas de Inicio', alertas: 'Alertas', json: 'JSON', ia: 'Motor de IA', versiones: 'Versiones' } as Record<string, string>)[drawer]}</b><button onClick={() => openDrawer(null)}>Cerrar ✕</button></div>
           {drawer === 'casilla' && (sel && getAt(d, sel) ? <div className="card"><p className="mut" style={{ marginTop: 0 }}>Doble clic sobre cualquier texto de la vista previa para editarlo ahí mismo.</p>
