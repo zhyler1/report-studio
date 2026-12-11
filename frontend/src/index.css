@@ -296,3 +296,6 @@ details.sty{background:#fff;border:1px solid #E3E8F1;border-style:solid;border-r
 .el span{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#EAF0FA;color:#1F4E9C}
 .el:hover{box-shadow:var(--sh2);transform:translateY(-2px)}
 .galb .prop{width:auto;border:0;box-shadow:none;background:transparent;overflow:visible}
+.olr.blk[draggable=true]{cursor:grab}.olr.blk.drg{opacity:.4}
+.olr.blk.up{box-shadow:inset 0 3px 0 #E8711A}.olr.blk.dn{box-shadow:inset 0 -3px 0 #E8711A}
+.el[draggable=true]{cursor:grab}

@@ -374,6 +374,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
   const [saved, setSaved] = useState('')
   const [rib, setRib] = useState<RibTab>('secciones')
   const [rail, setRail] = useState<Rail | null>('plantillas')
+  const keepRail = useRef(false)
   const [drawer, setDrawer] = useState<string | null>(() => LS.get<string | null>('drawer', null))
   const openDrawer = (k: string | null) => { setDrawer(k); LS.set('drawer', k) }
   const [issues, setIssues] = useState<string[]>([])
@@ -421,7 +422,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
   }, [])
   useEffect(() => { window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey) }, [onKey])
   const selRef = useRef<string | null>(null); selRef.current = sel
-  const select = useCallback((p: string | null) => { setSelS(p); if (p) setDrawer(cur => { const v = cur && ['secciones', 'general', 'textos', 'inicio', 'alertas'].includes(cur) ? 'casilla' : cur; if (v !== cur) LS.set('drawer', v); return v }); setRail(r => (p ? 'casilla' : r === 'casilla' ? 'estructura' : r)); setTimeout(() => (frame.current?.contentDocument as any)?.__rsRedraw?.(), 60) }, [])
+  const select = useCallback((p: string | null) => { setSelS(p); if (p) setDrawer(cur => { const v = cur && ['secciones', 'general', 'textos', 'inicio', 'alertas'].includes(cur) ? 'casilla' : cur; if (v !== cur) LS.set('drawer', v); return v }); if (keepRail.current) keepRail.current = false; else setRail(r => (p ? 'casilla' : r === 'casilla' ? 'estructura' : r)); setTimeout(() => (frame.current?.contentDocument as any)?.__rsRedraw?.(), 60) }, [])
   useEffect(() => { if (sel) document.querySelector('.drawer')?.scrollTo?.({ top: 0 }) }, [sel])
   const flash = useCallback((m: string) => { setToast(m); setTimeout(() => setToast(''), 3500) }, [])
   const kinds = useMemo(() => { const k: any = Defs.current?.Chart?.properties?.kind; const r = k?.$ref ? Defs.current[k.$ref.split('/').pop()] : k; return (r?.enum || []) as string[] }, [id, ready])
@@ -429,7 +430,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
   const onLoad = () => {
     const doc = frame.current?.contentDocument; if (!doc) return
     doc.addEventListener('keydown', onKey)
-    attach(doc, { get: () => dRef.current, put: v => setD(v), select, sel: () => selRef.current, add: (list, index = 0) => setPicker({ list, index }), kinds, toast: flash, upload: async f => (await api.upload(f)).url })
+    attach(doc, { get: () => dRef.current, put: v => setD(v), dropNew: (list, index, type, side) => { if (list) doInsert(list, index, type, side); else { const w = where(); if (w) doInsert(w.list, w.index, type) } }, select, sel: () => selRef.current, add: (list, index = 0) => setPicker({ list, index }), kinds, toast: flash, upload: async f => (await api.upload(f)).url })
     const g = goAfter.current   // sección recién creada: ir a ella en cuanto la vista previa ya la tenga
     if (g) setTimeout(() => { if (doc.querySelector(`.tab[data-t="${g}"]`)) { goAfter.current = null; goPreview(g) } }, 500)
   }
@@ -653,7 +654,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
     setTimeout(() => {
       if (tab) (doc.querySelector(`.sbtn[data-s="${tab.id}"]`) as HTMLElement | null)?.click()
       if (sub) (doc.querySelector(`.sbtn[data-s2="${sub.id}"]`) as HTMLElement | null)?.click()
-      setTimeout(() => { select(path); (doc.querySelector(`.rs-b[data-bp="${path}"]`) as HTMLElement | null)?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, 150)
+      setTimeout(() => { keepRail.current = true; select(path); (doc.querySelector(`.rs-b[data-bp="${path}"]`) as HTMLElement | null)?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, 150)
     }, 150)
   }
   const save = async () => {
@@ -720,8 +721,8 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
           <div className="galh"><b>{({ plantillas: 'Plantillas', elementos: 'Elementos', estructura: 'Estructura del informe', casilla: 'Propiedades' } as Record<Rail, string>)[rail]}</b><button title="Cerrar el panel" onClick={() => setRail(null)}>✕</button></div>
           <div className="galb">
             {rail === 'plantillas' && <Gallery d={d} setD={setD} si={(() => { const w = where(); return w ? w.si : 0 })()} addBlocks={(si, bl) => addLoaded(si, bl)} newSection={newSection} flash={flash} />}
-            {rail === 'elementos' && <div className="els"><p className="mut">Haz clic para agregar la casilla debajo de la seleccionada o al final de la sección que ves.</p>
-              <div className="elg">{INSERTAR.map(([k, i, l]) => <button key={k} className="el" title={l} onClick={() => insert(k)}><span><Ic n={i} /></span>{l}</button>)}</div></div>}
+            {rail === 'elementos' && <div className="els"><p className="mut">Arrastra una casilla a la página, o haz clic para agregarla debajo de la seleccionada o al final de la sección que ves.</p>
+              <div className="elg">{INSERTAR.map(([k, i, l]) => <button key={k} className="el" draggable title={l + ' · clic o arrástrala a la página'} onClick={() => insert(k)} onDragStart={e => { e.dataTransfer.setData('application/x-rs-el', k); e.dataTransfer.effectAllowed = 'copy' }}><span><Ic n={i} /></span>{l}</button>)}</div></div>}
             {rail === 'estructura' && <Outline d={d} setD={setD} sel={sel} go={goTo} goSection={goPreview} />}
             {rail === 'casilla' && <div id="rs-prop" className="prop" />}
           </div>

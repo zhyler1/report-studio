@@ -1,7 +1,7 @@
 // Estructura del informe: secciones, botones y casillas en un árbol para ir a cualquiera, ocultarla, bloquearla o moverla.
 import { useState } from 'react'
 import { BLOCK } from './labels'
-import { getAt, setAt } from './editLayer'
+import { getAt, setAt, listOps } from './editLayer'
 import type { Json } from './api'
 
 type Props = { d: Json; setD: (v: Json) => void; sel: string | null; go: (path: string) => void; goSection: (sid: string) => void }
@@ -30,6 +30,14 @@ export const listasDe = (s: Json, si: number): Lista[] => {
 export default function Outline({ d, setD, sel, go, goSection }: Props) {
   const [abierta, setAbierta] = useState<Record<string, boolean>>({})
   const [ver, setVer] = useState(true)
+  const [dr, setDr] = useState<string | null>(null)
+  const [mira, setMira] = useState<{ p: string; after: boolean } | null>(null)
+  const soltar = (to: string, after: boolean) => {
+    const from = dr; setDr(null); setMira(null)
+    if (!from || from === to) return
+    if (getAt(d, from)?.locked || getAt(d, to)?.locked) return
+    const r = listOps.moveTo(d, from, to, after); if (r) { setD(r.d); go(r.path) }
+  }
   const secs: Json[] = d.sections || []
   const selSec = sel ? Number(/^sections\.(\d+)/.exec(sel)?.[1] ?? -1) : -1
   const put = (path: string, patch: Json) => { const b = getAt(d, path); if (b) setD(setAt(d, path, { ...b, ...patch })) }
@@ -57,7 +65,10 @@ export default function Outline({ d, setD, sel, go, goSection }: Props) {
               {!arr.length && <div className="olr vac">sin casillas</div>}
               {arr.map((b, i) => {
                 const p = `${l.path}.${i}`
-                return <div key={p} className={'olr blk' + (p === sel ? ' on' : '') + (b.hidden ? ' hid' : '')} onClick={() => go(p)} title={BLOCK[b.type] || b.type}>
+                return <div key={p} className={'olr blk' + (p === sel ? ' on' : '') + (b.hidden ? ' hid' : '') + (dr === p ? ' drg' : '') + (mira?.p === p ? (mira.after ? ' dn' : ' up') : '')} onClick={() => go(p)} title={(BLOCK[b.type] || b.type) + ' · arrástrala para reordenar'}
+                  draggable={!b.locked} onDragStart={e => { setDr(p); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('application/x-rs-ob', p) }} onDragEnd={() => { setDr(null); setMira(null) }}
+                  onDragOver={e => { if (!dr || dr === p || p.startsWith(dr + '.')) return; e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); const after = e.clientY > r.top + r.height / 2; if (mira?.p !== p || mira.after !== after) setMira({ p, after }) }}
+                  onDrop={e => { e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); soltar(p, e.clientY > r.top + r.height / 2) }}>
                   <span className="nm">{b.locked ? '🔒 ' : ''}{nombreDe(b)}</span>
                   <span className="ac" onClick={e => e.stopPropagation()}>
                     <button title="Subir" disabled={i === 0 || !!b.locked} onClick={() => mover(l.path, i, -1)}>↑</button>

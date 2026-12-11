@@ -7,6 +7,7 @@ export type Host = {
   select(p: string | null): void
   sel(): string | null
   add(listPath: string, index?: number): void
+  dropNew?(list: string, index: number, type: string, side: boolean): void
   kinds: string[]
   toast(m: string): void
   upload(f: File): Promise<string>
@@ -252,7 +253,8 @@ const COLORS = ['#C62828', '#E8711A', '#FDC800', '#2E9E5B', '#1F5FAF', '#7C3AED'
 const CSS = `
 .rs-add{margin:14px 0;padding:18px;border:2px dashed #9db4d8;border-radius:14px;text-align:center;color:#2160b0;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;background:rgba(33,96,176,.04)}
 .rs-ctr{display:flex;align-items:center;gap:10px;margin:8px 0 4px;font:600 12px Inter,system-ui,sans-serif;color:#5a6785}.rs-cdel{font:700 12px Inter,system-ui,sans-serif;border:1px solid #e3b3b3;background:#fff4f4;color:#b02121;border-radius:8px;padding:4px 10px;cursor:pointer}.rs-cdel:hover{background:#fde4e4}
-.rs-add:hover{background:rgba(33,96,176,.12)}
+.rs-dropNew?: (list: string, index: number, type: string, side: boolean) => void
+  add:hover{background:rgba(33,96,176,.12)}
 #rsHov,#rsSel{position:absolute;pointer-events:none;border-radius:10px;z-index:99990;display:none}
 #rsHov{outline:2px dashed #2160b0;outline-offset:2px}#rsSel{outline:3px solid #E8711A;outline-offset:2px}#rsSel i.rz{position:absolute;background:#E8711A;border:2px solid #fff;border-radius:4px;pointer-events:auto;touch-action:none;z-index:2}#rsSel i.rz[data-rz=se]{right:-12px;bottom:-12px;width:16px;height:16px;cursor:nwse-resize}#rsSel i.rz[data-rz=e]{right:-12px;top:calc(50% - 10px);width:10px;height:20px;cursor:ew-resize}#rsSel i.rz[data-rz=s]{bottom:-12px;left:calc(50% - 10px);width:20px;height:10px;cursor:ns-resize}#rsSel .rzl{position:absolute;right:0;bottom:-34px;background:#0f1b33;color:#fff;font:600 11px Inter,system-ui,sans-serif;padding:3px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}
 #rsHov .rsch{position:absolute;top:8px;left:8px;display:flex;gap:6px;pointer-events:none}
@@ -666,6 +668,40 @@ export function attach(doc: Document, h: Host) {
     doc.addEventListener('pointercancel', onCancel, true); doc.addEventListener('keydown', onEsc, true)
     raf = requestAnimationFrame(loop)
   }
+  // ── soltar una casilla nueva arrastrada desde el panel «Elementos» (HTML5 drag and drop desde fuera del iframe) ──
+  const EL = 'application/x-rs-el'
+  const esExt = (ev: DragEvent) => !!ev.dataTransfer?.types?.includes(EL)
+  let ext: { list: string; index: number; side: boolean } | null = null
+  const extClear = () => { ext = null; drop.style.display = 'none'; clearMarks() }
+  doc.addEventListener('dragover', ev => {
+    if (!esExt(ev)) return
+    ev.preventDefault(); if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'copy'
+    extClear()
+    const tgt = doc.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null
+    const ad = tgt?.closest('.rs-add') as HTMLElement | null
+    if (ad?.dataset.addto) { ad.classList.add('rs-tabdrop'); ext = { list: ad.dataset.addto, index: (getAt(h.get(), ad.dataset.addto) || []).length, side: false }; return }
+    const el = tgt?.closest('.rs-b') as HTMLElement | null; if (!el) return
+    const to = el.getAttribute('data-bp')!; const r = rectOf(el); if (!r) return
+    const { list, i } = parentOf(to)
+    if (lockedAt(h.get(), list)) return
+    const fx = (ev.clientX + win.scrollX - r.l) / r.w, fy = (ev.clientY + win.scrollY - r.t) / r.h
+    const tspan = getAt(h.get(), to)?.span || 'full'
+    const side = tspan !== 'full' || fx < 0.22 || fx > 0.78
+    const after = side ? fx > 0.5 : fy > 0.5
+    ext = { list, index: i + (after ? 1 : 0), side }
+    Object.assign(drop.style, { background: '#E8711A', border: '0', borderRadius: '3px', boxShadow: '' })
+    hint(side ? (after ? 'Nueva al lado ▶' : '◀ Nueva al lado') : (after ? 'Nueva debajo' : 'Nueva arriba'))
+    Object.assign(drop.style, side
+      ? { display: 'block', top: r.t + 'px', height: r.h + 'px', left: (after ? r.l + r.w + 2 : r.l - 8) + 'px', width: '7px' }
+      : { display: 'block', left: r.l + 'px', width: r.w + 'px', top: (after ? r.t + r.h + 2 : r.t - 8) + 'px', height: '7px' })
+  })
+  doc.addEventListener('dragleave', ev => { if (esExt(ev) && !ev.relatedTarget) extClear() })
+  doc.addEventListener('drop', ev => {
+    if (!esExt(ev)) return
+    ev.preventDefault(); ev.stopPropagation()
+    const t = ev.dataTransfer?.getData(EL) || ''; const at = ext; extClear()
+    if (t) h.dropNew?.(at?.list || '', at?.index ?? 0, t, !!at?.side)
+  }, true)
   const applyDrop = (from: string, at: Drop) => {
     const d0 = h.get(); const sp = parentOf(from)
     const tgtPath = at.kind === 'block' ? parentOf(at.to).list : at.kind === 'list' ? at.list : ''
