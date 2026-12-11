@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { getAt, setAt, VIZ, canSplit, parentBlock, topOf } from './editLayer'
 import { api, type Json } from './api'
 
-export type RibTab = 'secciones' | 'insertar' | 'casilla' | 'temas' | 'variantes' | 'portada' | 'diseno' | 'publicar'
+export type RibTab = 'secciones' | 'insertar' | 'temas' | 'variantes' | 'portada' | 'diseno' | 'publicar'
 export const PALETAS: { k: string; n: string; c: [string, string, string] }[] = [
   { k: 'presidencia', n: 'Presidencia', c: ['#1F5FAF', '#FDC800', '#C62828'] },
   { k: 'oceano', n: 'Océano', c: ['#0E7490', '#38BDF8', '#E39A0B'] },
@@ -16,7 +16,7 @@ export const PALETAS: { k: string; n: string; c: [string, string, string] }[] = 
 const FUENTES: [string, string][] = [['public', 'Public Sans (original)'], ['sistema', 'Sistema'], ['georgia', 'Georgia (con serifa)'], ['verdana', 'Verdana'], ['trebuchet', 'Trebuchet'], ['mono', 'Monoespaciada']]
 const ESTILOS_PROPIOS = ['look', 'bg', 'fg', 'num_color', 'font']
 /** Quita el estilo, colores y letra propios de cada casilla (menos las bloqueadas) para que tomen los del tema. */
-function sinEstilosPropios(x: Json): Json {
+export function sinEstilosPropios(x: Json): Json {
   if (Array.isArray(x)) return x.map(sinEstilosPropios)
   if (x && typeof x === 'object') {
     const o: Json = {}
@@ -97,7 +97,7 @@ const P: Record<string, string> = {
   history: 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4M12 8v5l3 2', info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8v.5',
   type: 'M4 7V5h16v2M12 5v14M9 19h6', lock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3', unlock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-1.5', save2: 'M12 4v10m0 0-4-4m4 4 4-4M5 20h14',
 }
-const Ic = ({ n }: { n: string }) => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={P[n] || P.file} /></svg>
+export const Ic = ({ n }: { n: string }) => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={P[n] || P.file} /></svg>
 
 export type RibProps = {
   d: Json; setD: (d: Json) => void; sel: string | null; rib: RibTab; setRib: (t: RibTab) => void
@@ -139,10 +139,10 @@ function Color({ label, value, onChange, fallback }: { label: string; value: str
     {value && <button className="rx" title="Quitar color propio" onClick={() => onChange('')}>✕</button>}</span></label>
 }
 
-const INSERTAR: [string, string, string][] = [['chart', 'chart', 'Gráfico'], ['media', 'film', 'Video / imagen'], ['table', 'table', 'Tabla'], ['stat_grid', 'hash', 'Cifras'], ['card_list', 'text', 'Texto y listas'], ['link', 'link', 'Enlace'], ['agenda', 'calendar', 'Calendario'], ['popup', 'window', 'Ventana'], ['banner', 'film', 'Banner'], ['grid', 'columns', 'Columnas'], ['heading', 'text', 'Título']]
+export const INSERTAR: [string, string, string][] = [['chart', 'chart', 'Gráfico'], ['media', 'film', 'Video / imagen'], ['table', 'table', 'Tabla'], ['stat_grid', 'hash', 'Cifras'], ['card_list', 'text', 'Texto y listas'], ['link', 'link', 'Enlace'], ['agenda', 'calendar', 'Calendario'], ['popup', 'window', 'Ventana'], ['banner', 'film', 'Banner'], ['grid', 'columns', 'Columnas'], ['heading', 'text', 'Título']]
 /** Tres pasos; cada uno agrupa las pestañas de siempre con nombres en lenguaje normal. */
 const PASOS: { k: string; n: string; ayuda: string; tabs: [RibTab, string][] }[] = [
-  { k: 'contenido', n: 'Contenido', ayuda: 'Escribe, agrega y ordena lo que va en el informe.', tabs: [['secciones', 'Secciones y textos'], ['insertar', 'Agregar casillas'], ['casilla', 'Casilla seleccionada']] },
+  { k: 'contenido', n: 'Contenido', ayuda: 'Escribe, agrega y ordena lo que va en el informe.', tabs: [['secciones', 'Secciones y textos'], ['insertar', 'Agregar casillas']] },
   { k: 'diseno', n: 'Diseño', ayuda: 'Cómo se ve: tema, colores, letra y portada.', tabs: [['temas', 'Temas'], ['variantes', 'Variantes'], ['portada', 'Portada'], ['diseno', 'Colores y letra']] },
   { k: 'publicar', n: 'Publicar', ayuda: 'Guarda, exporta y revisa versiones.', tabs: [['publicar', 'Guardar y exportar']] },
 ]
@@ -177,8 +177,8 @@ export default function Ribbon(p: RibProps) {
       <span className="sws">{sw(t).map(c => <i key={c} style={{ background: c }} />)}</span><b>{n}</b></button>
       {del && <button className="rx thx" title="Borrar este tema" onClick={del}>✕</button>}</span>
   const paso = PASOS.find(x => x.tabs.some(([k]) => k === rib)) || PASOS[0]
-  const subtabs = paso.tabs.filter(([k]) => k !== 'casilla' || sel)
-  const ir = (x: typeof PASOS[number]) => setRib(x.k === 'contenido' && sel ? 'casilla' : x.tabs[0][0])
+  const subtabs = paso.tabs
+  const ir = (x: typeof PASOS[number]) => setRib(x.tabs[0][0])
   return <div className="ribbon">
     <div className="rtop">
       <div className="steps">{PASOS.map((x, i) => <button key={x.k} className={'step' + (x === paso ? ' on' : '')} onClick={() => ir(x)}><i>{i + 1}</i>{x.n}</button>)}</div>
@@ -189,7 +189,7 @@ export default function Ribbon(p: RibProps) {
       <button className={'pri gsave'} onClick={p.save}>{p.dirty && !p.blocked ? '● Guardar' : 'Guardar'}</button>
     </div>
     {subtabs.length > 1 && <div className="rtabs">{subtabs.map(([k, l]) => <button key={k} className={rib === k ? 'on' : ''} onClick={() => setRib(k)}>{l}</button>)}</div>}
-    <div className={'rbody' + (rib === 'casilla' ? ' none' : '')}>
+    <div className={'rbody'}>
       {rib === 'secciones' && <>
         <Grp t="Limpiar"><Btn i="trash" l="Quitar vacíos" title="Quita de todo el informe los grupos y columnas que no tienen nada" onClick={() => p.op('clean')} /></Grp>
         <Grp t="Inicio"><Btn i="sliders" l="Tarjetas de Inicio" title="Ocultar tarjetas o quitar cifras del botón Inicio" onClick={() => p.openDrawer('inicio')} /></Grp>
@@ -296,7 +296,7 @@ export default function Ribbon(p: RibProps) {
           <div className="fld"><label>Al abrir</label><select value={th.default} onChange={e => setTh({ default: e.target.value })}><option value="light">Claro</option><option value="dark">Oscuro</option></select></div></Grp>
         <Grp t="Secciones"><Btn i="layers" l="Íconos de sección" title="Elige entre 20 íconos animados para cada sección" onClick={() => p.openDrawer('secciones')} /></Grp>
       </>}
-      {rib === 'casilla' && b && host && createPortal(<div className="pane"><div className="phead"><b>Casilla seleccionada</b><span>{b.type}</span></div>
+      {b && host && createPortal(<div className="pane"><div className="phead"><b>Casilla seleccionada</b><span>{b.type}</span></div>
         {b.locked ? <>
         <Grp t="Bloqueo"><Btn i="unlock" l="Desbloquear" title="Quita el bloqueo para poder cambiarla" onClick={() => p.op('lock')} /></Grp>
         <span className="rmut"><Ic n="lock" /> Esta casilla está bloqueada: no se mueve, edita ni borra, y los líderes no pueden cambiarla.</span>

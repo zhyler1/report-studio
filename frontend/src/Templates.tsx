@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { api, type Json, type Tpl } from './api'
 
-const strip = (o: Json): Json => {  // casillas nuevas sin id (para que no choquen con las del informe)
+export const strip = (o: Json): Json => {  // casillas nuevas sin id (para que no choquen con las del informe)
   if (Array.isArray(o)) return o.map(strip)
   if (o && typeof o === 'object') { const c: Json = {}; for (const [k, v] of Object.entries(o)) if (!(k === 'id' && 'type' in o)) c[k] = strip(v); return c }
   return o

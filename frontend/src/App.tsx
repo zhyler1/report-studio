@@ -1,4 +1,6 @@
 import Outline from './Outline'
+import Gallery from './Gallery'
+import { Ic, INSERTAR } from './Ribbon'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MetaForm, SectionForm, Defs, blank, BlockForm, blockTypes } from './SchemaForm'
 import { attach, getAt, setAt, listOps, lockedAt, splitBlock, ungroup, toPopup, groupNext, parentBlock } from './editLayer'
@@ -364,12 +366,14 @@ function Versiones({ id, onRestore, refreshKey }: { id: number; onRestore: () =>
     {v.n !== vs[0]?.n && <button onClick={async () => { if (confirm(`¿Restaurar la versión ${v.n}? Se guarda como una versión nueva.`)) { await api.restore(id, v.n); onRestore() } }}>Restaurar</button>}</div>)}</div>
 }
 
+type Rail = 'plantillas' | 'elementos' | 'estructura' | 'casilla'
 export default function App({ esAdmin = true }: { servidorPersonal?: boolean; esAdmin?: boolean }) {
   const [rows, setRows] = useState<ReportRow[]>([])
   const [id, setId] = useState<number | null>(null)
   const [d, setDRaw] = useState<Json | null>(null)
   const [saved, setSaved] = useState('')
   const [rib, setRib] = useState<RibTab>('secciones')
+  const [rail, setRail] = useState<Rail | null>('plantillas')
   const [drawer, setDrawer] = useState<string | null>(() => LS.get<string | null>('drawer', null))
   const openDrawer = (k: string | null) => { setDrawer(k); LS.set('drawer', k) }
   const [issues, setIssues] = useState<string[]>([])
@@ -417,7 +421,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
   }, [])
   useEffect(() => { window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey) }, [onKey])
   const selRef = useRef<string | null>(null); selRef.current = sel
-  const select = useCallback((p: string | null) => { setSelS(p); if (p) setDrawer(cur => { const v = cur && ['secciones', 'general', 'textos', 'inicio', 'alertas'].includes(cur) ? 'casilla' : cur; if (v !== cur) LS.set('drawer', v); return v }); setRib(r => (p ? (['secciones', 'insertar', 'casilla'].includes(r) ? 'casilla' : r) : r === 'casilla' ? 'secciones' : r)); setTimeout(() => (frame.current?.contentDocument as any)?.__rsRedraw?.(), 60) }, [])
+  const select = useCallback((p: string | null) => { setSelS(p); if (p) setDrawer(cur => { const v = cur && ['secciones', 'general', 'textos', 'inicio', 'alertas'].includes(cur) ? 'casilla' : cur; if (v !== cur) LS.set('drawer', v); return v }); setRail(r => (p ? 'casilla' : r === 'casilla' ? 'estructura' : r)); setTimeout(() => (frame.current?.contentDocument as any)?.__rsRedraw?.(), 60) }, [])
   useEffect(() => { if (sel) document.querySelector('.drawer')?.scrollTo?.({ top: 0 }) }, [sel])
   const flash = useCallback((m: string) => { setToast(m); setTimeout(() => setToast(''), 3500) }, [])
   const kinds = useMemo(() => { const k: any = Defs.current?.Chart?.properties?.kind; const r = k?.$ref ? Defs.current[k.$ref.split('/').pop()] : k; return (r?.enum || []) as string[] }, [id, ready])
@@ -704,15 +708,25 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
       }} /></label>
       {rows.map(r => <div key={r.id} className={'item' + (r.id === id ? ' on' : '')} onClick={e => { if (e.detail < 2 && ren?.id !== r.id) open(r.id) }} onDoubleClick={() => startRen(r)} title="Doble clic para cambiar el nombre"><button className="itedit" title="Cambiar el nombre" aria-label={'Renombrar ' + r.title} onClick={e => { e.stopPropagation(); startRen(r) }}>✎</button><button className="itdel" title="Eliminar este informe" aria-label={'Eliminar ' + r.title} onClick={e => { e.stopPropagation(); removeRow(r) }}>✕</button>{ren?.id === r.id ? <input className="itren" autoFocus value={ren.text} onClick={e => e.stopPropagation()} onChange={e => setRen({ id: r.id, text: e.target.value })} onFocus={e => e.target.select()} onBlur={() => { if (Date.now() - renAt.current > 400) commitRename() }} onKeyDown={e => { if (e.key === 'Enter') commitRename(); if (e.key === 'Escape') setRen(null) }} /> : r.title}<small>v{r.version} · {new Date(r.updated).toLocaleDateString('es-CO')}</small></div>)}
       {!rows.length && <p className="mut">Aún no hay informes. Importa el JSON del seed para empezar.</p>}
-      {ready && d && id !== null && <Outline d={d} setD={setD} sel={sel} go={goTo} goSection={goPreview} />}
     </aside>
     {ready && d && id !== null ? <div className="main2">
       <Ribbon d={d} setD={setD} undo={undo} redo={redo} nu={hn.u} nr={hn.r} sel={sel} rib={rib} setRib={setRib} dirty={dirty} blocked={issues.length > 0} msg={msg} id={id} save={save} remove={remove}
         admin={esAdmin} openDrawer={openDrawer} insert={insert} openTpl={openTpl} op={op} kinds={kinds} />
       {issues.length > 0 && <div className="issues" style={{ margin: '6px 12px' }}><b>Avisos (para guardar hay que corregirlos):</b><ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{issues.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
       <div className="work">
+        <nav className="rail">{([['plantillas', 'layers', 'Plantillas'], ['elementos', 'plus', 'Elementos'], ['estructura', 'list', 'Estructura']] as [Rail, string, string][]).concat(sel ? [['casilla', 'sliders', 'Casilla']] : []).map(([k, i, l]) =>
+          <button key={k} className={rail === k ? 'on' : ''} title={l} onClick={() => setRail(r => r === k ? null : k)}><Ic n={i} /><span>{l}</span></button>)}</nav>
+        {rail && <div className="gal">
+          <div className="galh"><b>{({ plantillas: 'Plantillas', elementos: 'Elementos', estructura: 'Estructura del informe', casilla: 'Propiedades' } as Record<Rail, string>)[rail]}</b><button title="Cerrar el panel" onClick={() => setRail(null)}>✕</button></div>
+          <div className="galb">
+            {rail === 'plantillas' && <Gallery d={d} setD={setD} si={(() => { const w = where(); return w ? w.si : 0 })()} addBlocks={(si, bl) => addLoaded(si, bl)} newSection={newSection} flash={flash} />}
+            {rail === 'elementos' && <div className="els"><p className="mut">Haz clic para agregar la casilla debajo de la seleccionada o al final de la sección que ves.</p>
+              <div className="elg">{INSERTAR.map(([k, i, l]) => <button key={k} className="el" title={l} onClick={() => insert(k)}><span><Ic n={i} /></span>{l}</button>)}</div></div>}
+            {rail === 'estructura' && <Outline d={d} setD={setD} sel={sel} go={goTo} goSection={goPreview} />}
+            {rail === 'casilla' && <div id="rs-prop" className="prop" />}
+          </div>
+        </div>}
         <div className="prev"><iframe ref={frame} onLoad={onLoad} title="Vista previa" srcDoc={html} sandbox="allow-scripts allow-same-origin allow-modals allow-popups" /></div>
-        <div id="rs-prop" className="prop" />
         {drawer && <div className="drawer">
           <div className="dhead"><b style={{ flex: 1 }}>{({ casilla: 'Opciones de la casilla', general: 'General', textos: 'Textos fijos', secciones: 'Secciones', inicio: 'Tarjetas de Inicio', alertas: 'Alertas', json: 'JSON', ia: 'Motor de IA', versiones: 'Versiones' } as Record<string, string>)[drawer]}</b><button onClick={() => openDrawer(null)}>Cerrar ✕</button></div>
           {drawer === 'casilla' && (sel && getAt(d, sel) ? <div className="card"><p className="mut" style={{ marginTop: 0 }}>Doble clic sobre cualquier texto de la vista previa para editarlo ahí mismo.</p>
