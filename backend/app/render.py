@@ -927,10 +927,31 @@ def r_home_card(s: Section, i: int, ctx: Ctx) -> str:
     return _home_html(s.home, s.label, s.id, i, ctx)
 
 
+def _home_caja(c) -> str:
+    """Medidas y colores propios de una tarjeta de Inicio; vacío si no se tocó nada.
+    Fondo, color, redondeo y sombra llevan !important: los diseños los fijan con !important y lo que el usuario elige debe mandar."""
+    st = ""
+    if getattr(c, "cols_ancho", None):
+        st += f";grid-column:span {c.cols_ancho}"
+    if getattr(c, "alto_min", None):
+        st += f";min-height:{c.alto_min}px"
+    if getattr(c, "bg", None):
+        st += f";background:{c.bg}!important"
+    if getattr(c, "fg", None):
+        st += f";color:{c.fg}!important;--text:{c.fg};--head:{c.fg};--muted:{c.fg};--rv:{c.fg};--gd:{c.fg}"
+    if getattr(c, "radio", None) is not None:
+        st += f";border-radius:{c.radio}px!important"
+    if getattr(c, "relleno", None) is not None:
+        st += f";padding:{c.relleno}px!important"
+    if getattr(c, "sombra", None) in SOMBRAS:
+        st += f";box-shadow:{SOMBRAS[c.sombra]}!important"
+    return st
+
+
 def _home_html(c, label: str, go: str, i: int, ctx: Ctx, xi: int = -1) -> str:
     g = f' data-go="{attr(go)}"' if go else ""
     im = f";--img:url({attr(foto(c.image))})" if foto(getattr(c, "image", "")) else ""
-    h = f'<div class="card gcard"{g} data-r data-n="{i:02d}" style="--i:{i}{im}"><h3>{esc(c.title or label)}</h3>'
+    h = f'<div class="card gcard"{g} data-r data-n="{i:02d}" style="--i:{i}{im}{_home_caja(c)}"><h3>{esc(c.title or label)}</h3>'
     stats = ""
     for st in c.stats:
         lid = ' id="homeTotLbl"' if st.bind == "act.total" else ""

@@ -47,3 +47,32 @@ def test_relleno_y_radio_en_cero_si_cuentan():
 def test_valores_fuera_de_rango_se_rechazan(patch):
     rep, issues = _con(patch)
     assert rep is None and issues
+
+
+def _inicio(patch):
+    d = json.loads(SEED.read_text(encoding="utf-8"))
+    d["meta"]["home_extra"] = [{"id": "t1", "title": "Tarjeta de prueba", "stats": [], "text": "hola", **patch}]
+    rep, issues = load(d)
+    return rep, issues
+
+
+def test_tarjeta_de_inicio_sin_medidas_no_cambia():
+    rep, issues = _inicio({})
+    assert rep is not None, issues
+    h = render(rep)
+    assert 'grid-column:span' not in h.split('Tarjeta de prueba')[0][-200:]
+
+
+def test_tarjeta_de_inicio_con_medidas():
+    rep, issues = _inicio({"cols_ancho": 2, "alto_min": 220, "bg": "#14243F", "fg": "#FFFFFF", "radio": 28, "relleno": 10, "sombra": "fuerte"})
+    assert rep is not None, issues
+    h = render(rep)
+    for frag in (";grid-column:span 2", ";min-height:220px", ";background:#14243F!important", ";color:#FFFFFF!important",
+                 ";border-radius:28px!important", ";padding:10px!important", ";box-shadow:0 16px 40px"):
+        assert frag in h, frag
+
+
+@pytest.mark.parametrize("patch", [{"cols_ancho": 1}, {"cols_ancho": 9}, {"alto_min": 0}, {"bg": "azul"}, {"sombra": "x"}])
+def test_tarjeta_de_inicio_rechaza_valores_malos(patch):
+    rep, issues = _inicio(patch)
+    assert rep is None and issues

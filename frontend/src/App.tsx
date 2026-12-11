@@ -208,6 +208,7 @@ function adoptarTarjeta(h: Json, d: Json, go = ''): Json {
   const stats = (h.stats || []).map((x: Json) => { const { bind: _b, ...r } = x; return { ...r, color: 'auto', long: String(r.value ?? '').length > 9 } })
   const out: Json = { id: uid(), title: h.title || '', stats, text: h.text || '', tag: h.tag || '', tag_tone: h.tag_tone || 'red', columns: Math.min(h.columns || 0, 3), hidden: false, go: ids.includes(go) ? go : '' }
   if (galeria && h.image) out.image = h.image
+  for (const k of ['cols_ancho', 'alto_min', 'bg', 'fg', 'radio', 'relleno', 'sombra']) if (h[k] !== undefined) out[k] = h[k]
   if (h.modal) out.modal = JSON.parse(JSON.stringify(h.modal))
   return out
 }
@@ -290,6 +291,15 @@ function InicioCards({ d, set, openDrawer, select }: { d: Json; set: (d: Json) =
           <div style={{ display: 'flex', gap: 6 }}><input style={{ flex: 1 }} value={h.tag || ''} onChange={e => c.put({ ...h, tag: e.target.value })} />
             <select style={{ width: 90 }} value={h.tag_tone || 'red'} onChange={e => c.put({ ...h, tag_tone: e.target.value })}><option value="red">Roja</option><option value="green">Verde</option></select>
             {h.tag && <button className="danger" title="Quitar la etiqueta" onClick={() => c.put({ ...h, tag: '' })}>✕</button>}</div>
+          <label style={{ marginTop: 10 }}>Medidas y colores de la tarjeta (vacío = automático)</label>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+            <select style={{ width: 120 }} title="Columnas que ocupa en Inicio" value={h.cols_ancho || ''} onChange={e => c.put({ ...h, cols_ancho: e.target.value ? +e.target.value : undefined })}><option value="">1 columna</option><option value="2">2 columnas</option><option value="3">3 columnas</option></select>
+            {([['alto_min', 'Alto mín. px', 1200], ['relleno', 'Relleno px', 80], ['radio', 'Redondeo px', 80]] as [string, string, number][]).map(([k, ph, mx]) =>
+              <input key={k} type="number" min={0} max={mx} style={{ width: 96 }} placeholder={ph} title={ph} value={h[k] ?? ''} onChange={e => c.put({ ...h, [k]: e.target.value === '' ? undefined : Math.max(0, Math.min(mx, Math.round(+e.target.value))) })} />)}
+            <select style={{ width: 120 }} title="Sombra" value={h.sombra || ''} onChange={e => c.put({ ...h, sombra: e.target.value || undefined })}><option value="">Sin sombra propia</option><option value="suave">Sombra suave</option><option value="media">Sombra media</option><option value="fuerte">Sombra fuerte</option></select>
+            <label style={{ margin: 0 }} title="Color de fondo de la tarjeta">Fondo <input type="color" value={h.bg || '#ffffff'} onChange={e => c.put({ ...h, bg: e.target.value })} />{h.bg && <button title="Quitar color" onClick={() => c.put({ ...h, bg: undefined })}>✕</button>}</label>
+            <label style={{ margin: 0 }} title="Color del texto de la tarjeta">Texto <input type="color" value={h.fg || '#14243f'} onChange={e => c.put({ ...h, fg: e.target.value })} />{h.fg && <button title="Quitar color" onClick={() => c.put({ ...h, fg: undefined })}>✕</button>}</label>
+            <button title="Vuelve a las medidas y colores del diseño" onClick={() => { const { cols_ancho: _a, alto_min: _b, relleno: _c, radio: _d, sombra: _e, bg: _f, fg: _g, ...r } = h; c.put(r) }}>Quitar medidas</button></div>
         </details>
       </div> })}
     <div className="card"><div className="rgl" style={{ margin: '0 0 6px' }}>Copiar y pegar entre informes</div>

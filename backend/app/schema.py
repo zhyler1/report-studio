@@ -537,6 +537,13 @@ class HomeCard(Base):
     tag_tone: Literal["red", "green"] = "red"
     hidden: bool = False          # no se muestra en Inicio (el botón de la sección sigue)
     image: str = ""               # foto de fondo del panel (estilo de Inicio «galería»): URL o imagen incrustada
+    cols_ancho: Optional[int] = Field(None, ge=2, le=3)         # cuántas columnas ocupa la tarjeta en la cuadrícula de Inicio (vacío = una)
+    alto_min: Optional[int] = Field(None, ge=1, le=1200)        # alto mínimo en px (vacío = el automático; las demás tarjetas de su fila se estiran igual)
+    bg: Optional[str] = Field(None, pattern=r"^(#[0-9a-fA-F]{6})?$")   # color de fondo de la tarjeta (vacío = el del tema)
+    fg: Optional[str] = Field(None, pattern=r"^(#[0-9a-fA-F]{6})?$")   # color del texto de la tarjeta (vacío = el del tema)
+    radio: Optional[int] = Field(None, ge=0, le=80)             # redondeo de las esquinas en px
+    relleno: Optional[int] = Field(None, ge=0, le=80)           # espacio interior en px
+    sombra: Optional[Literal["suave", "media", "fuerte"]] = None
 
 
 class ExtraHomeCard(HomeCard):

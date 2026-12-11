@@ -3891,6 +3891,105 @@
      "title": "Image",
      "type": "string"
     },
+    "cols_ancho": {
+     "anyOf": [
+      {
+       "maximum": 3,
+       "minimum": 2,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Cols Ancho"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 1200,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "bg": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Bg"
+    },
+    "fg": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Fg"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
     "id": {
      "default": "",
      "title": "Id",
@@ -5854,6 +5953,105 @@
      "default": "",
      "title": "Image",
      "type": "string"
+    },
+    "cols_ancho": {
+     "anyOf": [
+      {
+       "maximum": 3,
+       "minimum": 2,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Cols Ancho"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 1200,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "bg": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Bg"
+    },
+    "fg": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Fg"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
     }
    },
    "title": "HomeCard",
