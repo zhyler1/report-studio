@@ -449,6 +449,8 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
 
   const refresh = useCallback(() => api.list().then(setRows), [])
   useEffect(() => { refresh() }, [refresh])
+  const [oscuro, setOscuro] = useState(() => { try { return localStorage.getItem('rs-tema') === 'dark' } catch { return false } })
+  useEffect(() => { document.documentElement.dataset.theme = oscuro ? 'dark' : 'light'; try { localStorage.setItem('rs-tema', oscuro ? 'dark' : 'light') } catch { /* sin almacenamiento */ } }, [oscuro])
   const [qEl, setQEl] = useState('')   // buscador del panel Elementos
   const [, setMiasV] = useState(0)
   const cargarMias = useCallback(() => api.templates().then(l => { setMias(l.filter(t => t.section?.subtitle === '#casilla' && t.section?.blocks?.[0]).map(t => ({ id: 'm:' + t.id, cat: 'Mis casillas', name: t.name, block: t.section.blocks[0] } as Elem))); setMiasV(v => v + 1) }).catch(() => {}), [])
@@ -769,6 +771,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
 
   return <div className="app">
     <aside className="side"><h1>Report Studio</h1>
+      <button className="tema-btn" title={oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} onClick={() => setOscuro(o => !o)}>{oscuro ? '☀' : '☾'}</button>
       <button className="pri" style={{ width: '100%', marginBottom: 8 }} title="Un informe en blanco con portada genérica, sin textos de ningún área" onClick={newPersonal}>＋ Nuevo informe</button>
       <button style={{ width: '100%', marginBottom: 8 }} title="Un informe en blanco que ya trae la guía de la reunión de seguimiento: estado general, alertas y riesgos, alertas nuevas, requerimientos y compromisos" onClick={newSeguimiento}>＋ Informe de seguimiento</button>
       {d && <button style={{ width: '100%', marginBottom: 12 }} title="Copia el informe que tienes abierto" onClick={create}>Duplicar informe</button>}
