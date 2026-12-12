@@ -2,7 +2,7 @@ import Outline from './Outline'
 import Gallery from './Gallery'
 import ChartGallery, { demoDe } from './ChartGallery'
 import ElementGallery from './ElementGallery'
-import { elemDe } from './catalogo'
+import { elemDe, setMias, type Elem } from './catalogo'
 import { strip } from './Templates'
 import { Ic } from './Ribbon'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -434,15 +434,33 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
   const onLoad = () => {
     const doc = frame.current?.contentDocument; if (!doc) return
     doc.addEventListener('keydown', onKey)
-    attach(doc, { get: () => dRef.current, put: v => setD(v), newSection: () => seccionNueva(), dropNew: (list, index, type, side) => { if (list) doInsert(list, index, type, side); else { const w = where(); if (w) doInsert(w.list, w.index, type) } }, select, sel: () => selRef.current, add: (list, index = 0) => setPicker({ list, index }), kinds, toast: flash, upload: async f => (await api.upload(f)).url })
+    attach(doc, { get: () => dRef.current, put: v => setD(v), newSection: () => seccionNueva(), newTab: (s: string, t?: string) => newTab(s, t), dropNew: (list, index, type, side) => { if (list) doInsert(list, index, type, side); else { const w = where(); if (w) doInsert(w.list, w.index, type) } }, select, sel: () => selRef.current, add: (list, index = 0) => setPicker({ list, index }), kinds, toast: flash, upload: async f => (await api.upload(f)).url })
     const g = goAfter.current   // sección recién creada: ir a ella en cuanto la vista previa ya la tenga
-    if (g) setTimeout(() => { if (doc.querySelector(`.tab[data-t="${g}"]`)) { goAfter.current = null; goPreview(g) } }, 500)
+    if (g) setTimeout(() => {
+      const [gs, gt, gu] = g.split('|')   // «sección|botón|sub-botón»: además de la sección, abre el botón recién creado
+      if (doc.querySelector(`.tab[data-t="${gs}"]`)) {
+        goAfter.current = null; goPreview(gs)
+        if (gt) setTimeout(() => { (doc.querySelector(`#sn-${gs} .sbtn[data-s="${gt}"]`) as HTMLElement | null)?.click(); if (gu) setTimeout(() => (doc.querySelector(`.sbtn[data-s2="${gu}"]`) as HTMLElement | null)?.click(), 250) }, 350)
+      }
+    }, 500)
   }
   useEffect(() => { api.schema().then(s => { Defs.current = s.$defs; setReady(true) }) }, [])
   const dirty = useMemo(() => d !== null && JSON.stringify(d) !== saved, [d, saved])
 
   const refresh = useCallback(() => api.list().then(setRows), [])
   useEffect(() => { refresh() }, [refresh])
+  const [qEl, setQEl] = useState('')   // buscador del panel Elementos
+  const [, setMiasV] = useState(0)
+  const cargarMias = useCallback(() => api.templates().then(l => { setMias(l.filter(t => t.section?.subtitle === '#casilla' && t.section?.blocks?.[0]).map(t => ({ id: 'm:' + t.id, cat: 'Mis casillas', name: t.name, block: t.section.blocks[0] } as Elem))); setMiasV(v => v + 1) }).catch(() => {}), [])
+  useEffect(() => { cargarMias() }, [cargarMias])
+  const guardarMia = async () => {
+    const sp = selRef.current, dd = dRef.current; if (!sp || !dd) { flash('Selecciona una casilla primero'); return }
+    const b = getAt(dd, sp); if (!b) return
+    const name = (prompt('Nombre para esta casilla en «Mis casillas»:', b.title || b.heading || b.header || '') || '').trim(); if (!name) return
+    try { await api.addTemplate(name, { label: name, title: name, subtitle: '#casilla', icon: 'none', blocks: [strip(JSON.parse(JSON.stringify(b)))] }); await cargarMias(); setRail('elementos'); flash('Guardada en Elementos → Mis casillas ✔') }
+    catch (e: any) { flash((e.issues?.length ? e.issues : [e.message]).join(' · ')) }
+  }
+  const quitarMia = async (id: string) => { try { await api.delTemplate(id.slice(2)); await cargarMias() } catch (e: any) { flash(e.message) } }
   useEffect(() => { const i = setInterval(() => { const p = readPrev(frame.current?.contentDocument); if (p) LS.set('prev', p) }, 1000); return () => clearInterval(i) }, [])
   useEffect(() => {  // al recargar, volver al informe que se estaba editando (con su borrador si lo había)
     const rid = LS.get<number | null>('id', null)
@@ -586,6 +604,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
     if (a === 'clean') { limpiarVacios(); return }
     if (a === 'copy' || a === 'cut') { copyBlock(a === 'cut'); return }
     if (a === 'paste') { pasteBlock(); return }
+    if (a === 'guardarmia') { guardarMia(); return }
     const sp = selRef.current, dd = dRef.current; if (!sp || !dd) return
     const k = sp.split('.'); const i = Number(k.pop()); const list = k.join('.')
     if (a === 'desel') { select(null); return }
@@ -609,6 +628,22 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
     const labels: string[] = dd.sections.map((x: Json) => x.label); let name = 'Nueva sección', k = 2; while (labels.includes(name)) name = 'Nueva sección ' + k++
     const def = blockTypes().find(x => x.type === 'card_list')?.def
     newSection({ label: name, title: name, subtitle: '', blocks: def ? [{ ...blank(def), ...(STARTERS.card_list || {}) }] : [] }, name)
+  }
+  const newTab = (secId: string, tabId?: string) => {   // «+» al final de una fila de botones: agrega un botón (o un sub-botón) y lo abre
+    const dd = dRef.current; if (!dd) return
+    const si = dd.sections.findIndex((x: Json) => x.id === secId); if (si < 0) return
+    const label = (prompt(tabId ? 'Nombre del sub-botón nuevo' : 'Nombre del botón nuevo (por ejemplo «Novenas»)') || '').trim(); if (!label) return
+    const slug = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'boton'
+    const uniq = (l: Json[]) => { let id = slug(label), n = 2; while (l.some(t => t.id === id)) id = slug(label) + '-' + n++; return id }
+    const s = dd.sections[si]; const tabs: Json[] = s.tabs || []
+    if (!tabId) {
+      const id = uniq(tabs); setD(setAt(dd, 'sections.' + si, { ...s, tabs: [...tabs, { id, label, blocks: [] }] })); goAfter.current = secId + '|' + id; return
+    }
+    const ti = tabs.findIndex(t => t.id === tabId); if (ti < 0) return
+    const t = tabs[ti]; const subs: Json[] = t.tabs || []
+    const base = subs.length || !t.blocks?.length ? subs : [{ id: 'general', label: 'General', blocks: t.blocks }]   // si el botón tenía casillas, pasan a un primer sub-botón «General»
+    const id = uniq(base)
+    setD(setAt(dd, `sections.${si}.tabs.${ti}`, { ...t, blocks: [], tabs: [...base, { id, label, blocks: [] }] })); goAfter.current = secId + '|' + tabId + '|' + id
   }
   const newSection = (sec: Json, name: string) => {
     const dd = dRef.current; if (!dd) return
@@ -694,6 +729,17 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
   const newPersonal = async () => {
     try { const r = await api.fromStarter('personal'); await refresh(); setId(r.id); LS.set('id', r.id); loadD(r.data); setSaved(JSON.stringify(r.data)) } catch (x: any) { alert(x.message) }
   }
+  const newSeguimiento = async () => {   // informe en blanco que ya trae la guía de la reunión de seguimiento (estado, alertas, riesgos, requerimientos, compromisos)
+    try {
+      const [r, tpls] = await Promise.all([api.fromStarter('personal'), api.templates()])
+      const t = tpls.find(x => x.id === 'b:seguimiento'); if (!t) throw new Error('No encontré la plantilla de seguimiento')
+      const sec = strip(JSON.parse(JSON.stringify(t.section)))
+      const sg = (sec.blocks || []).find((b: Json) => b.type === 'stat_grid')
+      const home = { title: sec.label, columns: 0, text: sec.subtitle || '', tag: '', tag_tone: 'red', stats: ((sg?.items || []) as Json[]).slice(0, 3).map(i => ({ value: i.value, label: i.label, prefix: i.prefix || '', suffix: i.suffix || '', animate: true, color: 'auto', long: false })) }
+      const data = { ...r.data, sections: [...r.data.sections, { ...sec, id: 'seguimiento', label: sec.label, home, hidden: false }] }
+      const s = await api.save(r.id, data, 'Informe de seguimiento'); await refresh(); setId(r.id); LS.set('id', r.id); loadD(s.data); setSaved(JSON.stringify(s.data)); flash('Informe de seguimiento listo: cambia el nombre del grupo y llena cada casilla')
+    } catch (x: any) { alert((x.issues?.length ? x.issues : [x.message]).join('\n')) }
+  }
   const [ren, setRen] = useState<{ id: number; text: string } | null>(null)   // renombrar con doble clic en la barra lateral
   const renAt = useRef(0)
   const startRen = (r: { id: number; title: string }) => { renAt.current = Date.now(); setRen({ id: r.id, text: r.title }) }
@@ -724,6 +770,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
   return <div className="app">
     <aside className="side"><h1>Report Studio</h1>
       <button className="pri" style={{ width: '100%', marginBottom: 8 }} title="Un informe en blanco con portada genérica, sin textos de ningún área" onClick={newPersonal}>＋ Nuevo informe</button>
+      <button style={{ width: '100%', marginBottom: 8 }} title="Un informe en blanco que ya trae la guía de la reunión de seguimiento: estado general, alertas y riesgos, alertas nuevas, requerimientos y compromisos" onClick={newSeguimiento}>＋ Informe de seguimiento</button>
       {d && <button style={{ width: '100%', marginBottom: 12 }} title="Copia el informe que tienes abierto" onClick={create}>Duplicar informe</button>}
       <label style={{ cursor: 'pointer' }} title="Abre un paquete .rsz (con sus imágenes) o un JSON suelto">Importar paquete o JSON<input type="file" accept=".rsz,.zip,application/json,.json" style={{ display: 'none' }} onChange={async e => {
         const f = e.target.files?.[0]; if (!f) return
@@ -745,8 +792,9 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
           <div className="galb">
             {rail === 'plantillas' && <Gallery d={d} setD={setD} si={(() => { const w = where(); return w ? w.si : 0 })()} addBlocks={(si, bl) => addLoaded(si, bl)} newSection={newSection} flash={flash} />}
             {rail === 'elementos' && <div className="els"><p className="mut">Arrastra una casilla a la página, o haz clic para agregarla debajo de la seleccionada o al final de la sección que ves.</p>
-              <ElementGallery d={d} w={138} onPick={id => insert('el:' + id)} />
-              <h4 className="gh">Gráficos con vista previa</h4><ChartGallery d={d} drag w={138} onPick={k => insert('chart:' + k)} /></div>}
+              <input className="els-q" type="search" placeholder="Buscar: cifra, alerta, tabla, dona…" value={qEl} onChange={e => setQEl(e.target.value)} />
+              <ElementGallery d={d} w={138} q={qEl} onPick={id => insert('el:' + id)} onDelMia={quitarMia} />
+              <h4 className="gh">Gráficos con vista previa</h4><ChartGallery d={d} drag w={138} q={qEl} onPick={k => insert('chart:' + k)} /></div>}
             {rail === 'estructura' && <Outline d={d} setD={setD} sel={sel} go={goTo} goSection={goPreview} />}
             {rail === 'casilla' && <div id="rs-prop" className="prop" />}
           </div>

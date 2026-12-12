@@ -303,3 +303,8 @@ details.sty{background:#fff;border:1px solid #E3E8F1;border-style:solid;border-r
 .gl.cg{margin-top:4px}
 .cgd{margin-top:8px}.cgd>summary{cursor:pointer;font-weight:700;font-size:12.5px;color:#1F4E9C;padding:4px 0}
 .cgd .mut{margin:8px 0 0;font-size:11.5px}
+
+.els-q{width:100%;box-sizing:border-box;margin:2px 0 8px;padding:8px 10px;border:1px solid var(--line,#d9dee7);border-radius:10px;font:inherit}
+.mia-x{border:0;background:none;color:#a33;cursor:pointer;margin-left:6px;padding:0 4px;font-size:12px}
+
+.mine-btn{display:block;width:calc(100% - 24px);margin:8px 12px 0;padding:8px 10px;border:1px dashed var(--accent,#E8711A);background:rgba(232,113,26,.06);color:#b4530b;border-radius:10px;font:600 13px inherit;cursor:pointer}.mine-btn:hover{background:rgba(232,113,26,.16)}

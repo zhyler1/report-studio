@@ -8,6 +8,7 @@ export type Host = {
   sel(): string | null
   add(listPath: string, index?: number): void
   newSection?(): void
+  newTab?(secId: string, tabId?: string): void
   dropNew?(list: string, index: number, type: string, side: boolean): void
   kinds: string[]
   toast(m: string): void
@@ -298,6 +299,7 @@ export const mediaPaths = (b: Json, base: string): string[] => {
   w(b, base); return out
 }
 const MED = 'img.pimg,video.pimg,audio.mediaa'
+let MULTI: string[] = []   // casillas sumadas a la selección con Shift + clic (persiste cuando la vista previa se vuelve a dibujar)
 
 export function attach(doc: Document, h: Host) {
   if (!doc.body || doc.getElementById('rsBar')) return
@@ -323,7 +325,48 @@ export function attach(doc: Document, h: Host) {
   const blockAt = (p: string | null) => (p ? doc.querySelector(`.rs-b[data-bp="${p}"]`) : null)
   const label = (el: Element) => (el.hasAttribute('data-lk') ? '🔒 ' : '') + (BLOCK[el.getAttribute('data-bt') || ''] || el.getAttribute('data-bt') || '')
 
-  const drawSel = () => {
+  // ── selección múltiple: Shift + clic suma casillas; se mueven juntas (Mover libre) y se alinean o reparten ──
+  const mb = mk('rsMb'); const mos: HTMLElement[] = []
+  const stm = doc.createElement('style'); stm.textContent = `#rsMb{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;display:none;gap:4px;flex-wrap:wrap;justify-content:center;max-width:94vw;background:#0f1b33;padding:5px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.35);align-items:center}#rsMb button{font:600 12px Inter,system-ui,sans-serif;border:0;border-radius:6px;padding:5px 8px;background:#26385c;color:#fff;cursor:pointer}#rsMb button:hover{background:#3a5288}#rsMb span{color:#fff;font:600 12px Inter,system-ui,sans-serif;padding:0 6px}#rsMb .x{background:#a82a2a}.rsMo{position:absolute;pointer-events:none;border:2px dashed #E8711A;background:rgba(232,113,26,.10);border-radius:8px;z-index:99998}`; doc.head.appendChild(stm)
+  const grupo = () => [h.sel(), ...MULTI].filter((x, i, a): x is string => !!x && a.indexOf(x) === i && !!blockAt(x))
+  const drawMulti = () => {
+    mos.forEach(x => x.remove()); mos.length = 0
+    MULTI = MULTI.filter(p => p !== h.sel())
+    if (!h.sel()) MULTI = []
+    const g = grupo(); if (g.length < 2) { mb.style.display = 'none'; return }
+    g.forEach(p => { const r = rectOf(blockAt(p)!); if (!r) return
+      if (p !== h.sel()) { const o = doc.createElement('div'); o.className = 'rsMo'; Object.assign(o.style, { left: r.l - 3 + 'px', top: r.t - 3 + 'px', width: r.w + 6 + 'px', height: r.h + 6 + 'px' }); doc.body.appendChild(o); mos.push(o) } })
+    mb.innerHTML = `<span>${g.length} casillas</span><button data-m="l" title="Alinear a la izquierda">⇤ Izq.</button><button data-m="c" title="Centrar horizontalmente">↔ Centro</button><button data-m="r" title="Alinear a la derecha">⇥ Der.</button><button data-m="t" title="Alinear arriba">⤒ Arriba</button><button data-m="m" title="Centrar verticalmente">↕ Medio</button><button data-m="b" title="Alinear abajo">⤓ Abajo</button><button data-m="dh" title="Repartir con el mismo espacio entre ellas, de izquierda a derecha">⇔ Repartir</button><button data-m="dv" title="Repartir con el mismo espacio entre ellas, de arriba abajo">⇕ Repartir</button><button class="x" data-m="x" title="Soltar la selección múltiple (Esc)">✕</button>`
+    mb.style.display = 'flex'   // fija abajo y al centro: no tapa las casillas que quieres seguir sumando
+  }
+  const alinear = (m: string) => {
+    const it = grupo().filter(p => !lockedAt(h.get(), p)).map(p => ({ p, r: rectOf(blockAt(p)!)!, b: getAt(h.get(), p) })).filter(x => x.r && x.b)
+    if (it.length < 2) { h.toast('Necesitas al menos dos casillas sin bloquear'); return }
+    const minL = Math.min(...it.map(x => x.r.l)), maxR = Math.max(...it.map(x => x.r.l + x.r.w)), minT = Math.min(...it.map(x => x.r.t)), maxB = Math.max(...it.map(x => x.r.t + x.r.h))
+    const dxy = new Map<string, [number, number]>()
+    for (const x of it) {
+      let dx = 0, dy = 0
+      if (m === 'l') dx = minL - x.r.l; else if (m === 'r') dx = maxR - (x.r.l + x.r.w); else if (m === 'c') dx = (minL + maxR) / 2 - (x.r.l + x.r.w / 2)
+      else if (m === 't') dy = minT - x.r.t; else if (m === 'b') dy = maxB - (x.r.t + x.r.h); else if (m === 'm') dy = (minT + maxB) / 2 - (x.r.t + x.r.h / 2)
+      dxy.set(x.p, [dx, dy])
+    }
+    if (m === 'dh' || m === 'dv') {
+      const H = m === 'dh'; const s = [...it].sort((a, b) => H ? a.r.l - b.r.l : a.r.t - b.r.t)
+      const lo = H ? minL : minT, hi = H ? maxR : maxB, tot = s.reduce((a, x) => a + (H ? x.r.w : x.r.h), 0)
+      const gap = (hi - lo - tot) / (s.length - 1); let cur = lo
+      for (const x of s) { const d0 = cur - (H ? x.r.l : x.r.t); dxy.set(x.p, H ? [d0, 0] : [0, d0]); cur += (H ? x.r.w : x.r.h) + gap }
+    }
+    const cl = (v: number) => Math.max(-2000, Math.min(2000, Math.round(v)))
+    let d = h.get()
+    for (const x of it) { const [dx, dy] = dxy.get(x.p)!; d = setAt(d, x.p, { ...x.b, desp_x: cl((x.b.desp_x || 0) + dx) || undefined, desp_y: cl((x.b.desp_y || 0) + dy) || undefined }) }
+    h.put(d); h.toast(m === 'dh' || m === 'dv' ? 'Casillas repartidas' : 'Casillas alineadas · se ajusta en Propiedades › Mover')
+  }
+  mb.addEventListener('click', ev => { const b = (ev.target as HTMLElement).closest('button'); if (!b?.dataset.m) return; ev.stopPropagation(); if (b.dataset.m === 'x') { MULTI = []; drawSel() } else alinear(b.dataset.m) })
+  doc.addEventListener('mousedown', ev => { if (ev.shiftKey && h.sel() && (ev.target as HTMLElement).closest?.('.rs-b') && !(ev.target as HTMLElement).closest('[contenteditable=true],input,textarea,select')) { ev.preventDefault(); win.getSelection()?.removeAllRanges() } }, true)   // Shift + clic no debe seleccionar texto de la página
+  doc.addEventListener('keydown', ev => { if (ev.key === 'Escape' && MULTI.length && !(ev.target as HTMLElement)?.closest?.('[contenteditable=true],input,textarea,select')) { MULTI = []; drawSel() } }, true)
+  function drawSel() { drawSel0(); drawMulti() }
+
+  const drawSel0 = () => {
     const p = h.sel(); const el = blockAt(p)
     const r = place(sel, el)
     if (!r || !p || !el) { bar.style.display = 'none'; sel.innerHTML = ''; return }
@@ -429,7 +472,7 @@ export function attach(doc: Document, h: Host) {
   doc.addEventListener('click', e => {
     if (Date.now() - dragEnd < 350) { e.preventDefault(); e.stopPropagation(); return }
     const t = e.target as HTMLElement
-    if (t.closest('#rsBar') || t.closest('#rsSel') || t.closest('[contenteditable=true]')) return
+    if (t.closest('#rsBar') || t.closest('#rsMb') || t.closest('#rsSel') || t.closest('[contenteditable=true]')) return
     const du = t.closest('[data-idup]') as HTMLElement | null
     if (du) { e.preventDefault(); e.stopPropagation(); h.put(listOps.dup(h.get(), du.dataset.idup!)); h.toast('Paso duplicado: cámbiale el título, la fecha y el texto'); return }
     const cd = t.closest('[data-cdel]') as HTMLElement | null
@@ -456,7 +499,15 @@ export function attach(doc: Document, h: Host) {
     if (ad) { e.preventDefault(); const l = ad.dataset.addto!; h.add(l, (getAt(h.get(), l) || []).length); return }
     const el = t.closest('.rs-b'); if (!el) return
     if (t.closest('a')) e.preventDefault()
-    h.select(el.getAttribute('data-bp'))
+    const bp0 = el.getAttribute('data-bp')!
+    if (e.shiftKey && h.sel() && h.sel() !== bp0) {   // Shift + clic: suma o quita esta casilla de la selección múltiple
+      e.preventDefault(); e.stopPropagation()
+      MULTI = MULTI.includes(bp0) ? MULTI.filter(x => x !== bp0) : [...MULTI, bp0]
+      drawSel(); if (MULTI.length === 1) h.toast('Shift + clic suma más casillas · «Mover libre» las mueve juntas · la barra de abajo alinea y reparte · Esc suelta')
+      return
+    }
+    MULTI = []
+    h.select(bp0)
   }, true)
   // ── color de texto o cifra al seleccionar ──
   type Seg = { t: string; c: string }
@@ -657,7 +708,7 @@ export function attach(doc: Document, h: Host) {
   const onUp = (e: PointerEvent) => {
     e.preventDefault(); last = { x: e.clientX, y: e.clientY }; resolve()
     const from = dragP, at = dropAt; stopDrag()
-    if (from && at) applyDrop(from, at)
+    if (from && at) applyDrop(from, at, e.altKey)
   }
   const startDrag = (p: string, e: PointerEvent) => {
     if (lockedAt(h.get(), p)) { h.toast('Casilla bloqueada 🔒: desbloquéala para moverla'); return }
@@ -705,7 +756,31 @@ export function attach(doc: Document, h: Host) {
     const t = ev.dataTransfer?.getData(EL) || ''; const at = ext; extClear()
     if (t) h.dropNew?.(at?.list || '', at?.index ?? 0, t, !!at?.side)
   }, true)
-  const applyDrop = (from: string, at: Drop) => {
+  const sinIds = (o: Json): Json => Array.isArray(o) ? o.map(sinIds) : (o && typeof o === 'object') ? Object.fromEntries(Object.entries(o).filter(([k]) => !(k === 'id' && 'type' in o)).map(([k, v]) => [k, sinIds(v)])) : o
+  /** Alt + soltar: deja la casilla original donde está y pone una copia en el destino. */
+  const copyDrop = (from: string, at: Drop) => {
+    const d0 = h.get(); const src = getAt(d0, from); if (!src) return
+    const item = sinIds(cp(src)); delete item.locked
+    if (at.kind === 'tab' || at.kind === 'list') {
+      let tl: string
+      if (at.kind === 'tab') { const si = (d0.sections || []).findIndex((x: Json) => x.id === at.id); if (si < 0) { h.toast('Esa pestaña no es una sección editable'); return } tl = `sections.${si}.blocks`; dragEnd = 0; at.el.click() } else tl = at.list
+      if (lockedAt(d0, tl)) { h.toast('Esa casilla está bloqueada: no se puede soltar dentro'); return }
+      const dst = [...(getAt(d0, tl) || []), { ...item, span: 'full' }]
+      h.put(setAt(d0, tl, dst)); h.select(tl + '.' + (dst.length - 1)); h.toast('Copia creada'); return
+    }
+    if (at.swap) { h.toast('Para copiar, suéltala arriba, abajo o al lado de otra casilla'); return }
+    const q = parentOf(at.to); if (lockedAt(d0, q.list)) { h.toast('Esa casilla está bloqueada: no se puede soltar dentro'); return }
+    const tt = getAt(d0, at.to); const idx = q.i + (at.after ? 1 : 0)
+    let d: Json
+    if (at.side) {
+      const w = (tt?.span && tt.span !== 'full') ? tt.span : '1/2'
+      d = listOps.insert(d0, q.list, idx, { ...item, span: w })
+      if (!tt?.span || tt.span === 'full') d = setAt(d, at.to + '.span', w)
+    } else d = listOps.insert(d0, q.list, idx, { ...item, span: 'full' })
+    h.put(d); h.select(q.list + '.' + idx); h.toast('Copia creada (Alt + arrastrar)')
+  }
+  const applyDrop = (from: string, at: Drop, copy = false) => {
+    if (copy) { copyDrop(from, at); return }
     const d0 = h.get(); const sp = parentOf(from)
     const tgtPath = at.kind === 'block' ? parentOf(at.to).list : at.kind === 'list' ? at.list : ''
     if (tgtPath && lockedAt(d0, tgtPath)) { h.toast('Esa casilla está bloqueada: no se puede soltar dentro'); return }
@@ -751,7 +826,7 @@ export function attach(doc: Document, h: Host) {
   doc.addEventListener('pointerdown', e => {
     if (e.button !== 0 || dragP || e.pointerType === 'touch') return
     const t = e.target as HTMLElement
-    if (t.closest('#rsBar,#rsTx,#rsHov,#rsSel,[contenteditable=true],input,select,textarea,.rs-add,a,button,.tab,svg')) return
+    if (t.closest('#rsBar,#rsMb,#rsTx,#rsHov,#rsSel,[contenteditable=true],input,select,textarea,.rs-add,a,button,.tab,svg')) return
     const el = t.closest('.rs-b'); if (!el) return
     const p = el.getAttribute('data-bp')!, x0 = e.clientX, y0 = e.clientY
     const end = () => { clearTimeout(timer); doc.removeEventListener('pointermove', mv, true); doc.removeEventListener('pointerup', end, true) }
@@ -805,6 +880,7 @@ export function attach(doc: Document, h: Host) {
       const r = rectOf(o); if (r && r.w > 8 && r.h > 8) otros.push(r)
     })
     const kids = [...el.children] as HTMLElement[]
+    const mates = MULTI.filter(q => q !== p && !lockedAt(h.get(), q)).map(q => { const me = blockAt(q), mbk = getAt(h.get(), q); return me && mbk ? { q, ox: mbk.desp_x || 0, oy: mbk.desp_y || 0, kids: [...me.children] as HTMLElement[] } : null }).filter((x): x is { q: string; ox: number; oy: number; kids: HTMLElement[] } => !!x)
     let nx = ox, ny = oy
     doc.body.classList.add('rs-free'); hov.style.display = 'none'
     const mv = (ev: PointerEvent) => {
@@ -824,6 +900,7 @@ export function attach(doc: Document, h: Host) {
       }
       nx = Math.max(-2000, Math.min(2000, Math.round(ox + dx))); ny = Math.max(-2000, Math.min(2000, Math.round(oy + dy)))
       kids.forEach(k => { k.style.transform = `translate(${nx}px,${ny}px)` })
+      mates.forEach(m => { const mx = Math.max(-2000, Math.min(2000, Math.round(m.ox + dx))), my = Math.max(-2000, Math.min(2000, Math.round(m.oy + dy))); m.kids.forEach(k => { k.style.transform = `translate(${mx}px,${my}px)` }) })
       const H = doc.documentElement.scrollHeight, W = doc.documentElement.scrollWidth
       Object.assign(gx.style, lx === null ? { display: 'none' } : { display: 'block', left: lx + 'px', top: '0px', height: H + 'px' })
       Object.assign(gy.style, ly === null ? { display: 'none' } : { display: 'block', top: ly + 'px', left: '0px', width: W + 'px' })
@@ -835,8 +912,10 @@ export function attach(doc: Document, h: Host) {
       doc.removeEventListener('pointermove', mv, true); doc.removeEventListener('pointerup', up, true)
       doc.body.classList.remove('rs-free'); gx.style.display = 'none'; gy.style.display = 'none'; drop.style.display = 'none'
       dragEnd = Date.now()
-      const b = getAt(h.get(), p); if (!b || (nx === ox && ny === oy)) { kids.forEach(k => { k.style.transform = '' }); drawSel(); return }
-      h.put(setAt(h.get(), p, { ...b, desp_x: nx || undefined, desp_y: ny || undefined })); h.toast(`Movida a ${nx}, ${ny} px · se puede ajustar o quitar en Propiedades`)
+      const b = getAt(h.get(), p); if (!b || (nx === ox && ny === oy)) { kids.forEach(k => { k.style.transform = '' }); mates.forEach(m => m.kids.forEach(k => { k.style.transform = '' })); drawSel(); return }
+      const ddx = nx - ox, ddy = ny - oy; let dn = setAt(h.get(), p, { ...b, desp_x: nx || undefined, desp_y: ny || undefined })
+      for (const m of mates) { const mbk = getAt(dn, m.q); if (mbk) dn = setAt(dn, m.q, { ...mbk, desp_x: Math.max(-2000, Math.min(2000, Math.round(m.ox + ddx))) || undefined, desp_y: Math.max(-2000, Math.min(2000, Math.round(m.oy + ddy))) || undefined }) }
+      h.put(dn); h.toast(mates.length ? `${mates.length + 1} casillas movidas juntas` : `Movida a ${nx}, ${ny} px · se puede ajustar o quitar en Propiedades`)
     }
     doc.addEventListener('pointermove', mv, true); doc.addEventListener('pointerup', up, true)
   })
@@ -847,6 +926,18 @@ export function attach(doc: Document, h: Host) {
     const pb = doc.createElement('button'); pb.id = 'rsPlus'; pb.type = 'button'; pb.textContent = '+'; pb.setAttribute('aria-label', 'Nueva sección'); pb.title = 'Nueva sección: crea otro botón con su sección y su tarjeta en Inicio'
     tabsEl.appendChild(pb)
     pb.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); h.newSection!() })
+  }
+  // ── «+» al final de cada fila de botones de una sección (y de sub-botones): agrega otro botón ahí mismo ──
+  if (h.newTab) {
+    doc.querySelectorAll<HTMLElement>('.subnav, .snav2').forEach(nav => {
+      if (nav.querySelector('.rsPlusT')) return
+      const sec = (nav.closest('.panel') as HTMLElement | null)?.id.replace(/^p-/, ''); if (!sec) return
+      const tabId = nav.classList.contains('snav2') ? nav.getAttribute('data-sn2') || undefined : undefined
+      const b = doc.createElement('button'); b.type = 'button'; b.className = 'sbtn rsPlusT'; b.textContent = '+'
+      b.title = tabId ? 'Nuevo sub-botón' : 'Nuevo botón en esta sección'; b.setAttribute('aria-label', b.title)
+      b.setAttribute('style', 'border:2px dashed #E8711A;background:rgba(232,113,26,.06);color:#E8711A;padding:8px 14px;font-weight:800')
+      nav.appendChild(b); b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); h.newTab!(sec, tabId) })
+    })
   }
   win.addEventListener('resize', drawSel)
   const redraw = () => drawSel()

@@ -13,8 +13,8 @@ export const DEMOS = demos as Record<string, Json>
 export const demoDe = (kind: string): Json => JSON.parse(JSON.stringify(DEMOS[kind] || { kind, title: NOMBRE_TIPO[kind] || kind, labels: ['A', 'B', 'C'], series: [{ name: 'Serie 1', values: [10, 20, 15] }] }))
 
 /** Los tipos de gráfico con vista previa real. `drag` los hace arrastrables a la página. */
-export default function ChartGallery({ d, onPick, actual, w = 138, drag }: { d: Json; onPick: (kind: string) => void; actual?: string; w?: number; drag?: boolean }) {
-  return <div className="gl cg">{Object.keys(NOMBRE_TIPO).map(k => {
+export default function ChartGallery({ d, onPick, actual, w = 138, drag, q = '' }: { d: Json; onPick: (kind: string) => void; actual?: string; w?: number; drag?: boolean; q?: string }) {
+  return <div className="gl cg">{Object.keys(NOMBRE_TIPO).filter(k => !q.trim() || (NOMBRE_TIPO[k] + ' gráfico').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(q.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())).map(k => {
     const t = <Thumb id={'c:' + k} w={w} ratio={0.62} section="prev" focus title={NOMBRE_TIPO[k]} on={actual === k} onClick={() => onPick(k)}
       build={() => ({ ...d, sections: [{ id: 'prev', label: 'Gráfico', title: 'Gráfico', hidden: false, blocks: [{ ...demoDe(k), title: '', caption: '' }] }] })} />
     return <div key={k} className="gc" {...(drag ? { draggable: true, onDragStart: (e: React.DragEvent) => { e.dataTransfer.setData('application/x-rs-el', 'chart:' + k); e.dataTransfer.effectAllowed = 'copy' } } : {})}>{t}<b>{NOMBRE_TIPO[k]}</b></div>

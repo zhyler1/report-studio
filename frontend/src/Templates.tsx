@@ -13,7 +13,7 @@ export default function Templates({ current, onAdd, onNew, onClose, flash }: {
   onAdd: (blocks: Json[]) => void; onNew: (sec: Json, name: string) => void; onClose: () => void; flash: (m: string) => void
 }) {
   const [list, setList] = useState<Tpl[]>([]); const [name, setName] = useState(''); const [busy, setBusy] = useState(false)
-  const load = () => api.templates().then(setList).catch(e => flash(e.message))
+  const load = () => api.templates().then(l => setList(l.filter(x => x.section?.subtitle !== '#casilla'))).catch(e => flash(e.message))
   useEffect(() => { load() }, [])
   const save = async () => {
     if (!current || !name.trim()) return

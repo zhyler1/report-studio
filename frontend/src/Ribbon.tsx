@@ -304,7 +304,7 @@ export default function Ribbon(p: RibProps) {
           <div className="fld"><label>Al abrir</label><select value={th.default} onChange={e => setTh({ default: e.target.value })}><option value="light">Claro</option><option value="dark">Oscuro</option></select></div></Grp>
         <Grp t="Secciones"><Btn i="layers" l="Íconos de sección" title="Elige entre 20 íconos animados para cada sección" onClick={() => p.openDrawer('secciones')} /></Grp>
       </>}
-      {b && host && createPortal(<div className="pane"><div className="phead"><b>Casilla seleccionada</b><span>{b.type}</span></div>
+      {b && host && createPortal(<div className="pane"><div className="phead"><b>Casilla seleccionada</b><span>{b.type}</span></div><button className="mine-btn" title="Guarda esta casilla tal como está (textos, colores, tamaños) para reusarla desde Elementos → Mis casillas" onClick={() => p.op('guardarmia')}>★ Guardar en mis casillas</button>
         {b.locked ? <>
         <Grp t="Bloqueo"><Btn i="unlock" l="Desbloquear" title="Quita el bloqueo para poder cambiarla" onClick={() => p.op('lock')} /></Grp>
         <span className="rmut"><Ic n="lock" /> Esta casilla está bloqueada: no se mueve, edita ni borra, y los líderes no pueden cambiarla.</span>
@@ -357,7 +357,7 @@ export default function Ribbon(p: RibProps) {
         <Grp t="Animación de entrada"><div className="fld"><label>Al abrir la página</label><select value={b.anim || ''} onChange={e => putB({ anim: e.target.value || undefined })}>{ANIMS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div></Grp>
         </Sec>
         <Sec t="Copiar, bloquear y quitar" closed>
-        <Grp t="Entre botones y secciones"><Btn i="copy" l="Copiar" title="Ctrl/Cmd + C: copia la casilla para pegarla en otro botón o sección" onClick={() => p.op('copy')} /><Btn i="trash" l="Cortar" title="Ctrl/Cmd + X: la mueve a otro botón o sección" onClick={() => p.op('cut')} /><Btn i="import" l="Pegar" title="Ctrl/Cmd + V: pega debajo de la casilla seleccionada o al final del botón que estás viendo" onClick={() => p.op('paste')} /></Grp>
+        <Grp t="Entre botones y secciones"><Btn i="copy" l="Copiar" title="Ctrl/Cmd + C: copia la casilla para pegarla en otro botón o sección" onClick={() => p.op('copy')} /><Btn i="trash" l="Cortar" title="Ctrl/Cmd + X: la mueve a otro botón o sección" onClick={() => p.op('cut')} /><Btn i="import" l="Pegar" title="Ctrl/Cmd + V: pega debajo de la casilla seleccionada o al final del botón que estás viendo" onClick={() => p.op('paste')} /><Btn i="layers" l="Guardar en mis casillas" title="Guarda esta casilla tal como está (textos, colores, tamaños) para reusarla desde Elementos → Mis casillas" onClick={() => p.op('guardarmia')} /></Grp>
         <Grp t="Más"><Btn i="sliders" l="Todas las opciones" onClick={() => p.openDrawer('casilla')} /><Btn i="lock" l="Bloquear" title="Nadie la mueve, edita ni borra por accidente" onClick={() => p.op('lock')} /><Btn i="trash" l="Quitar" cls="danger" title="Supr" onClick={() => p.op('del')} /></Grp>
         </Sec>
         </>}

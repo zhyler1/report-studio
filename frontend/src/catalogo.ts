@@ -52,4 +52,7 @@ export const CATALOGO: Elem[] = [
   { id: 'propuestas', cat: 'Gestión y Bienestar', name: 'Propuestas / cotizaciones', block: { type: 'proposals', show: ['ancheta'], ancheta_title: 'PROPUESTAS · Anchetas', ancheta: [['10', '$ 50.000', '$ 500.000'], ['5', '$ 90.000', '$ 450.000']] } },
   { id: 'html', cat: 'Gestión y Bienestar', name: 'HTML a medida', block: { type: 'html', html: '<p>Escribe aquí tu HTML.</p>' } },
 ]
-export const elemDe = (id: string): Elem | undefined => CATALOGO.find(e => e.id === id)
+export const MIAS: Elem[] = []   // «Mis casillas»: casillas que el usuario guardó (viven en la base, como las plantillas)
+export const setMias = (l: Elem[]) => { MIAS.splice(0, MIAS.length, ...l) }
+export const elemDe = (id: string): Elem | undefined => CATALOGO.find(e => e.id === id) || MIAS.find(e => e.id === id)
+export const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
