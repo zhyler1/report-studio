@@ -354,3 +354,13 @@ input,select,textarea,.els-q{background:var(--t-soft);color:var(--t-ink);border-
 .psec{background:var(--t-panel)!important;border-color:var(--t-line)!important;color:var(--t-ink)}.psec summary{color:var(--t-ink)!important}.pbody{background:var(--t-panel)!important}
 .pbody label,.pbody .fld label{color:var(--t-mut)}
 .psec select,.psec input:not([type=range]):not([type=color]):not([type=checkbox]),.tx-row select,.tx-row input[type=text]{background:var(--t-soft)!important;color:var(--t-ink)!important}
+.aic{display:flex;flex-direction:column;height:100%;min-height:0}.aic-ctx{padding:8px 12px;font-size:12.5px;color:var(--t-mut);border-bottom:1px solid var(--t-line)}.aic-ctx b{color:var(--t-ink)}
+.aic-log{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.aic-ideas{display:flex;flex-direction:column;gap:6px}.aic-ideas button{text-align:left;padding:7px 10px;font-size:12.5px}.aic-cfg{color:var(--t-acc)!important;border-style:dashed!important}
+.aic-m{padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.4;max-width:100%}.aic-m.user{background:var(--t-acc-soft);align-self:flex-end}.aic-m.ai{background:var(--t-soft);align-self:stretch}
+.aic-m .thm{margin:8px 0 6px}.aic-act{display:flex;gap:6px}.aic-in{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--t-line);align-items:flex-end}.aic-in textarea{flex:1;resize:none;font:inherit;font-size:13px;padding:7px 9px;border-radius:8px}
+.aic-modos{display:flex;gap:4px;padding:8px 10px 0}.aic-modos button{flex:1;padding:6px 4px;font-size:12.5px}.aic-modos button.on{background:var(--t-acc-soft);color:var(--t-acc);border-color:var(--t-acc)}
+.aic-ed{display:flex;flex-direction:column;flex:1;min-height:0}.aic-scroll{flex:1;overflow:auto}.aic-pad{display:flex;flex-direction:column;gap:8px;padding:10px 12px;font-size:13px}
+.aic-pad label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--t-mut)}.aic-pad input,.aic-pad textarea,.aic-hint{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;width:100%;box-sizing:border-box}
+.aic-mat{display:flex;flex-direction:column;gap:6px}.aic-matb{display:flex;gap:8px;align-items:center;font-size:12px}.aic-lst{display:flex;flex-direction:column;gap:6px}
+.aic-sec{padding:8px 10px;border:1px solid var(--t-line);border-radius:10px;display:flex;flex-direction:column;gap:4px}.aic-sec.off{opacity:.5}.aic-chk{flex-direction:row!important;align-items:center;gap:6px!important}.aic-chk input[type=checkbox]{width:auto}

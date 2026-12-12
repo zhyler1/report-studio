@@ -557,6 +557,12 @@ def fixed_texts():
 class AiBody(BaseModel):
     key: str = ""
     model: str = ""
+    engine: str = ""          # "" = automático; anthropic | openai | ollama
+    openai_url: str = ""
+    openai_key: str = ""
+    openai_model: str = ""
+    ollama_url: str = ""
+    ollama_model: str = ""
 
 
 def _mask(k: str) -> str:
@@ -565,21 +571,30 @@ def _mask(k: str) -> str:
 
 @router.get("/ai")
 def ai_get(user=Depends(guard)):
-    """Estado del motor de IA. Nunca devuelve la clave completa; solo el administrador la ve."""
+    """Estado de los motores de IA. Nunca devuelve una clave completa; solo el administrador la ve."""
     auth.require_admin(user)
     k, src = llm.api_key()
-    return {"engine": llm.engine(), "source": src, "key_hint": _mask(k), "model": llm.model_name()}
+    o, ol = llm.openai_cfg(), llm.ollama_cfg()
+    return {"engine": llm.engine(), "source": src, "key_hint": _mask(k), "model": llm.model_name(),
+            "choice": llm.load_settings().get("engine", ""), "engines": llm.ENGINES,
+            "ready": {e: llm.configured(e) for e in llm.ENGINES},
+            "openai": {"url": o["url"], "model": o["model"], "key_hint": _mask(o["key"])},
+            "ollama": {"url": ol["url"], "model": ol["model"]}}
 
 
 @router.put("/ai")
 def ai_put(body: AiBody, user=Depends(guard)):
     auth.require_admin(user)
     key = body.key.strip()
-    if not key and not llm.load_settings().get("anthropic_key"):
-        raise HTTPException(422, "Pega la clave de la API")
     if key and not key.startswith("sk-"):
-        raise HTTPException(422, "La clave debería empezar por sk-")
-    llm.save_settings(key or llm.load_settings().get("anthropic_key", ""), body.model)
+        raise HTTPException(422, "La clave de Claude debería empezar por sk-")
+    if body.engine and body.engine not in llm.ENGINES:
+        raise HTTPException(422, "Motor desconocido")
+    for u in (body.openai_url, body.ollama_url):
+        if u.strip() and not u.strip().startswith(("http://", "https://")):
+            raise HTTPException(422, "La dirección debe empezar por http:// o https://")
+    llm.save_settings(key, body.model, engine=body.engine, openai_url=body.openai_url, openai_key=body.openai_key,
+                      openai_model=body.openai_model, ollama_url=body.ollama_url, ollama_model=body.ollama_model)
     return ai_get(user)
 
 
@@ -592,16 +607,62 @@ def ai_del(user=Depends(guard)):
 
 @router.post("/ai/test")
 def ai_test(user=Depends(guard)):
-    """Una llamada mínima para comprobar que la clave y el modelo funcionan."""
+    """Una llamada mínima para comprobar que el motor elegido funciona."""
     auth.require_admin(user)
-    if llm.engine() != "anthropic":
-        raise HTTPException(422, "No hay clave de la API configurada")
+    if llm.engine() is None:
+        raise HTTPException(422, "No hay un motor de IA configurado")
     try:
         llm.complete("Responde solo con la palabra ok.", "ok", max_tokens=10)
     except Exception as e:
-        msg = str(e).replace(llm.api_key()[0], "***")[:200]
-        raise HTTPException(502, f"No funcionó: {type(e).__name__}: {msg}")
+        msg = str(e)
+        for sec in (llm.api_key()[0], llm.openai_cfg()["key"]):
+            if sec:
+                msg = msg.replace(sec, "***")
+        raise HTTPException(502, f"No funcionó: {type(e).__name__}: {msg[:200]}")
     return {"ok": True}
+
+
+class AiEditBody(BaseModel):
+    instruction: str
+    block: dict
+    history: list[dict] = []
+
+
+@router.post("/ai/edit")
+def ai_edit(body: AiEditBody, user=Depends(guard)):
+    """Chat de IA: propone el cambio de UNA casilla; no guarda nada, quien edita acepta o descarta."""
+    if not body.instruction.strip():
+        raise HTTPException(422, "Escribe qué quieres cambiar")
+    from . import ai_edit as ae
+    try:
+        return ae.edit_block(body.instruction, body.block, body.history)
+    except Exception as e:
+        msg = str(e)
+        for sec in (llm.api_key()[0], llm.openai_cfg()["key"]):
+            if sec:
+                msg = msg.replace(sec, "***")
+        raise HTTPException(502, f"La IA no respondió: {type(e).__name__}: {msg[:200]}")
+
+
+class AiPlanBody(BaseModel):
+    text: str
+    answers: dict[str, Any] = {}
+
+
+@router.post("/ai/plan")
+def ai_plan(body: AiPlanBody, user=Depends(guard)):
+    """Nivel 3: propone el índice del informe; las secciones se generan después, una a una, con /ingest/propose."""
+    if not body.text.strip():
+        raise HTTPException(422, "Pega el material del informe o sube un documento")
+    from . import ai_edit as ae
+    try:
+        return ae.plan(body.text, body.answers)
+    except Exception as e:
+        msg = str(e)
+        for sec in (llm.api_key()[0], llm.openai_cfg()["key"]):
+            if sec:
+                msg = msg.replace(sec, "***")
+        raise HTTPException(502, f"La IA no respondió: {type(e).__name__}: {msg[:200]}")
 
 
 @router.get("/ingest/status")

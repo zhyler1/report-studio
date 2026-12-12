@@ -2,6 +2,7 @@ import Outline from './Outline'
 import Gallery from './Gallery'
 import ChartGallery, { demoDe } from './ChartGallery'
 import ElementGallery from './ElementGallery'
+import AiChat from './AiChat'
 import { elemDe, setMias, type Elem } from './catalogo'
 import { strip } from './Templates'
 import { Ic } from './Ribbon'
@@ -370,7 +371,7 @@ function Versiones({ id, onRestore, refreshKey }: { id: number; onRestore: () =>
     {v.n !== vs[0]?.n && <button onClick={async () => { if (confirm(`¿Restaurar la versión ${v.n}? Se guarda como una versión nueva.`)) { await api.restore(id, v.n); onRestore() } }}>Restaurar</button>}</div>)}</div>
 }
 
-type Rail = 'plantillas' | 'elementos' | 'estructura' | 'casilla'
+type Rail = 'plantillas' | 'elementos' | 'estructura' | 'ia' | 'casilla'
 export default function App({ esAdmin = true }: { servidorPersonal?: boolean; esAdmin?: boolean }) {
   const [rows, setRows] = useState<ReportRow[]>([])
   const [id, setId] = useState<number | null>(null)
@@ -658,6 +659,18 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
     setD({ ...dd, sections: [...dd.sections, { ...sec, id: nid, label, home, hidden: false }] })
     flash('Sección «' + label + '» creada, con su tarjeta en Inicio · cambia el nombre en Datos › Secciones'); goAfter.current = nid
   }
+  const addSectionsAI = (ss: { label: string; title: string; blocks: Json[] }[]) => {
+    const dd = dRef.current; if (!dd) return
+    const ids: string[] = dd.sections.map((x: Json) => x.id); const nuevas: Json[] = []
+    ss.forEach(sec => {
+      const slug = sec.label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'seccion'
+      let nid = slug, n = 2; while (ids.includes(nid)) nid = slug + '-' + n++; ids.push(nid)
+      const sg = sec.blocks.find(b => b.type === 'stat_grid')
+      const home = { title: sec.label, columns: 0, text: '', tag: '', tag_tone: 'red', stats: ((sg?.items || []) as Json[]).slice(0, 3).map(i => ({ value: i.value, label: i.label, prefix: i.prefix || '', suffix: i.suffix || '', animate: true, color: 'auto', long: false })) }
+      nuevas.push({ id: nid, label: sec.label, title: sec.title, subtitle: '', blocks: sec.blocks, home, hidden: false })
+    })
+    setD({ ...dd, sections: [...dd.sections, ...nuevas] }); flash(nuevas.length + ' sección(es) creadas, con su tarjeta en Inicio')
+  }
   const addLoaded = (si: number, blocks: Json[], ti = 0, porTema = false, dudas: string[] = [], inicio: Json | null = null, reemplazar = false) => {
     if (dudas.length) setTimeout(() => alert('Quedó cargado. Revisa estos puntos que la IA no pudo resolver:\n\n' + dudas.map(x => '• ' + x.replace(/^Revisar:\s*/i, '')).join('\n')), 300)
     const dd = dRef.current; if (!dd) return
@@ -788,10 +801,10 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
         admin={esAdmin} openDrawer={openDrawer} insert={insert} openTpl={openTpl} openCatalog={() => setRail('elementos')} op={op} kinds={kinds} />
       {issues.length > 0 && <div className="issues" style={{ margin: '6px 12px' }}><b>Avisos (para guardar hay que corregirlos):</b><ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{issues.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
       <div className="work">
-        <nav className="rail">{([['plantillas', 'layers', 'Plantillas'], ['elementos', 'plus', 'Elementos'], ['estructura', 'list', 'Estructura']] as [Rail, string, string][]).concat(sel ? [['casilla', 'sliders', 'Casilla']] : []).map(([k, i, l]) =>
+        <nav className="rail">{([['plantillas', 'layers', 'Plantillas'], ['elementos', 'plus', 'Elementos'], ['estructura', 'list', 'Estructura'], ['ia', 'spark', 'IA']] as [Rail, string, string][]).concat(sel ? [['casilla', 'sliders', 'Casilla']] : []).map(([k, i, l]) =>
           <button key={k} className={rail === k ? 'on' : ''} title={l} onClick={() => setRail(r => r === k ? null : k)}><Ic n={i} /><span>{l}</span></button>)}</nav>
         {rail && <div className="gal">
-          <div className="galh"><b>{({ plantillas: 'Plantillas', elementos: 'Elementos', estructura: 'Estructura del informe', casilla: 'Propiedades' } as Record<Rail, string>)[rail]}</b><button title="Cerrar el panel" onClick={() => setRail(null)}>✕</button></div>
+          <div className="galh"><b>{({ plantillas: 'Plantillas', elementos: 'Elementos', estructura: 'Estructura del informe', ia: 'Asistente de IA', casilla: 'Propiedades' } as Record<Rail, string>)[rail]}</b><button title="Cerrar el panel" onClick={() => setRail(null)}>✕</button></div>
           <div className="galb">
             {rail === 'plantillas' && <Gallery d={d} setD={setD} si={(() => { const w = where(); return w ? w.si : 0 })()} addBlocks={(si, bl) => addLoaded(si, bl)} newSection={newSection} flash={flash} />}
             {rail === 'elementos' && <div className="els"><p className="mut">Arrastra una casilla a la página, o haz clic para agregarla debajo de la seleccionada o al final de la sección que ves.</p>
@@ -799,6 +812,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
               <ElementGallery d={d} w={138} q={qEl} onPick={id => insert('el:' + id)} onDelMia={quitarMia} />
               <h4 className="gh">Gráficos con vista previa</h4><ChartGallery d={d} drag w={138} q={qEl} onPick={k => insert('chart:' + k)} /></div>}
             {rail === 'estructura' && <Outline d={d} setD={setD} sel={sel} go={goTo} goSection={goPreview} />}
+            {rail === 'ia' && <AiChat d={d} sel={sel} w={250} apply={(p, bl) => { setD(setAt(d, p, bl)); flash('Cambio aplicado') }} addBlocks={bs => { const w0 = where(); const dd = dRef.current; if (!w0 || !dd) { flash('Abre una sección para agregar las casillas'); return } let nd = dd; bs.forEach((b, i) => { nd = listOps.insert(nd, w0.list, w0.index + i, b) }); setD(nd); flash(bs.length + ' casilla(s) agregadas') }} addSections={ss => addSectionsAI(ss)} goAjustes={() => { if (esAdmin) openDrawer('ia'); else flash('Pídele al administrador que elija el motor de IA (Publicar → Motor de IA)') }} />}
             {rail === 'casilla' && <div id="rs-prop" className="prop" />}
           </div>
         </div>}

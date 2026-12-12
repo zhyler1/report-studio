@@ -20,14 +20,28 @@ def load_settings() -> dict:
         return {}
 
 
-def save_settings(key: str, model: str = "") -> None:
+def save_settings(key: str = "", model: str = "", **extra: str) -> None:
+    """Guarda lo que llegue sin borrar lo demás: la clave de Claude, su modelo y los datos de los otros motores."""
     p = _settings_path()
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps({"anthropic_key": key.strip(), "model": model.strip()}), encoding="utf-8")
+    cur = load_settings()
+    if key.strip():
+        cur["anthropic_key"] = key.strip()
+    cur["model"] = model.strip()
+    for k, v in extra.items():
+        if k in _EXTRA and v is not None:
+            if k.endswith("_key") and not str(v).strip():
+                continue   # una clave vacía no borra la que ya hay
+            cur[k] = str(v).strip()
+    p.write_text(json.dumps(cur), encoding="utf-8")
     try:
         p.chmod(0o600)   # solo el dueño del computador puede leerla
     except OSError:
         pass
+
+
+_EXTRA = ("engine", "openai_url", "openai_key", "openai_model", "ollama_url", "ollama_model")
+ENGINES = {"anthropic": "Claude (API de Anthropic)", "openai": "Compatible con OpenAI (OpenAI, Gemini, Groq, LM Studio…)", "ollama": "Local con Ollama"}
 
 
 def clear_settings() -> None:
@@ -49,16 +63,42 @@ def model_name() -> str:
     return os.environ.get("RS_ANTHROPIC_MODEL") or load_settings().get("model") or "claude-sonnet-5-5"
 
 
+def openai_cfg() -> dict:
+    s = load_settings()
+    return {"url": (os.environ.get("RS_OPENAI_URL") or s.get("openai_url") or "").rstrip("/"),
+            "key": os.environ.get("RS_OPENAI_KEY") or s.get("openai_key", ""),
+            "model": os.environ.get("RS_OPENAI_MODEL") or s.get("openai_model", "")}
+
+
+def ollama_cfg() -> dict:
+    s = load_settings()
+    return {"url": (os.environ.get("RS_OLLAMA_URL") or s.get("ollama_url") or "").rstrip("/"),
+            "model": os.environ.get("RS_OLLAMA_MODEL") or s.get("ollama_model") or "llama3.1:70b"}
+
+
+def configured(e: str) -> bool:
+    if e == "anthropic":
+        return bool(api_key()[0])
+    if e == "openai":
+        c = openai_cfg()
+        return bool(c["url"] and c["model"])
+    if e == "ollama":
+        return bool(ollama_cfg()["url"])
+    return False
+
+
 def engine() -> str | None:
     forced = os.environ.get("RS_LLM", "").lower()
     if forced == "none":
         return None
-    if forced in ("anthropic", "ollama"):
+    if forced in ENGINES:
         return forced
-    if api_key()[0]:
-        return "anthropic"
-    if os.environ.get("RS_OLLAMA_URL"):
-        return "ollama"
+    pick = load_settings().get("engine", "")
+    if pick in ENGINES and configured(pick):
+        return pick
+    for e in ("anthropic", "openai", "ollama"):
+        if configured(e):
+            return e
     return None
 
 
@@ -77,11 +117,24 @@ def complete(system: str, user: str, max_tokens: int = 16000) -> str:   # holgad
             raise RuntimeError("La respuesta de la IA se cortó por ser muy larga: carga el documento por partes (por ejemplo, un tema a la vez).")
         return "".join(b.get("text", "") for b in j["content"])
     if e == "ollama":
-        url = os.environ.get("RS_OLLAMA_URL", "http://localhost:11434").rstrip("/")
+        c = ollama_cfg()
+        url = c["url"] or "http://localhost:11434"
         r = httpx.post(f"{url}/api/chat", json={
-            "model": os.environ.get("RS_OLLAMA_MODEL", "llama3.1:70b"), "stream": False, "format": "json",
+            "model": c["model"], "stream": False, "format": "json",
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "options": {"num_ctx": 32768, "temperature": 0.1}}, timeout=600)
         r.raise_for_status()
         return r.json()["message"]["content"]
+    if e == "openai":
+        c = openai_cfg()
+        r = httpx.post(f"{c['url']}/chat/completions",
+                       headers={"Authorization": f"Bearer {c['key']}", "content-type": "application/json"},
+                       json={"model": c["model"], "max_tokens": max_tokens,
+                             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
+                       timeout=600)
+        r.raise_for_status()
+        j = r.json()["choices"][0]
+        if j.get("finish_reason") == "length":
+            raise RuntimeError("La respuesta de la IA se cortó por ser muy larga: pide menos cosas a la vez.")
+        return j["message"]["content"] or ""
     raise RuntimeError("No hay motor de IA configurado")
