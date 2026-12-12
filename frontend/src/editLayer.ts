@@ -579,8 +579,28 @@ export function attach(doc: Document, h: Host) {
     let u = i.value.trim(); if (u && !/^(https?:\/\/|mailto:)/i.test(u)) u = /@/.test(u) ? 'mailto:' + u : 'https://' + u
     applyFmt(f => setKey(f, 'a', u))
   })
-  TXT.hay = () => !!pend
+  // si no hay un texto «preparado» pero sí una selección viva en la página (p. ej. tras doble clic para escribir), se usa esa selección
+  const desdeSel = () => {
+    if (pend) return
+    const ed = doc.querySelector('[contenteditable=true]') as HTMLElement | null
+    const s = win.getSelection()
+    if (ed) {   // estaba escribiendo (doble clic): se cierra la edición y se prepara lo seleccionado (o todo el texto) para dar formato
+      let a0 = 0, b0 = (ed.textContent || '').length
+      if (s && s.rangeCount && !s.isCollapsed && ed.contains(s.anchorNode)) {
+        const rg = s.getRangeAt(0), p0 = doc.createRange(); p0.selectNodeContents(ed); p0.setEnd(rg.startContainer, rg.startOffset)
+        a0 = p0.toString().length; b0 = a0 + rg.toString().length
+      }
+      const d0 = h.get(); ed.blur()
+      if (h.get() !== d0) { h.toast('Texto actualizado. Elígelo otra vez para darle formato.'); return }
+      const tn = ed.firstChild; if (!tn || tn.nodeType !== 3) return
+      const r = doc.createRange(); r.setStart(tn, Math.min(a0, (tn.nodeValue || '').length)); r.setEnd(tn, Math.min(b0, (tn.nodeValue || '').length))
+      fromRange(r, false); return
+    }
+    if (s && s.rangeCount && !s.isCollapsed) fromRange(s.getRangeAt(0), false)
+  }
+  TXT.hay = () => { desdeSel(); return !!pend }
   TXT.run = (a, v = '') => {
+    desdeSel()
     if (!pend) { h.toast('Primero selecciona un texto en la página, arrastrando el mouse sobre él'); return }
     if (a === 'c') { setColor('c', v); return }
     if (a === 'bg') { setColor('bg', v); return }

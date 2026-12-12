@@ -26,7 +26,7 @@ const LS = {
 type Prev = { tab: string; sub: (string | null)[]; y: number }
 // al recargar la vista previa tras un cambio: sin portada ni animaciones de entrada (se quitan al asentarse)
 const QUIET = '<style id="rs-quiet">#intro{display:none!important}*,*::before,*::after{animation-delay:0s!important;animation-duration:.001s!important;transition:none!important}</style>'
-const restoreJs = (p: Prev) => `<script>addEventListener('load',function(){setTimeout(function(){var g=document.getElementById('iGo');if(g)g.click();var t=document.querySelector('.tab[data-t="${p.tab}"]');if(t)t.click();${JSON.stringify(p.sub)}.forEach(function(s){if(!s)return;var n=s.indexOf('2:')===0;var b=document.querySelector(n?'.sbtn[data-s2="'+s.slice(2)+'"]':'.sbtn[data-s="'+s+'"]');if(b)b.click()});setTimeout(function(){scrollTo(0,${p.y})},200);setTimeout(function(){var q=document.getElementById('rs-quiet');if(q)q.remove()},1100)},120)})</script>`
+const restoreJs = (p: Prev | null, tok: string) => `<script>(function(){var moved=false;['wheel','touchmove','keydown','mousedown'].forEach(function(e){addEventListener(e,function(){moved=true},{passive:true})});addEventListener('load',function(){setTimeout(function(){${p ? `var g=document.getElementById('iGo');if(g)g.click();var t=document.querySelector('.tab[data-t="${p.tab}"]');if(t)t.click();${JSON.stringify(p.sub)}.forEach(function(s){if(!s)return;var n=s.indexOf('2:')===0;var b=document.querySelector(n?'.sbtn[data-s2="'+s.slice(2)+'"]':'.sbtn[data-s="'+s+'"]');if(b)b.click()});var de=document.documentElement;de.style.scrollBehavior='auto';var put=function(){if(!moved&&Math.abs(scrollY-${p.y})>2)scrollTo({top:${p.y},behavior:'instant'})};put();var n=0,iv=setInterval(function(){put();if(++n>24){clearInterval(iv);de.style.scrollBehavior=''}},100);setTimeout(function(){var q=document.getElementById('rs-quiet');if(q)q.remove()},1100);` : ''}setTimeout(function(){parent.postMessage({rsReady:'${tok}'},'*')},300)},60)})})()</script>`
 const readPrev = (doc?: Document | null): Prev | null => {
   const a = doc?.querySelector('.tab.active'); if (!doc || !a || doc.getElementById('intro')?.getBoundingClientRect().height) return null
   return { tab: a.getAttribute('data-t') || 'inicio', sub: Array.from(doc.querySelectorAll('.sbtn.on')).map(b => b.hasAttribute('data-s2') ? '2:' + b.getAttribute('data-s2') : b.getAttribute('data-s')).filter(Boolean), y: doc.scrollingElement?.scrollTop || 0 }
@@ -384,7 +384,11 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
   const [drawer, setDrawer] = useState<string | null>(() => LS.get<string | null>('drawer', null))
   const openDrawer = (k: string | null) => { setDrawer(k); LS.set('drawer', k) }
   const [issues, setIssues] = useState<string[]>([])
-  const [html, setHtml] = useState('')
+  const [slots, setSlots] = useState<[string, string]>(['', ''])   // dos vistas previas: la nueva se arma por detrás y se muestra cuando está lista (sin parpadeo)
+  const [front, setFront] = useState(0)
+  const fA = useRef<HTMLIFrameElement>(null), fB = useRef<HTMLIFrameElement>(null)
+  const pend = useRef<{ slot: number; tok: string } | null>(null)
+  const frontRef = useRef(0)
   const [msg, setMsg] = useState('')
   const [vk, setVk] = useState(0)
   const [ready, setReady] = useState(false)
@@ -446,6 +450,19 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
       }
     }, 500)
   }
+  const mostrar = (slot: number) => {   // la vista nueva ya está lista: pasa al frente y recibe la capa de edición
+    const el = (slot === 0 ? fA : fB).current; if (!el) return
+    ;(frame as { current: HTMLIFrameElement | null }).current = el
+    frontRef.current = slot; pend.current = null; setFront(slot)
+    onLoad()
+  }
+  const mostrarRef = useRef(mostrar); mostrarRef.current = mostrar
+  useEffect(() => {
+    const m = (e: MessageEvent) => { const pd = pend.current; if (pd && e.data && e.data.rsReady === pd.tok) mostrarRef.current(pd.slot) }
+    addEventListener('message', m)
+    const t = setInterval(() => { const pd = pend.current; if (pd && !(pd as { t?: number }).t) (pd as { t?: number }).t = Date.now(); else if (pd && Date.now() - ((pd as { t?: number }).t || 0) > 5000) mostrarRef.current(pd.slot) }, 1000)   // si la vista nueva no avisa, se muestra igual
+    return () => { removeEventListener('message', m); clearInterval(t) }
+  }, [])
   useEffect(() => { api.schema().then(s => { Defs.current = s.$defs; setReady(true) }) }, [])
   const dirty = useMemo(() => d !== null && JSON.stringify(d) !== saved, [d, saved])
 
@@ -495,9 +512,13 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
         let h = await api.render(d, true).catch((e: any) => { setIssues(['No se pudo generar la vista previa: ' + e.message + '. Revisa la terminal donde corre el servidor.']); return '' })
         const doc = frame.current?.contentDocument
         const prev = (seen.current ? readPrev(doc) : null) || LS.get<Prev | null>('prev', null)
-        if (h && prev) h = h.replace('</head>', QUIET + '</head>').replace('</body>', restoreJs(prev) + '</body>')
+        if (!h) return
+        const tok = Math.random().toString(36).slice(2), slot = 1 - frontRef.current
+        if (prev) h = h.replace('</head>', QUIET + '</head>')
+        h = h.replace('</body>', restoreJs(prev, tok) + '</body>')
         seen.current = true
-        setHtml(h)
+        pend.current = { slot, tok }
+        setSlots(x => (slot === 0 ? [h, x[1]] : [x[0], h]) as [string, string])
       }
     }, 700)
     return () => clearTimeout(t)
@@ -818,7 +839,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
             {rail === 'casilla' && <div id="rs-prop" className="prop" />}
           </div>
         </div>}
-        <div className="prev"><iframe ref={frame} onLoad={onLoad} title="Vista previa" srcDoc={html} sandbox="allow-scripts allow-same-origin allow-modals allow-popups" /></div>
+        <div className="prev">{[0, 1].map(i => <iframe key={i} ref={i ? fB : fA} title={front === i ? 'Vista previa' : 'Vista previa (cargando)'} srcDoc={slots[i]} style={{ visibility: front === i ? 'visible' : 'hidden', zIndex: front === i ? 2 : 1 }} sandbox="allow-scripts allow-same-origin allow-modals allow-popups" />)}</div>
         {drawer && <div className="drawer">
           <div className="dhead"><b style={{ flex: 1 }}>{({ casilla: 'Opciones de la casilla', general: 'General', textos: 'Textos fijos', secciones: 'Secciones', inicio: 'Tarjetas de Inicio', alertas: 'Alertas', json: 'JSON', ia: 'Motor de IA', versiones: 'Versiones' } as Record<string, string>)[drawer]}</b><button onClick={() => openDrawer(null)}>Cerrar ✕</button></div>
           {drawer === 'casilla' && (sel && getAt(d, sel) ? <div className="card"><p className="mut" style={{ marginTop: 0 }}>Doble clic sobre cualquier texto de la vista previa para editarlo ahí mismo.</p>

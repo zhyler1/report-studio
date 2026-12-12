@@ -14,7 +14,7 @@ textarea{min-height:70px;resize:vertical}label{display:block;font-size:12px;font
 .tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}.tabs button{border-radius:999px;padding:5px 12px;font-size:13px}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.prev{display:flex;flex-direction:column;min-width:0}.prev iframe{flex:1;border:0;width:100%;background:#fff}
+.prev{display:flex;flex-direction:column;min-width:0;position:relative}.prev iframe{position:absolute;inset:0;height:100%;border:0;width:100%;background:#fff}
 .issues{background:#FDECEA;border:1px solid #F5C2BE;color:#8A1C14;border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:10px}
 .ok{color:var(--green);font-size:13px;font-weight:600}.mut{color:var(--mut);font-size:13px}
 .json{font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height:60vh;white-space:pre}
