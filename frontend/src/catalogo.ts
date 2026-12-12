@@ -6,7 +6,7 @@ export type Elem = { id: string; cat: string; name: string; block: Json }
 
 const S = (t: string): Json => ({ type: t, ...STARTERS[t] })
 
-export const CATEGORIAS = ['Cifras importantes', 'Destacados y títulos', 'Listas y pasos', 'Datos', 'Multimedia e interacción', 'Diseño'] as const
+export const CATEGORIAS = ['Cifras importantes', 'Destacados y títulos', 'Listas y pasos', 'Datos', 'Multimedia e interacción', 'Diseño', 'Gestión y Bienestar'] as const
 
 export const CATALOGO: Elem[] = [
   // ── Cifras importantes
@@ -41,5 +41,15 @@ export const CATALOGO: Elem[] = [
   { id: 'enlace', cat: 'Multimedia e interacción', name: 'Enlace / botón', block: S('link') },
   // ── Diseño
   { id: 'cols', cat: 'Diseño', name: 'Dos columnas', block: { type: 'grid', columns: [[{ type: 'text', text: 'Columna 1' }], [{ type: 'text', text: 'Columna 2' }]] } },
+  // ── Gestión y Bienestar (casillas de dominio)
+  { id: 'plantas', cat: 'Gestión y Bienestar', name: 'Plantas (provistos y vacantes)', block: { type: 'plants', plants: [{ label: 'Planta global', provistos: 80, vacantes: 20 }, { label: 'Planta temporal', provistos: 30, vacantes: 10 }], procesos: 6, procesos_label: 'Procesos en trámite', posesiones: 4, posesiones_label: 'Posesiones del periodo', logro: 'Escribe aquí el **logro** del periodo.', viz: 'bars' } },
+  { id: 'planta1', cat: 'Gestión y Bienestar', name: 'Una planta', block: { type: 'plant_card', label: 'Planta global', provistos: 80, vacantes: 20, viz: 'bars' } },
+  { id: 'flujo', cat: 'Gestión y Bienestar', name: 'Flujo de trabajo', block: { type: 'workflow', heading: 'Flujo de trabajo', modal_title: 'Flujo de trabajo', subtitle: 'Pasos del proceso', teaser: 'Haz clic para ver los pasos', button_label: 'Ver el flujo ↗', steps: [{ n: 1, title: 'Primer paso', owner: 'Responsable', status: 'ejecutado' }, { n: 2, title: 'Segundo paso', owner: 'Responsable', status: 'proceso' }, { n: 3, title: 'Tercer paso', owner: 'Responsable', status: 'espera' }] } },
+  { id: 'convenio', cat: 'Gestión y Bienestar', name: 'Convenio / acuerdo', block: { type: 'agreement', heading: 'Acuerdo sindical', cutoff: 'Corte: 30 de noviembre', avg: 72, summary: 'Resumen del avance del **acuerdo**.', milestone_date: '15 dic', milestone: ['Hito próximo'], progress: ['Avance realizado'], watch: ['Punto de atención'] } },
+  { id: 'actividades', cat: 'Gestión y Bienestar', name: 'Actividades y medidas', block: { type: 'activities', items: [{ measure: 'EFR', name: 'Actividad uno', frequency: 'Mensual', pct: 60, date: '2026-12-10', value: '$ 12.000.000' }, { measure: 'Acuerdo sindical', name: 'Actividad dos', frequency: 'Anual', pct: 30, date: '2026-12-18', value: '$ 8.000.000' }], budget: '$ 40.000.000', total: '', total_label: 'Proyección PAA', efr_measure: 'EFR' } },
+  { id: 'presupuesto', cat: 'Gestión y Bienestar', name: 'Presupuesto (de las actividades)', block: { type: 'budget', source: '', viz: 'donut' } },
+  { id: 'calact', cat: 'Gestión y Bienestar', name: 'Calendario de actividades', block: { type: 'calendar', source: '' } },
+  { id: 'propuestas', cat: 'Gestión y Bienestar', name: 'Propuestas / cotizaciones', block: { type: 'proposals', show: ['ancheta'], ancheta_title: 'PROPUESTAS · Anchetas', ancheta: [['10', '$ 50.000', '$ 500.000'], ['5', '$ 90.000', '$ 450.000']] } },
+  { id: 'html', cat: 'Gestión y Bienestar', name: 'HTML a medida', block: { type: 'html', html: '<p>Escribe aquí tu HTML.</p>' } },
 ]
 export const elemDe = (id: string): Elem | undefined => CATALOGO.find(e => e.id === id)

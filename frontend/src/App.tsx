@@ -487,6 +487,12 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
     const el = type.startsWith('el:') ? elemDe(type.slice(3)) : undefined   // casilla del catálogo, con sus datos de ejemplo
     const def = blockTypes().find(x => x.type === (kindG ? 'chart' : el ? el.block.type : type))?.def; if (!def) return
     const b: Json = kindG ? { ...blank(def), ...strip(demoDe(kindG)) } : el ? { ...blank(def), ...strip(JSON.parse(JSON.stringify(el.block))) } : { ...blank(def), ...(STARTERS[type] || {}) }
+    if (b.type === 'activities') { const ids = new Set<string>(); const rec = (o: any) => { if (Array.isArray(o)) o.forEach(rec); else if (o && typeof o === 'object') { if (o.type === 'activities' && o.id) ids.add(o.id); Object.values(o).forEach(rec) } }; rec(dd.sections); let n = 'actividades', k = 2; while (ids.has(n)) n = 'actividades-' + k++; b.id = n }   // las de presupuesto y calendario leen de una casilla de actividades por su id
+    if (b.type === 'budget' || b.type === 'calendar') {
+      let src = ''; const rec = (o: any) => { if (src) return; if (Array.isArray(o)) o.forEach(rec); else if (o && typeof o === 'object') { if (o.type === 'activities' && o.id) { src = o.id; return } Object.values(o).forEach(rec) } }; rec(dd.sections)
+      if (!src) { flash('Primero agrega una casilla de «Actividades y medidas»: el presupuesto y el calendario leen de ella'); return }
+      b.source = src
+    }
     let nd = dd
     if (side) { b.span = '1/2'; const sp = selRef.current; if (sp && getAt(nd, sp)?.span === 'full') nd = setAt(nd, sp + '.span', '1/2') }
     setD(listOps.insert(nd, list, index, b))
@@ -729,7 +735,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
     </aside>
     {ready && d && id !== null ? <div className="main2">
       <Ribbon d={d} setD={setD} undo={undo} redo={redo} nu={hn.u} nr={hn.r} sel={sel} rib={rib} setRib={setRib} dirty={dirty} blocked={issues.length > 0} msg={msg} id={id} save={save} remove={remove}
-        admin={esAdmin} openDrawer={openDrawer} insert={insert} openTpl={openTpl} op={op} kinds={kinds} />
+        admin={esAdmin} openDrawer={openDrawer} insert={insert} openTpl={openTpl} openCatalog={() => setRail('elementos')} op={op} kinds={kinds} />
       {issues.length > 0 && <div className="issues" style={{ margin: '6px 12px' }}><b>Avisos (para guardar hay que corregirlos):</b><ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{issues.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
       <div className="work">
         <nav className="rail">{([['plantillas', 'layers', 'Plantillas'], ['elementos', 'plus', 'Elementos'], ['estructura', 'list', 'Estructura']] as [Rail, string, string][]).concat(sel ? [['casilla', 'sliders', 'Casilla']] : []).map(([k, i, l]) =>

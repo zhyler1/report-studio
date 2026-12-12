@@ -105,7 +105,7 @@ export type RibProps = {
   undo: () => void; redo: () => void; nu: number; nr: number
   dirty: boolean; blocked: boolean; msg: string; id: number
   save: () => void; remove: () => void; admin?: boolean; openDrawer: (t: string) => void
-  insert: (type: string, side?: boolean) => void; openTpl: () => void; op: (a: string) => void; kinds: string[]
+  insert: (type: string, side?: boolean) => void; openTpl: () => void; openCatalog: () => void; op: (a: string) => void; kinds: string[]
 }
 
 const Btn = ({ i, l, onClick, cls, title, disabled }: { i: string; l: string; onClick: () => void; cls?: string; title?: string; disabled?: boolean }) =>
@@ -211,6 +211,7 @@ export default function Ribbon(p: RibProps) {
         <Grp t="Otros"><Btn i="trash" l="Eliminar informe" cls="danger" onClick={p.remove} /></Grp>
       </>}
       {rib === 'insertar' && <>
+        <Grp t="Todas las casillas"><Btn i="layers" l="Ver todas con vista previa" title="Abre el catálogo del panel izquierdo: cifras, destacados, listas, gráficos, plantas, actividades… con su miniatura; clic o arrastre a la página" onClick={p.openCatalog} /></Grp>
         <Grp t="Casillas">{INSERTAR.map(([k, i, l]) => <Btn key={k} i={i} l={l} onClick={() => p.insert(k)} />)}</Grp>
         <Grp t="Desde archivo"><Btn i="import" l="Desde documento" onClick={() => p.insert('__doc')} /><Btn i="copy" l="Pegar casilla" title="Pega la última casilla copiada o cortada (Ctrl/Cmd + V)" onClick={() => p.op('paste')} /></Grp>
         <Grp t="Plantillas"><Btn i="layers" l="Plantillas de sección" title="Inserta un arreglo de casillas listo o guarda la sección actual como plantilla" onClick={p.openTpl} /></Grp>
