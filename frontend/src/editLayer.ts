@@ -178,7 +178,7 @@ export const listOps = {
 const norm = (s: string) => s.replace(/\*\*/g, '').replace(/[\s.,$%]/g, '').toLowerCase()
 type Leaf = { path: string; display: string; pre: string; suf: string; num: boolean }
 function leaves(o: Json, p = '', out: Leaf[] = []): Leaf[] {
-  if (Array.isArray(o)) o.forEach((x, i) => leaves(x, p ? p + '.' + i : String(i), out))
+  if (Array.isArray(o)) o.forEach((x, i) => { const q = p ? p + '.' + i : String(i); if (typeof x === 'string') out.push({ path: q, display: x, pre: '', suf: '', num: false }); else leaves(x, q, out) })   // listas de textos sueltos (viñetas)
   else if (o && typeof o === 'object') {
     for (const [k, v] of Object.entries(o)) {
       if (k === 'type' || k === 'id' || k === 'src' || k === 'url' || k === 'slot' || k === 'poster') continue
