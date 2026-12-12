@@ -374,3 +374,20 @@ input,select,textarea,.els-q{background:var(--t-soft);color:var(--t-ink);border-
 .ip-side label.ip-chk{flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;color:var(--t-ink);font-size:12.5px}.ip-side label.ip-chk input{width:auto;flex:none}
 .gal20{width:min(1320px,100%)}.g20-grid{flex:1;overflow:auto;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
 .g20{display:flex;flex-direction:column;gap:3px;font-size:12.5px}.g20 .thm{border-radius:10px}.g20.on .thm{outline:3px solid var(--t-acc)}.g20 b{margin-top:4px}
+/* Ventanas modales modernas */
+.modal{backdrop-filter:blur(6px);background:rgba(15,20,32,.42)!important;animation:dlgf .15s ease-out}
+.modal-b{border-radius:22px!important;background:var(--t-panel,#fff)!important;color:var(--t-ink,#1a1a1a);border:1px solid var(--t-line,#E8E8E8);box-shadow:0 30px 80px rgba(10,16,30,.35)!important;padding:26px!important;animation:dlgu .18s cubic-bezier(.2,.8,.3,1)}
+.modal-b h2,.modal-b h3{margin-top:0}
+.modal-b input,.modal-b textarea,.modal-b select{border-radius:12px!important}
+.modal-b button{border-radius:12px}
+.dlg-back{position:fixed;inset:0;z-index:9500;background:rgba(15,20,32,.42);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;animation:dlgf .15s ease-out}
+.dlg{width:min(440px,100%);background:var(--t-panel,#fff);color:var(--t-ink,#1a1a1a);border:1px solid var(--t-line,#E8E8E8);border-radius:22px;padding:26px;box-shadow:0 30px 80px rgba(10,16,30,.35);display:flex;flex-direction:column;gap:14px;animation:dlgu .18s cubic-bezier(.2,.8,.3,1)}
+.dlg h3{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.dlg label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--t-mut,#6b7280)}
+.dlg input{font:inherit;font-size:15px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--t-line,#DADDE3);background:var(--t-app,#FAFAFA);color:var(--t-ink,#1a1a1a);outline:none;width:100%;box-sizing:border-box}
+.dlg input:focus{border-color:var(--t-acc,#E0641A);box-shadow:0 0 0 4px var(--t-acc-soft,#FFF1E8)}
+.dlg p{margin:0;font-size:12.5px;color:var(--t-mut,#6b7280)}
+.dlg-act{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.dlg-act button{padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer}
+.dlg-act .pri{background:var(--t-acc,#E0641A);color:#fff;border:0}
+@keyframes dlgf{from{opacity:0}to{opacity:1}}@keyframes dlgu{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}

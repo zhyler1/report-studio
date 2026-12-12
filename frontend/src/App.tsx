@@ -3,6 +3,7 @@ import Gallery from './Gallery'
 import ChartGallery, { demoDe } from './ChartGallery'
 import ElementGallery from './ElementGallery'
 import AiChat from './AiChat'
+import { ask } from './dialogs'
 import { elemDe, setMias, type Elem } from './catalogo'
 import { strip } from './Templates'
 import { Ic } from './Ribbon'
@@ -68,8 +69,8 @@ function Botones({ s, set }: { s: Json; set: (s: Json) => void }) {
   const [marc, setMarc] = useState<string[]>([])
   const slug = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'boton'
   const put = (t: Json[]) => set({ ...s, tabs: t })
-  const add = () => {
-    const label = (prompt('Nombre del botón nuevo (por ejemplo «Novenas»)') || '').trim(); if (!label) return
+  const add = async () => {
+    const label = ((await ask({ title: 'Botón nuevo', label: 'Nombre del botón', placeholder: 'Por ejemplo: Novenas', ok: 'Crear botón' })) || '').trim(); if (!label) return
     let base = tabs.length || !s.blocks?.length ? tabs : [{ id: 'general', label: 'General', blocks: s.blocks }]
     let id = slug(label), n = 2; while (base.some(t => t.id === id)) id = slug(label) + '-' + n++
     set({ ...s, blocks: [], tabs: [...base, { id, label, blocks: [] }] })
@@ -120,7 +121,7 @@ function Botones({ s, set }: { s: Json; set: (s: Json) => void }) {
           <button onClick={() => { const a = [...t.tabs], q = j + 1; if (q >= a.length) return; [a[j], a[q]] = [a[q], a[j]]; putSub(i, a) }} aria-label="Bajar">↓</button>
           <button title="Sacarlo como botón principal de la sección" onClick={() => { const a = t.tabs.filter((_: Json, k: number) => k !== j); let nid = u.id, n = 2; while (tabs.some(x => x.id === nid)) nid = u.id + '-' + n++; const out = tabs.map((x, k) => (k === i ? { ...x, tabs: a } : x)); out.splice(i + 1, 0, { id: nid, label: u.label, blocks: u.blocks || [] }); put(out) }}>⤴</button>
           <button className="danger" aria-label={'Quitar ' + u.label} onClick={() => confirm(`¿Quitar «${u.label}» y sus ${u.blocks?.length || 0} casillas?`) && putSub(i, t.tabs.filter((_: Json, k: number) => k !== j))}>✕</button></div>)}
-        <button onClick={() => { const label = (prompt('Nombre del botón nuevo dentro de «' + t.label + '»') || '').trim(); if (!label) return; let sid = slug(label), n = 2; while (t.tabs.some((x: Json) => x.id === sid)) sid = slug(label) + '-' + n++; putSub(i, [...t.tabs, { id: sid, label, blocks: [] }]) }}>+ Botón dentro de «{t.label}»</button></div>}
+        <button onClick={async () => { const label = ((await ask({ title: 'Botón nuevo dentro de «' + t.label + '»', label: 'Nombre del botón', ok: 'Crear botón' })) || '').trim(); if (!label) return; let sid = slug(label), n = 2; while (t.tabs.some((x: Json) => x.id === sid)) sid = slug(label) + '-' + n++; putSub(i, [...t.tabs, { id: sid, label, blocks: [] }]) }}>+ Botón dentro de «{t.label}»</button></div>}
       <div style={{ margin: '-2px 0 8px 22px', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 13 }}>
         <label>Tema <select value={t.tema || ''} onChange={e => put(tabs.map((x, k) => { if (k !== i) return x; const { tema, ...r } = x; return e.target.value ? { ...r, tema: e.target.value } : r }))}>
           <option value="">Normal</option><option value="navidad">✨ Navidad (con animaciones)</option></select></label>
@@ -178,8 +179,8 @@ function Secciones({ d, set, focus }: { d: Json; set: (d: Json) => void; focus: 
     if (j < 0 || j >= a.length) return
     ;[a[i], a[j]] = [a[j], a[i]]; set({ ...d, sections: a })
   }
-  const add = () => {
-    const id = (prompt('Identificador corto de la sección (sin espacios ni tildes, por ejemplo "juridica")') || '').trim()
+  const add = async () => {
+    const id = ((await ask({ title: 'Sección nueva', label: 'Identificador corto', placeholder: 'juridica', hint: 'Sin espacios ni tildes. Después puedes cambiar el nombre que se ve.', ok: 'Crear sección' })) || '').trim()
     if (!id) return
     const s = blank(Defs.current.Section); s.id = id; s.label = id; s.title = id
     set({ ...d, sections: [...secs, s] }); setOpen(secs.length)
@@ -459,7 +460,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
   const guardarMia = async () => {
     const sp = selRef.current, dd = dRef.current; if (!sp || !dd) { flash('Selecciona una casilla primero'); return }
     const b = getAt(dd, sp); if (!b) return
-    const name = (prompt('Nombre para esta casilla en «Mis casillas»:', b.title || b.heading || b.header || '') || '').trim(); if (!name) return
+    const name = ((await ask({ title: 'Guardar en Mis casillas', label: 'Nombre de la casilla', value: b.title || b.heading || b.header || '', ok: 'Guardar' })) || '').trim(); if (!name) return
     try { await api.addTemplate(name, { label: name, title: name, subtitle: '#casilla', icon: 'none', blocks: [strip(JSON.parse(JSON.stringify(b)))] }); await cargarMias(); setRail('elementos'); flash('Guardada en Elementos → Mis casillas ✔') }
     catch (e: any) { flash((e.issues?.length ? e.issues : [e.message]).join(' · ')) }
   }
@@ -632,10 +633,10 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
     const def = blockTypes().find(x => x.type === 'card_list')?.def
     newSection({ label: name, title: name, subtitle: '', blocks: def ? [{ ...blank(def), ...(STARTERS.card_list || {}) }] : [] }, name)
   }
-  const newTab = (secId: string, tabId?: string) => {   // «+» al final de una fila de botones: agrega un botón (o un sub-botón) y lo abre
+  const newTab = async (secId: string, tabId?: string) => {   // «+» al final de una fila de botones: agrega un botón (o un sub-botón) y lo abre
     const dd = dRef.current; if (!dd) return
     const si = dd.sections.findIndex((x: Json) => x.id === secId); if (si < 0) return
-    const label = (prompt(tabId ? 'Nombre del sub-botón nuevo' : 'Nombre del botón nuevo (por ejemplo «Novenas»)') || '').trim(); if (!label) return
+    const label = ((await ask({ title: tabId ? 'Sub-botón nuevo' : 'Botón nuevo', label: 'Nombre del botón', placeholder: 'Por ejemplo: Novenas', ok: 'Crear botón' })) || '').trim(); if (!label) return
     const slug = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'boton'
     const uniq = (l: Json[]) => { let id = slug(label), n = 2; while (l.some(t => t.id === id)) id = slug(label) + '-' + n++; return id }
     const s = dd.sections[si]; const tabs: Json[] = s.tabs || []
@@ -732,7 +733,8 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
   }
   const save = async () => {
     if (!d || id === null) return
-    const note = prompt('¿Qué cambió? (opcional)') ?? ''
+    const note = (await ask({ title: 'Guardar versión', label: '¿Qué cambió? (opcional)', placeholder: 'Por ejemplo: actualicé las cifras de nómina', ok: 'Guardar', secondary: 'Guardar sin nota', hint: 'Esc o clic fuera para no guardar todavía.' }))
+    if (note === null) return
     try { const r = await api.save(id, d, note); setSaved(JSON.stringify(r.data)); setMsg('Guardado como versión ' + r.version); setVk(k => k + 1); refresh() }
     catch (e: any) { setIssues(e.issues?.length ? e.issues : [e.message]) }
   }

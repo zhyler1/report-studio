@@ -1,4 +1,5 @@
 import { STARTERS } from './starters'
+import { ask } from './dialogs'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { BLOCK, CHART_FIELDS, LONG, OPT, SERIES_FIELDS, label } from './labels'
 import { api } from './api'
@@ -191,7 +192,7 @@ function RichEditor({ value, set }: { value: any; set: (v: any) => void }) {
       <label className="rtcol" title="Color del texto seleccionado">A<input type="color" defaultValue="#c62828" onMouseDown={keep} onChange={e => run('foreColor', e.target.value)} /></label>
       <label className="rtcol hl" title="Resaltar con color">▇<input type="color" defaultValue="#ffe08a" onMouseDown={keep} onChange={e => run('hiliteColor', e.target.value)} /></label>
       <span className="rtsep" />
-      <button type="button" className="rtb" title="Convertir el texto seleccionado en enlace" onMouseDown={e => { e.preventDefault(); keep() }} onClick={() => { const u = window.prompt('Dirección del enlace (https://…)'); if (u) run('createLink', u) }}>🔗</button>
+      <button type="button" className="rtb" title="Convertir el texto seleccionado en enlace" onMouseDown={e => { e.preventDefault(); keep() }} onClick={async () => { const u = await ask({ title: 'Enlace', label: 'Dirección del enlace', placeholder: 'https://…', ok: 'Poner enlace' }); if (u) run('createLink', u) }}>🔗</button>
       {B('⌫', 'removeFormat', 'Quitar el formato del texto seleccionado')}{B('↶', 'undo', 'Deshacer')}{B('↷', 'redo', 'Rehacer')}
     </div>
     <div ref={ref} className="rtbody" contentEditable suppressContentEditableWarning spellCheck lang="es" onInput={emit} onBlur={() => { keep(); emit() }} onMouseUp={keep} onKeyUp={keep}

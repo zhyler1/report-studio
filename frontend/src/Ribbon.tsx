@@ -5,6 +5,7 @@ import ChartGallery from './ChartGallery'
 import { getAt, setAt, VIZ, canSplit, parentBlock, topOf, TXT, COLORS, RESALTES, FUENTES_TX } from './editLayer'
 import { api, type Json } from './api'
 import IntroPreview from './IntroPreview'
+import { ask } from './dialogs'
 import GaleriaEstilos from './GaleriaEstilos'
 
 export type RibTab = 'secciones' | 'texto' | 'insertar' | 'temas' | 'variantes' | 'portada' | 'diseno' | 'publicar'
@@ -331,7 +332,7 @@ export default function Ribbon(p: RibProps) {
           {TEMAS_PERSONALES.map(x => <Th key={x.n} n={x.n} d={x.d} t={x.th} on={same(x.th)} />)}</div></Grp>
         <Grp t="Mis temas"><div className="thl">
           {temas.map((x, i) => <Th key={'u' + i} n={x.n} t={x.th} on={same(x.th)} del={() => saveTemas(temas.filter((_, j) => j !== i))} />)}
-          <button className="thc add" title="Guarda paleta, colores, fuente y portada actuales como tema propio" onClick={() => { const n = window.prompt('Nombre del tema'); if (n && n.trim()) saveTemas([...temas.filter(x => x.n !== n.trim()), { n: n.trim(), th: cur }]) }}><Ic n="plus" /><b>Guardar tema</b></button></div></Grp>
+          <button className="thc add" title="Guarda paleta, colores, fuente y portada actuales como tema propio" onClick={async () => { const n = await ask({ title: 'Guardar tema', label: 'Nombre del tema', placeholder: 'Mi tema', ok: 'Guardar' }); if (n && n.trim()) saveTemas([...temas.filter(x => x.n !== n.trim()), { n: n.trim(), th: cur }]) }}><Ic n="plus" /><b>Guardar tema</b></button></div></Grp>
       </>}
       {rib === 'diseno' && <>
         <Grp t="Inicio"><div className="fld"><label>Estilo de Inicio</label><select value={th.home || 'clasico'} onChange={e => setTh({ home: e.target.value })}><option value="clasico">Tarjetas (clásico)</option><option value="galeria">Galería de paneles con foto</option></select></div></Grp>
