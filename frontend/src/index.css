@@ -364,3 +364,13 @@ input,select,textarea,.els-q{background:var(--t-soft);color:var(--t-ink);border-
 .aic-pad label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--t-mut)}.aic-pad input,.aic-pad textarea,.aic-hint{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;width:100%;box-sizing:border-box}
 .aic-mat{display:flex;flex-direction:column;gap:6px}.aic-matb{display:flex;gap:8px;align-items:center;font-size:12px}.aic-lst{display:flex;flex-direction:column;gap:6px}
 .aic-sec{padding:8px 10px;border:1px solid var(--t-line);border-radius:10px;display:flex;flex-direction:column;gap:4px}.aic-sec.off{opacity:.5}.aic-chk{flex-direction:row!important;align-items:center;gap:6px!important}.aic-chk input[type=checkbox]{width:auto}
+.ip-back{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px}
+.ip-box{background:var(--t-panel);border-radius:14px;width:min(1200px,100%);height:min(780px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.ip-head{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--t-line);font-size:13px}.ip-head .mut{flex:1}
+.ip-box iframe{flex:1;border:0;width:100%;background:#fff}.ip-msg{padding:30px;text-align:center;color:var(--t-mut)}
+.ip-body{flex:1;display:flex;min-height:0}.ip-body iframe{flex:1;border:0;background:#fff;min-width:0}.ip-body .ip-msg{flex:1}
+.ip-side{width:270px;border-left:1px solid var(--t-line);padding:12px;display:flex;flex-direction:column;gap:9px;overflow:auto;font-size:12.5px}
+.ip-side label{display:flex;flex-direction:column;gap:3px;color:var(--t-mut);font-size:12px}.ip-side input[type=text],.ip-side select{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;width:100%;box-sizing:border-box}
+.ip-side label.ip-chk{flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;color:var(--t-ink);font-size:12.5px}.ip-side label.ip-chk input{width:auto;flex:none}
+.gal20{width:min(1320px,100%)}.g20-grid{flex:1;overflow:auto;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.g20{display:flex;flex-direction:column;gap:3px;font-size:12.5px}.g20 .thm{border-radius:10px}.g20.on .thm{outline:3px solid var(--t-acc)}.g20 b{margin-top:4px}

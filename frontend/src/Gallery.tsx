@@ -3,8 +3,9 @@ import { api, type Json, type Tpl } from './api'
 import Thumb, { recorta } from './Thumb'
 import { TEMAS, TEMAS_PROPIOS, TEMAS_PERSONALES, TEMA_BASE, sinEstilosPropios } from './Ribbon'
 import { cloneBlocks, strip } from './Templates'
+import { ESTILOS20 } from './estilos20'
 
-const grupos: [string, { n: string; d: string; th: Json }[]][] = [['Temas', TEMAS], ['Para proyectar', TEMAS_PROPIOS], ['Estilos personales', TEMAS_PERSONALES]]
+const grupos: [string, { n: string; d: string; th: Json }[]][] = [['Temas', TEMAS], ['Para proyectar', TEMAS_PROPIOS], ['Estilos personales', TEMAS_PERSONALES], ['Modernos 2026 · 20 estilos nuevos', ESTILOS20]]
 
 /** Galería de plantillas con vista previa real, hecha con el informe abierto. */
 export default function Gallery({ d, setD, si, addBlocks, newSection, flash }: {
@@ -21,7 +22,7 @@ export default function Gallery({ d, setD, si, addBlocks, newSection, flash }: {
     return s ? recorta(s) : null
   }, [d.sections, si])
   const aplicar = (t: Json) => { const nd: Json = { ...d, meta: { ...d.meta, theme: { ...th, identidad: '', ...t } } }; setD({ ...nd, sections: sinEstilosPropios(nd.sections) }); flash('Tema aplicado · Ctrl+Z para deshacer') }
-  const igual = (t: Json) => Object.keys(TEMA_BASE).filter(k => ['look', 'palette', 'font', 'cover', 'default', 'layout'].includes(k)).every(k => (t[k] ?? (TEMA_BASE as Json)[k]) === (th[k] ?? (TEMA_BASE as Json)[k]))
+  const igual = (t: Json) => Object.keys(TEMA_BASE).filter(k => ['look', 'palette', 'font', 'cover', 'default', 'layout'].includes(k)).every(k => (t[k] ?? (TEMA_BASE as Json)[k]) === (th[k] ?? (TEMA_BASE as Json)[k])) && (!t.primary || (t.primary === (th.primary || '') && (t.accent || '') === (th.accent || '')))
   const ver = (t: Json): Json => ({ ...d, meta: { ...d.meta, theme: { ...th, identidad: '', ...t } }, sections: muestra ? [muestra] : [] })
   const f = q.trim().toLowerCase()
   const lista = tpls.filter(t => !f || (t.name + ' ' + (t.desc || '') + ' ' + (t.cat || '')).toLowerCase().includes(f))
@@ -34,7 +35,7 @@ export default function Gallery({ d, setD, si, addBlocks, newSection, flash }: {
         <Thumb id={'t:' + t.n + ':' + (muestra.id || '')} build={() => ver(t.th)} section={muestra.id} title={t.d} on={igual(t.th)} onClick={() => aplicar(t.th)} />
         <b>{t.n}</b></div>)}</div></div> : null })}
     {cats.map(c => <div key={c} className="gg"><h4>Casillas listas · {c}</h4><div className="gl one">{lista.filter(t => (t.cat || 'Mis plantillas') === c).map(t => <div key={t.id} className="gc">
-      <Thumb id={'s:' + t.id} w={284} ratio={0.5} build={() => ses(t)} section="prev" title={t.desc || t.name} onClick={() => { addBlocks(si, cloneBlocks(t.section)); flash('«' + t.name + '» agregada') }} />
+      <Thumb id={'s:' + t.id} w={284} ratio={t.cat === 'Modernas 2026' ? 1 : 0.5} build={() => ses(t)} section="prev" title={t.desc || t.name} onClick={() => { addBlocks(si, cloneBlocks(t.section)); flash('«' + t.name + '» agregada') }} />
       <b>{t.name}</b><small>{t.desc || `${cloneBlocks(t.section).length} casillas`}</small>
       <span className="gact"><button onClick={() => { addBlocks(si, cloneBlocks(t.section)); flash('«' + t.name + '» agregada') }}>Agregar aquí</button><button onClick={() => newSection(strip(JSON.parse(JSON.stringify(t.section))), t.name)}>Sección nueva</button></span></div>)}</div></div>)}
   </div>

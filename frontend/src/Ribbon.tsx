@@ -4,6 +4,8 @@ import { createPortal } from 'react-dom'
 import ChartGallery from './ChartGallery'
 import { getAt, setAt, VIZ, canSplit, parentBlock, topOf, TXT, COLORS, RESALTES, FUENTES_TX } from './editLayer'
 import { api, type Json } from './api'
+import IntroPreview from './IntroPreview'
+import GaleriaEstilos from './GaleriaEstilos'
 
 export type RibTab = 'secciones' | 'texto' | 'insertar' | 'temas' | 'variantes' | 'portada' | 'diseno' | 'publicar'
 export const PALETAS: { k: string; n: string; c: [string, string, string] }[] = [
@@ -158,6 +160,8 @@ export default function Ribbon(p: RibProps) {
   const { d, setD, sel, rib, setRib } = p
   const th = d.meta.theme
   const [limpiar, setLimpiar] = useState(true)
+  const [verIntro, setVerIntro] = useState(false)
+  const [verGal, setVerGal] = useState(false)
   const [host, setHost] = useState<HTMLElement | null>(null)
   useEffect(() => { const h = document.getElementById('rs-prop'); if (h !== host) setHost(h) })
   const setTh = (patch: Json) => setD(setAt(d, 'meta.theme', { ...th, ...patch }))
@@ -187,6 +191,8 @@ export default function Ribbon(p: RibProps) {
   const subtabs = paso.tabs
   const ir = (x: typeof PASOS[number]) => setRib(x.tabs[0][0])
   return <div className="ribbon">
+    {verIntro && secs[si] && createPortal(<IntroPreview d={d} setD={setD} si={si} onClose={() => setVerIntro(false)} />, document.body)}
+    {verGal && createPortal(<GaleriaEstilos d={d} secId={(secs.find((x: Json) => !x.hidden && x.id !== 'inicio') || secs[0] || {}).id || ''} aplicar={t => aplicarTema({ identidad: '', ...t })} onClose={() => setVerGal(false)} />, document.body)}
     <div className="rtop">
       <div className="steps">{PASOS.map((x, i) => <button key={x.k} className={'step' + (x === paso ? ' on' : '')} onClick={() => ir(x)}><i>{i + 1}</i>{x.n}</button>)}</div>
       <span className="rhelp">{paso.ayuda}</span>
@@ -285,6 +291,7 @@ export default function Ribbon(p: RibProps) {
           <div className="fld"><label title="Cada sección trae la suya; aquí puedes cambiar la de «esta sección»">Estilo en «{secs[si]?.label || ''}»</label><select value={secs[si]?.fondo_anim || ''} onChange={e => setD(setAt(d, `sections.${si}.fondo_anim`, e.target.value || undefined))}>{[['', 'La propia de la sección'], ['red', 'Red de puntos'], ['neuronal', 'Red neuronal'], ['malla', 'Malla'], ['ondas', 'Ondas'], ['pulsos', 'Pulsos'], ['lineas', 'Líneas'], ['hexagonos', 'Hexágonos'], ['ninguna', 'Ninguna']].map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
         </Grp>
         <Grp t="Intro de cada sección">
+          <div className="fld"><button className="btn" title="Abre la sección elegida como la verá el lector y reproduce su intro" onClick={() => setVerIntro(true)}>▶ Ver intro de «{secs[si]?.label || ''}»</button></div>
           <div className="fld"><label title="Animación corta (≈2 s) relacionada con la sección, antes de mostrar la información"><input type="checkbox" checked={th.intros_seccion !== false} onChange={e => setTh({ intros_seccion: e.target.checked })} /> Mostrar intros de sección</label></div>
           <div className="fld"><label><input type="checkbox" checked={secs[si]?.intro_corta !== false} onChange={e => setD(setAt(d, `sections.${si}.intro_corta`, e.target.checked ? undefined : false))} /> En «{secs[si]?.label || ''}»</label></div>
           <div className="fld"><label title="Vacío = foto automática de la sección. Puedes pegar un enlace, usar @palacio:fachada, o escribir ninguna">Foto de la intro</label><input type="text" placeholder="automática · https://… · @palacio:fachada · ninguna" value={secs[si]?.intro_foto || ''} onChange={e => setD(setAt(d, `sections.${si}.intro_foto`, e.target.value.trim() || undefined))} /></div>
@@ -316,7 +323,7 @@ export default function Ribbon(p: RibProps) {
           <div className="fld"><label>Opacidad degradado {fo.opacidad_degradado ?? 70}%</label><input type="range" min={0} max={100} value={fo.opacidad_degradado ?? 70} onChange={e => setFo({ opacidad_degradado: +e.target.value })} /></div>
           <Btn i="trash" l="Quitar fondo" title="Esta página vuelve a su fondo normal" onClick={() => setD(setAt(d, `sections.${si}`, { ...secs[si], fondo: undefined }))} disabled={!secs[si]?.fondo} />
         </Grp>
-        <Grp t="Temas"><div className="thl">
+        <Grp t="Temas"><div className="thl"><button className="btn pri" style={{ width: '100%', marginBottom: 6 }} onClick={() => setVerGal(true)}>🎨 Galería de 20 estilos</button>
           {TEMAS.map(x => <Th key={x.n} n={x.n} d={x.d} t={x.th} on={same(x.th)} />)}</div></Grp>
         <Grp t="Identidades propias"><div className="thl">
           {TEMAS_PROPIOS.map(x => <Th key={x.n} n={x.n} d={x.d} t={x.th} on={same(x.th)} />)}</div></Grp>

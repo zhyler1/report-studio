@@ -150,3 +150,7 @@ BUILTIN: list[dict] = [
         },
     },
 ]
+
+from .templates_modernas import MODERNAS  # noqa: E402
+
+BUILTIN += MODERNAS
