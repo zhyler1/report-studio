@@ -7,6 +7,7 @@ export type Host = {
   select(p: string | null): void
   sel(): string | null
   add(listPath: string, index?: number): void
+  newSection?(): void
   dropNew?(list: string, index: number, type: string, side: boolean): void
   kinds: string[]
   toast(m: string): void
@@ -257,6 +258,7 @@ const CSS = `
   add:hover{background:rgba(33,96,176,.12)}
 #rsHov,#rsSel{position:absolute;pointer-events:none;border-radius:10px;z-index:99990;display:none}
 #rsHov{outline:2px dashed #2160b0;outline-offset:2px}#rsSel{outline:3px solid #E8711A;outline-offset:2px}#rsSel i.rz{position:absolute;background:#E8711A;border:2px solid #fff;border-radius:4px;pointer-events:auto;touch-action:none;z-index:2}#rsSel i.rz[data-rz=se]{right:-12px;bottom:-12px;width:16px;height:16px;cursor:nwse-resize}#rsSel i.rz[data-rz=e]{right:-12px;top:calc(50% - 10px);width:10px;height:20px;cursor:ew-resize}#rsSel i.rz[data-rz=s]{bottom:-12px;left:calc(50% - 10px);width:20px;height:10px;cursor:ns-resize}#rsSel .rzl{position:absolute;right:0;bottom:-34px;background:#0f1b33;color:#fff;font:600 11px Inter,system-ui,sans-serif;padding:3px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}
+#rsPlus{font:800 22px/1 Inter,system-ui,sans-serif;width:42px;height:42px;padding:0;border-radius:999px;border:2px dashed #E8711A;background:rgba(232,113,26,.06);color:#E8711A;cursor:pointer;flex:none;transition:all .15s}#rsPlus:hover{background:#E8711A;color:#fff;border-style:solid;transform:scale(1.08)}
 #rsGx,#rsGy{position:absolute;background:#E8711A;pointer-events:none;z-index:2147483640;display:none}#rsGx{width:1px}#rsGy{height:1px}.rs-free,.rs-free *{cursor:move!important;user-select:none!important}
 #rsHov .rsch{position:absolute;top:8px;left:8px;display:flex;gap:6px;pointer-events:none}
 #rsHov u{pointer-events:auto;cursor:pointer;text-decoration:none;background:#475569;color:#fff;font:700 12px Inter,system-ui,sans-serif;padding:6px 10px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
@@ -838,6 +840,14 @@ export function attach(doc: Document, h: Host) {
     }
     doc.addEventListener('pointermove', mv, true); doc.addEventListener('pointerup', up, true)
   })
+
+  // ── «+» junto al último botón: crea otro botón y su sección ──
+  const tabsEl = doc.getElementById('tabs')
+  if (tabsEl && h.newSection && !doc.getElementById('rsPlus')) {
+    const pb = doc.createElement('button'); pb.id = 'rsPlus'; pb.type = 'button'; pb.textContent = '+'; pb.setAttribute('aria-label', 'Nueva sección'); pb.title = 'Nueva sección: crea otro botón con su sección y su tarjeta en Inicio'
+    tabsEl.appendChild(pb)
+    pb.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); h.newSection!() })
+  }
   win.addEventListener('resize', drawSel)
   const redraw = () => drawSel()
   ;(doc as any).__rsRedraw = redraw

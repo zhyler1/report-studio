@@ -1,6 +1,7 @@
 import { LookPicker } from './Looks'
 import { useState, useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import ChartGallery from './ChartGallery'
 import { getAt, setAt, VIZ, canSplit, parentBlock, topOf } from './editLayer'
 import { api, type Json } from './api'
 
@@ -346,7 +347,8 @@ export default function Ribbon(p: RibProps) {
         <Grp t="Organizar"><Btn i="left" l="Antes" title="Alt + ↑" onClick={() => p.op('up')} /><Btn i="right" l="Después" title="Alt + ↓" onClick={() => p.op('down')} /><Btn i="copy" l="Duplicar" title="Ctrl/Cmd + D" onClick={() => p.op('dup')} /></Grp>
         </Sec>
         <Sec t="Gráfico, partes y animación" closed>
-        {b.type === 'chart' && <Grp t="Gráfico"><div className="fld"><label>Tipo</label><select value={b.kind} onChange={e => putB({ kind: e.target.value })}>{p.kinds.map(k => <option key={k} value={k}>{k}</option>)}</select></div></Grp>}
+        {b.type === 'chart' && <Grp t="Gráfico"><div className="fld"><label>Tipo</label><select value={b.kind} onChange={e => putB({ kind: e.target.value })}>{p.kinds.map(k => <option key={k} value={k}>{k}</option>)}</select></div>
+          <details className="cgd"><summary>Ver los tipos con vista previa</summary><ChartGallery d={p.d} w={128} actual={b.kind} onPick={k => putB({ kind: k })} /><p className="mut">Cambia solo el tipo: tus datos se quedan. Si el nuevo tipo pide otra forma de datos (flujos, calendario…), edítalos en «Todas las opciones».</p></details></Grp>}
         {(b.type === 'ring_card' || b.type === 'agreement') && <Grp t="Visualización"><div className="fld"><label>Cómo se dibuja</label>
           <select value={b.viz || 'ring'} onChange={e => putB({ viz: e.target.value })}>{VIZ.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div></Grp>}
         {canSplit(b) && <Grp t="Partes"><Btn i="columns" l="Separar en casillas" title="Cada parte pasa a ser una casilla que se arrastra, intercambia y bloquea sola" onClick={() => p.op('split')} /></Grp>}

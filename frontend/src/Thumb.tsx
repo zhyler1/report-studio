@@ -18,9 +18,10 @@ export const recorta = (s: Json, n = 4): Json => {
   return c
 }
 
-export default function Thumb({ id, build, section, w = 140, ratio = 0.625, title, on, onClick }: {
-  id: string; build: () => Json; section?: string; w?: number; ratio?: number; title?: string; on?: boolean; onClick?: () => void
+export default function Thumb({ id, build, section, w = 140, ratio = 0.625, title, on, onClick, focus }: {
+  id: string; build: () => Json; section?: string; w?: number; ratio?: number; title?: string; on?: boolean; onClick?: () => void; focus?: boolean
 }) {
+  const [fx, setFx] = useState<string | null>(null)   // «focus»: acerca la miniatura a la primera casilla (p. ej. el gráfico) en vez de mostrar toda la página
   const box = useRef<HTMLButtonElement>(null)
   const [vis, setVis] = useState(false)
   const [html, setHtml] = useState<string | null>(null)
@@ -42,8 +43,9 @@ export default function Thumb({ id, build, section, w = 140, ratio = 0.625, titl
   return <button ref={box} className={'thm' + (on ? ' on' : '')} title={title} onClick={onClick} style={{ width: w }}>
     <span className="thm-f" style={{ width: w, height: Math.round(VH * k) }}>
       {vis && html && <iframe title={title || id} srcDoc={html} sandbox="allow-scripts allow-same-origin" tabIndex={-1}
-        style={{ width: VW, height: VH, transform: `scale(${k})` }}
-        onLoad={e => { try { const dc = e.currentTarget.contentDocument as Document; dc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); if (section) (dc.querySelector(`.tab[data-t="${section}"]`) as HTMLElement | null)?.click() } catch { /* sin acceso */ } }} />}
+        style={{ width: VW, height: VH, transform: fx || `scale(${k})` }}
+        onLoad={e => { try { const dc = e.currentTarget.contentDocument as Document; dc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); if (section) (dc.querySelector(`.tab[data-t="${section}"]`) as HTMLElement | null)?.click()
+          if (focus) setTimeout(() => { try { const e = dc.querySelector('.panel.active .chart-card, .chart-card') as HTMLElement | null; const r = e?.getBoundingClientRect(); if (r && r.width > 40) { const k2 = (w - 6) / r.width; setFx(`translate(${3 - r.left * k2}px,${3 - (r.top + (dc.defaultView?.scrollY || 0)) * k2}px) scale(${k2})`) } } catch { /* sin acceso */ } }, 2200) } catch { /* sin acceso */ } }} />}
       {!html && <span className="thm-w">{fail ? 'Sin vista previa' : '…'}</span>}
     </span>
   </button>

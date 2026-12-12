@@ -299,3 +299,7 @@ details.sty{background:#fff;border:1px solid #E3E8F1;border-style:solid;border-r
 .olr.blk[draggable=true]{cursor:grab}.olr.blk.drg{opacity:.4}
 .olr.blk.up{box-shadow:inset 0 3px 0 #E8711A}.olr.blk.dn{box-shadow:inset 0 -3px 0 #E8711A}
 .el[draggable=true]{cursor:grab}
+.gh{margin:16px 0 8px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#8A94A8}
+.gl.cg{margin-top:4px}
+.cgd{margin-top:8px}.cgd>summary{cursor:pointer;font-weight:700;font-size:12.5px;color:#1F4E9C;padding:4px 0}
+.cgd .mut{margin:8px 0 0;font-size:11.5px}
