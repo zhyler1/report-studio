@@ -1,8 +1,10 @@
 import Outline from './Outline'
 import Gallery from './Gallery'
 import ChartGallery, { demoDe } from './ChartGallery'
+import ElementGallery from './ElementGallery'
+import { elemDe } from './catalogo'
 import { strip } from './Templates'
-import { Ic, INSERTAR } from './Ribbon'
+import { Ic } from './Ribbon'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MetaForm, SectionForm, Defs, blank, BlockForm, blockTypes } from './SchemaForm'
 import { attach, getAt, setAt, listOps, lockedAt, splitBlock, ungroup, toPopup, groupNext, parentBlock } from './editLayer'
@@ -482,14 +484,17 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
   const doInsert = (list: string, index: number, type: string, side?: boolean) => {
     const dd = dRef.current; if (!dd) return
     const kindG = type.startsWith('chart:') ? type.slice(6) : ''   // gráfico elegido en la galería: viene con datos de ejemplo de ese tipo
-    const def = blockTypes().find(x => x.type === (kindG ? 'chart' : type))?.def; if (!def) return
-    const b: Json = kindG ? { ...blank(def), ...strip(demoDe(kindG)) } : { ...blank(def), ...(STARTERS[type] || {}) }
+    const el = type.startsWith('el:') ? elemDe(type.slice(3)) : undefined   // casilla del catálogo, con sus datos de ejemplo
+    const def = blockTypes().find(x => x.type === (kindG ? 'chart' : el ? el.block.type : type))?.def; if (!def) return
+    const b: Json = kindG ? { ...blank(def), ...strip(demoDe(kindG)) } : el ? { ...blank(def), ...strip(JSON.parse(JSON.stringify(el.block))) } : { ...blank(def), ...(STARTERS[type] || {}) }
     let nd = dd
     if (side) { b.span = '1/2'; const sp = selRef.current; if (sp && getAt(nd, sp)?.span === 'full') nd = setAt(nd, sp + '.span', '1/2') }
-    setD(listOps.insert(nd, list, index, b)); select(list + '.' + index)
+    setD(listOps.insert(nd, list, index, b))
+    if (document.querySelector('.rail button.on')?.textContent?.includes('Elementos')) keepRail.current = true   // armando desde el panel de Elementos: que siga abierto para seguir arrastrando
+    select(list + '.' + index)
   }
   const insertBlock = (type: string) => { if (!picker) return; doInsert(picker.list, picker.index, type, picker.side); setPicker(null) }
-  const where = (): { list: string; index: number; si: number } | null => {  // dónde cae una casilla nueva: debajo de la seleccionada o al final de la sección visible
+  const where = (): { list: string; index: number; si: number; fb?: boolean } | null => {  // dónde cae una casilla nueva: debajo de la seleccionada o al final de la sección visible
     const dd = dRef.current; if (!dd) return null
     let sp = selRef.current
     if (sp) {   // una casilla seleccionada que ya no está a la vista (otro botón o sección) no cuenta como destino
@@ -499,7 +504,9 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
     }
     if (sp) { const k = sp.split('.'); const i = Number(k.pop()); return { list: k.join('.'), index: i + 1, si: Number(k[1]) || 0 } }
     const doc = frame.current?.contentDocument; const pv = readPrev(doc)
-    const si = dd.sections.findIndex((s: Json) => s.id === pv?.tab); if (si < 0) return null
+    let fb = false
+    let si = dd.sections.findIndex((s: Json) => s.id === pv?.tab)
+    if (si < 0) { si = dd.sections.findIndex((s: Json) => !s.hidden); if (si < 0) return null; fb = true }   // en Inicio (p. ej. un informe en blanco) la casilla cae en la primera sección y la vista te lleva ahí
     const s = dd.sections[si]
     let list = `sections.${si}.blocks`
     if (s.tabs?.length) {
@@ -507,13 +514,14 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
       const t = s.tabs[ti]
       if (t?.tabs?.length) { const uid = doc?.querySelector(`#p-${s.id} .sub.on .snav2 .sbtn.on`)?.getAttribute('data-s2'); const ui = Math.max(0, t.tabs.findIndex((x: Json) => x.id === uid)); list = `sections.${si}.tabs.${ti}.tabs.${ui}.blocks` }
     }
-    return { list, index: (getAt(dd, list) || []).length, si }
+    return { list, index: (getAt(dd, list) || []).length, si, fb }
   }
   const insert = (type: string, side?: boolean) => {
     const w = where()
     if (!w) { flash('Abre una sección en la vista previa (o selecciona una casilla) y vuelve a intentarlo'); return }
     if (type === '__doc') { setLoader(w.si); return }
     if (type === '__pick') { setPicker({ list: w.list, index: w.index, side }); return }
+    if (w.fb) goAfter.current = dRef.current?.sections[w.si]?.id || null
     doInsert(w.list, w.index, type, side)
   }
   const copyBlock = (cut: boolean) => {   // copia (o corta) la casilla seleccionada al portapapeles de la herramienta, para pegarla en otro botón o sección
@@ -731,7 +739,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
           <div className="galb">
             {rail === 'plantillas' && <Gallery d={d} setD={setD} si={(() => { const w = where(); return w ? w.si : 0 })()} addBlocks={(si, bl) => addLoaded(si, bl)} newSection={newSection} flash={flash} />}
             {rail === 'elementos' && <div className="els"><p className="mut">Arrastra una casilla a la página, o haz clic para agregarla debajo de la seleccionada o al final de la sección que ves.</p>
-              <div className="elg">{INSERTAR.map(([k, i, l]) => <button key={k} className="el" draggable title={l + ' · clic o arrástrala a la página'} onClick={() => insert(k)} onDragStart={e => { e.dataTransfer.setData('application/x-rs-el', k); e.dataTransfer.effectAllowed = 'copy' }}><span><Ic n={i} /></span>{l}</button>)}</div>
+              <ElementGallery d={d} w={138} onPick={id => insert('el:' + id)} />
               <h4 className="gh">Gráficos con vista previa</h4><ChartGallery d={d} drag w={138} onPick={k => insert('chart:' + k)} /></div>}
             {rail === 'estructura' && <Outline d={d} setD={setD} sel={sel} go={goTo} goSection={goPreview} />}
             {rail === 'casilla' && <div id="rs-prop" className="prop" />}
