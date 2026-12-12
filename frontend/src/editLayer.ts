@@ -249,8 +249,8 @@ const isLeaf = (x: Element) => !x.querySelector('*:not(b):not(br):not([data-rc])
 export const VIZ_BUD: [string, string][] = [['donut', 'Dona (original)'], ['gauge', 'Medidor'], ['radialbar', 'Anillo de gráfico'], ['bullet', 'Barra con meta'], ['bar', 'Barra'], ['kpi', 'Cifra grande']]
 export const VIZ_PLA: [string, string][] = [['bars', 'Barra apilada (original)'], ['donut', 'Dona'], ['bar', 'Barras'], ['kpi', 'Cifra grande']]
 export const VIZ: [string, string][] = [['ring', 'Anillo (original)'], ['gauge', 'Medidor'], ['radialbar', 'Anillo de gráfico'], ['donut', 'Dona'], ['bullet', 'Barra con meta'], ['bar', 'Barra'], ['kpi', 'Cifra grande']]
-const RESALTES = ['#FFF3A3', '#FFD6A5', '#FFC9C9', '#CFF5D8', '#CDE4FF', '#E5D9FF']
-const COLORS = ['#C62828', '#E8711A', '#FDC800', '#2E9E5B', '#1F5FAF', '#7C3AED', '#14243F', '#FFFFFF']
+export const RESALTES = ['#FFF3A3', '#FFD6A5', '#FFC9C9', '#CFF5D8', '#CDE4FF', '#E5D9FF']
+export const COLORS = ['#C62828', '#E8711A', '#FDC800', '#2E9E5B', '#1F5FAF', '#7C3AED', '#14243F', '#FFFFFF']
 
 const CSS = `
 .rs-add{margin:14px 0;padding:18px;border:2px dashed #9db4d8;border-radius:14px;text-align:center;color:#2160b0;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;background:rgba(33,96,176,.04)}
@@ -279,7 +279,7 @@ body.rs-dragmode,body.rs-dragmode *{cursor:grabbing!important;user-select:none!i
 body.rs-dragmode .tab{outline:2px dashed #E8711A;outline-offset:2px}
 #rsDrop{box-shadow:0 0 0 4px rgba(232,113,26,.28)!important}
 #rsDrop em{position:absolute;top:-24px;left:0;background:#E8711A;color:#fff;font:700 11px Inter,system-ui,sans-serif;font-style:normal;padding:3px 9px;border-radius:7px;white-space:nowrap}.rs-drag{cursor:grab!important}.rs-b.rs-dragging{opacity:.45}
-#rsTx{position:absolute;z-index:99999;display:none;flex-direction:column;gap:6px;background:#0f1b33;padding:7px 9px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.35);color:#fff;font:600 11px Inter,system-ui,sans-serif;max-width:520px}#rsTx .r1,#rsTx .r2{display:flex;gap:5px;align-items:center;flex-wrap:wrap}#rsTx span{opacity:.7;font-size:10px;text-transform:uppercase;letter-spacing:.04em}#rsTx select,#rsTx input[type=text],#rsTx #rsTa{font:600 11px Inter,system-ui,sans-serif;border:0;border-radius:6px;padding:4px 6px;background:#26385c;color:#fff}#rsTx #rsTa{width:130px}#rsTx select option{color:#000}
+#rsTg{position:absolute;z-index:99998;display:none;pointer-events:none;outline:2px dashed #E8711A;border-radius:4px}#rsTx{position:absolute;z-index:99999;display:none;flex-direction:column;gap:6px;background:#0f1b33;padding:7px 9px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.35);color:#fff;font:600 11px Inter,system-ui,sans-serif;max-width:520px}#rsTx .r1,#rsTx .r2{display:flex;gap:5px;align-items:center;flex-wrap:wrap}#rsTx span{opacity:.7;font-size:10px;text-transform:uppercase;letter-spacing:.04em}#rsTx select,#rsTx input[type=text],#rsTx #rsTa{font:600 11px Inter,system-ui,sans-serif;border:0;border-radius:6px;padding:4px 6px;background:#26385c;color:#fff}#rsTx #rsTa{width:130px}#rsTx select option{color:#000}
 #rsTx i{width:20px;height:20px;border-radius:50%;border:2px solid #fff;cursor:pointer;display:inline-block}#rsTx i:hover{transform:scale(1.2)}
 #rsTx input[type=color],#rsBar input[type=color]{width:26px;height:24px;padding:0;border:0;background:none;cursor:pointer}
 #rsTx button{font:600 11px Inter,system-ui,sans-serif;border:0;border-radius:6px;padding:4px 7px;background:#26385c;color:#fff;cursor:pointer}
@@ -299,13 +299,15 @@ export const mediaPaths = (b: Json, base: string): string[] => {
   w(b, base); return out
 }
 const MED = 'img.pimg,video.pimg,audio.mediaa'
+/** Puente para la pestaña «Texto» de la botonera: actúa sobre el texto que está seleccionado en la vista previa. */
+export const TXT: { hay: () => boolean; run: (a: string, v?: string) => void } = { hay: () => false, run: () => { } }
 let MULTI: string[] = []   // casillas sumadas a la selección con Shift + clic (persiste cuando la vista previa se vuelve a dibujar)
 
 export function attach(doc: Document, h: Host) {
   if (!doc.body || doc.getElementById('rsBar')) return
   const st = doc.createElement('style'); st.textContent = CSS; doc.head.appendChild(st)
   const mk = (id: string) => { const e = doc.createElement('div'); e.id = id; doc.body.appendChild(e); return e }
-  const hov = mk('rsHov'), sel = mk('rsSel'), bar = mk('rsBar'), tx = mk('rsTx'), drop = mk('rsDrop')
+  const hov = mk('rsHov'), sel = mk('rsSel'), bar = mk('rsBar'), tx = mk('rsTx'), tg = mk('rsTg'), drop = mk('rsDrop')
   const win = doc.defaultView!
   const rectOf = (el: Element) => {
     let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9
@@ -511,9 +513,9 @@ export function attach(doc: Document, h: Host) {
   }, true)
   // ── color de texto o cifra al seleccionar ──
   type Seg = { t: string; c: string }
-  type Pend = { bp: string; text: string; kt: number; old: string; k: number; s0: number; e0: number; whole: boolean; plain: boolean; segs: Seg[] }
+  type Pend = { fp?: string; bp: string; text: string; kt: number; old: string; k: number; s0: number; e0: number; whole: boolean; plain: boolean; segs: Seg[] }
   let pend: Pend | null = null
-  const hideTx = () => { tx.style.display = 'none'; pend = null }
+  const hideTx = () => { tx.style.display = 'none'; tg.style.display = 'none'; pend = null }
   const sw = (cls: string, list: string[]) => list.map(c => `<i data-${cls}="${c}" style="background:${c}" title="${c}"></i>`).join('')
   tx.innerHTML = `<div class="r1"><button data-f="b" title="Negrilla"><b>B</b></button><button data-f="i" title="Cursiva"><span style="font-style:italic;font-weight:700">I</span></button><button data-f="u" title="Subrayado"><u>U</u></button><button data-f="x" title="Tachado"><s>S</s></button><button data-f="s-" title="Texto más pequeño">A−</button><button data-f="s+" title="Texto más grande">A+</button><select id="rsTf" title="Letra">${FUENTES_TX.map(f => `<option value="${f[0]}">${f[1]}</option>`).join('')}</select><input id="rsTa" placeholder="🔗 https://…" title="Enlace: escribe la dirección y pulsa Enter (vacío = quitar)"><button data-f="clr" title="Quita todo el formato de lo seleccionado">Sin formato</button></div>`
     + `<div class="r2"><span>Texto</span>${sw('c', COLORS)}<input type="color" id="rsTc" title="Otro color de texto"><button data-c="">Sin color</button></div><div class="r2"><span>Resalte</span>${sw('bg', RESALTES)}<input type="color" id="rsTb" title="Otro color de resalte"><button data-bg="">Sin resalte</button></div>`
@@ -546,13 +548,14 @@ export function attach(doc: Document, h: Host) {
     const m: Seg[] = []
     for (const sg of out) { if (!sg.t) continue; const l = m[m.length - 1]; if (l && l.c === sg.c) l.t += sg.t; else m.push({ ...sg }) }
     const neu = m.map(sg => (sg.c ? `{{${sg.c}|${sg.t}}}` : sg.t)).join('')
+    if (p.fp) { const d0 = h.get(); if (getAt(d0, p.fp) !== p.old) { h.toast('Ese texto se calcula o viene de otro dato; edítalo en su panel'); return } h.put(setAt(d0, p.fp, neu)); hideTx(); return }
     const r = applyText(h.get(), p.bp, p.old, p.k, neu)
     if (r) { h.put(r); hideTx() } else h.toast('Ese texto se calcula o viene de otro dato; edítalo en el panel')
   }
   /** Los ajustes de estilo no aplican a cifras ni a textos con salto de línea (se ajustan por casilla en el panel). */
   const needText = (): boolean => { if (pend && pend.whole && !pend.plain) { h.toast('En cifras solo se cambia el color aquí; el tamaño y el estilo se ajustan por casilla en el panel'); return false } return !!pend }
   const setKey = (f: Fmt, k: keyof Fmt, v: Fmt[keyof Fmt] | undefined): Fmt => { const g: Json = { ...f }; if (v === undefined || v === '' || v === null) delete g[k]; else g[k] = v; return g }
-  const setColor = (k: 'c' | 'bg', c: string) => { if (k === 'c' && pend && pend.whole) { colorWhole(c); return } if (k === 'bg' && !needText()) return; applyFmt(f => setKey(f, k, c)) }
+  const setColor = (k: 'c' | 'bg', c: string) => { if (k === 'c' && pend && pend.whole && !pend.fp) { colorWhole(c); return } if (k === 'bg' && !needText()) return; applyFmt(f => setKey(f, k, c)) }
   tx.addEventListener('mousedown', e => { const t = e.target as HTMLElement; if (t.tagName !== 'INPUT' && t.tagName !== 'SELECT' && t.tagName !== 'OPTION') e.preventDefault() })
   tx.addEventListener('click', e => {
     const t = e.target as HTMLElement
@@ -576,39 +579,87 @@ export function attach(doc: Document, h: Host) {
     let u = i.value.trim(); if (u && !/^(https?:\/\/|mailto:)/i.test(u)) u = /@/.test(u) ? 'mailto:' + u : 'https://' + u
     applyFmt(f => setKey(f, 'a', u))
   })
+  TXT.hay = () => !!pend
+  TXT.run = (a, v = '') => {
+    if (!pend) { h.toast('Primero selecciona un texto en la página, arrastrando el mouse sobre él'); return }
+    if (a === 'c') { setColor('c', v); return }
+    if (a === 'bg') { setColor('bg', v); return }
+    if (!needText()) return
+    if (a === 'b' || a === 'i' || a === 'u' || a === 'x') { const on = !selFmts().every(f => f[a]); applyFmt(f => setKey(f, a, on ? 1 : undefined)) }
+    else if (a === 's+' || a === 's-') applyFmt(f => setKey(f, 's', Math.max(50, Math.min(300, (f.s || 100) + (a === 's+' ? 10 : -10)))))
+    else if (a === 'f') applyFmt(f => setKey(f, 'f', v))
+    else if (a === 'a') { let u = v.trim(); if (u && !/^(https?:\/\/|mailto:)/i.test(u)) u = /@/.test(u) ? 'mailto:' + u : 'https://' + u; applyFmt(f => setKey(f, 'a', u)) }
+    else if (a === 'clr') applyFmt(() => ({}))
+  }
   doc.addEventListener('mousedown', e => { if (!(e.target as HTMLElement).closest('#rsTx')) hideTx() })
-  doc.addEventListener('mouseup', e => {
-    if ((e.target as HTMLElement).closest('#rsTx,#rsBar')) return
-    setTimeout(() => {
-      const s = win.getSelection(); if (!s || s.isCollapsed || !s.rangeCount) return
-      const r = s.getRangeAt(0)
-      const n = r.commonAncestorContainer; let el = (n.nodeType === 3 ? n.parentElement : n) as HTMLElement | null
-      if (!el || el.closest('[contenteditable=true],svg,.rs-chart,#rsBar,#rsTx,.rs-rich')) return
-      const blk = el.closest('.rs-b') as HTMLElement | null; if (!blk || lockedAt(h.get(), blk.getAttribute('data-bp'))) return
-      while (el !== blk && el.parentElement && el.parentElement !== blk && !el.hasAttribute('data-to') && (/^(B|I|STRONG|EM)$/.test(el.tagName) || el.hasAttribute('data-rc'))) el = el.parentElement
-      if (el === blk || !isLeaf(el)) { if (el === blk || el.querySelector('div,p,li,table,figure,h3,h4,ul')) return }
-      const text = (el.textContent || '').trim(); if (!text) return
-      const whole = r.toString().trim() === text || el.hasAttribute('data-to') || /^[\d.,\s%$]+$/.test(text) || !!el.querySelector('br')
-      const segs: { t: string; c: string }[] = []
-      const walk = (x: Node, c: string) => x.childNodes.forEach(m => { if (m.nodeType === 3) segs.push({ t: m.nodeValue || '', c }); else if ((m as HTMLElement).hasAttribute?.('data-rc')) walk(m, (m as HTMLElement).getAttribute('data-rc')!); else if (/^(B|STRONG)$/.test((m as HTMLElement).nodeName)) walk(m, serFmt({ ...parseFmt(c), b: 1 })); else walk(m, c) })
-      walk(el, '')
-      const r0 = doc.createRange(); r0.selectNodeContents(el); r0.setEnd(r.startContainer, r.startOffset)
-      const r1 = doc.createRange(); r1.selectNodeContents(el); r1.setEnd(r.endContainer, r.endOffset)
-      const old = ser(el)
-      const same = Array.from(blk.querySelectorAll('*')).filter(x => isLeaf(x) && ser(x) === old)
-      const sameT = Array.from(blk.querySelectorAll('*')).filter(x => isLeaf(x) && (x.textContent || '').trim() === text)
-      const plain = !el.hasAttribute('data-to') && !/^[\d.,\s%$]+$/.test(text) && !el.querySelector('br')
-      pend = { bp: blk.getAttribute('data-bp')!, text, plain, kt: Math.max(0, sameT.indexOf(el)), old, k: Math.max(0, same.indexOf(el)), s0: r0.toString().length, e0: r1.toString().length, whole, segs }
+  /** Prepara el texto de `r` para la pestaña «Texto»; con `show` también abre la barra flotante. */
+  const fromRange = (r: Range, show: boolean) => {
+    const n = r.commonAncestorContainer; let el = (n.nodeType === 3 ? n.parentElement : n) as HTMLElement | null
+    if (!el || el.closest('[contenteditable=true],svg,.rs-chart,#rsBar,#rsTx,.rs-rich')) return
+    const fpEl = el.closest('[data-fp]') as HTMLElement | null
+    const blk = el.closest('.rs-b') as HTMLElement | null
+    if (fpEl && !blk) { el = fpEl } else if (!blk || lockedAt(h.get(), blk.getAttribute('data-bp'))) return
+    while (blk && el !== blk && el.parentElement && el.parentElement !== blk && !el.hasAttribute('data-to') && (/^(B|I|STRONG|EM)$/.test(el.tagName) || el.hasAttribute('data-rc'))) el = el.parentElement
+    if (blk && (el === blk || !isLeaf(el))) { if (el === blk || el.querySelector('div,p,li,table,figure,h3,h4,ul')) return }
+    const text = (el.textContent || '').trim(); if (!text) return
+    const whole = r.toString().trim() === text || el.hasAttribute('data-to') || /^[\d.,\s%$]+$/.test(text) || !!el.querySelector('br')
+    const segs: { t: string; c: string }[] = []
+    const walk = (x: Node, c: string) => x.childNodes.forEach(m => { if (m.nodeType === 3) segs.push({ t: m.nodeValue || '', c }); else if ((m as HTMLElement).hasAttribute?.('data-rc')) walk(m, (m as HTMLElement).getAttribute('data-rc')!); else if (/^(B|STRONG)$/.test((m as HTMLElement).nodeName)) walk(m, serFmt({ ...parseFmt(c), b: 1 })); else walk(m, c) })
+    walk(el, '')
+    const r0 = doc.createRange(); r0.selectNodeContents(el); r0.setEnd(r.startContainer, r.startOffset)
+    const r1 = doc.createRange(); r1.selectNodeContents(el); r1.setEnd(r.endContainer, r.endOffset)
+    const old = ser(el)
+    const same = blk ? Array.from(blk.querySelectorAll('*')).filter(x => isLeaf(x) && ser(x) === old) : []
+    const sameT = blk ? Array.from(blk.querySelectorAll('*')).filter(x => isLeaf(x) && (x.textContent || '').trim() === text) : []
+    const plain = !el.hasAttribute('data-to') && !(blk && /^[\d.,\s%$]+$/.test(text)) && !el.querySelector('br')
+    pend = { fp: blk ? undefined : fpEl!.getAttribute('data-fp')!, bp: blk ? blk.getAttribute('data-bp')! : '', text, plain, kt: Math.max(0, sameT.indexOf(el)), old, k: Math.max(0, same.indexOf(el)), s0: r0.toString().length, e0: r1.toString().length, whole, segs }
+    if (show) {
       const rc = r.getBoundingClientRect()
       tx.style.display = 'flex'
       tx.style.left = Math.max(4, rc.left + win.scrollX) + 'px'; tx.style.top = Math.max(4, rc.top + win.scrollY - 118) + 'px'
-    }, 280)
+    } else {
+      const q = el.getBoundingClientRect(); tg.style.display = 'block'; tg.style.left = q.left + win.scrollX - 3 + 'px'; tg.style.top = q.top + win.scrollY - 3 + 'px'; tg.style.width = q.width + 6 + 'px'; tg.style.height = q.height + 6 + 'px'
+    }
+  }
+  doc.addEventListener('mouseup', e => {
+    if ((e.target as HTMLElement).closest('#rsTx,#rsBar')) return
+    setTimeout(() => { const s = win.getSelection(); if (!s || s.isCollapsed || !s.rangeCount) return; fromRange(s.getRangeAt(0), true) }, 280)
   })
+  // un clic sobre un texto o cifra lo deja listo para la pestaña «Texto» (color, resalte…), sin tener que arrastrar el mouse
+  doc.addEventListener('click', e => {
+    const t = e.target as HTMLElement; if (e.detail > 1 || e.shiftKey || e.altKey || t.closest('#rsTx,#rsBar,#rsMb,#rsSel,#rsHov,a,button,input,select,textarea,svg,.rs-chart,.rs-rich,[contenteditable=true],.tab')) return
+    const s = win.getSelection(); if (s && !s.isCollapsed) return
+    const x = (t.closest('[data-to]') || t) as HTMLElement; if (!x.closest('.rs-b,[data-fp]') || !(x.textContent || '').trim()) return
+    const r = doc.createRange(); r.selectNodeContents(x); fromRange(r, false)
+  })
+  // Ctrl/Cmd + clic sobre un botón o pestaña elige su texto para la pestaña «Texto» sin cambiar de sección
+  doc.addEventListener('click', e => {
+    if (!(e.ctrlKey || e.metaKey)) return
+    const x = (e.target as HTMLElement).closest('button[data-fp]') as HTMLElement | null; if (!x) return
+    e.preventDefault(); e.stopPropagation()
+    const r = doc.createRange(); r.selectNodeContents(x); fromRange(r, false)
+  }, true)
   doc.addEventListener('dblclick', e => {
     hideTx()
     const t = e.target as HTMLElement
     if (t.closest('svg') || t.closest('.rs-chart') || t.closest('#rsBar')) { if (t.closest('.rs-chart')) h.toast('Los datos del gráfico se editan en el panel de la derecha'); return }
     if (t.closest('.rs-rich')) { h.toast('Este texto tiene formato: edítalo en el panel de la derecha («Opciones de la casilla» → Texto)'); return }
+    const fo = t.closest('[data-fp]') as HTMLElement | null
+    if (fo && !fo.closest('.rs-b') && fo.tagName !== 'BUTTON') {
+      const fpp = fo.getAttribute('data-fp')!, o = ser(fo)
+      if (getAt(h.get(), fpp) !== o) { h.toast('Ese texto se edita en su panel'); return }
+      fo.contentEditable = 'true'; fo.focus(); win.getSelection()?.selectAllChildren(fo)
+      const fin2 = (ok: boolean) => {
+        fo.removeEventListener('blur', ob2); fo.removeEventListener('keydown', ok3); fo.contentEditable = 'false'; fo.removeAttribute('contenteditable')
+        const neu = (fo.querySelector('[data-rc]') ? ser(fo) : (fo.innerText || fo.textContent || '')).replace(/\n+$/, '')
+        if (!ok || neu === o) { fo.textContent = o; return }
+        h.put(setAt(h.get(), fpp, neu))
+      }
+      const ob2 = () => fin2(true)
+      const ok3 = (ev: KeyboardEvent) => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); fo.blur() } else if (ev.key === 'Escape') { ev.preventDefault(); fin2(false) } }
+      fo.addEventListener('blur', ob2); fo.addEventListener('keydown', ok3)
+      return
+    }
     const blk = t.closest('.rs-b'); if (!blk || !t.textContent?.trim()) return
     if (lockedAt(h.get(), blk.getAttribute('data-bp'))) { h.toast('Casilla bloqueada 🔒: desbloquéala para editarla'); return }
     const fx = t.closest('[data-tx]') as HTMLElement | null

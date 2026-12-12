@@ -900,15 +900,15 @@ def r_section(s: Section, ctx: Ctx, si: int = 0) -> str:
     if si_t and s.intro_foto:
         sfoto = ' data-sfoto="none"' if s.intro_foto == "ninguna" else (f' data-sfoto="{attr(foto(s.intro_foto))}"' if foto(s.intro_foto) else "")
     h = (f'<section class="panel{" has-bg" if (s.fondo or por_defecto) else ""}" id="p-{s.id}"{f" data-sint=" + chr(34) + si_t + chr(34) if si_t else ""}{sfoto} data-fa="{s.fondo_anim or _FA.get(s.id, "red")}">{fondo}'
-         f'<div class="ptitle" data-r><div><h2>{esc(s.title)}</h2><p>{esc(s.subtitle)}</p>{ptk_html(s, ctx)}{izq_html(s, ctx, si)}</div></div>')
+         f'<div class="ptitle" data-r><div><h2 data-fp="sections.{si}.title">{esc(s.title)}</h2><p data-fp="sections.{si}.subtitle">{esc(s.subtitle)}</p>{ptk_html(s, ctx)}{izq_html(s, ctx, si)}</div></div>')
     if s.tabs:
         h += f'<div class="subnav" id="sn-{s.id}">' + "".join(
-            f'<button class="sbtn{" on" if i == 0 else ""}" data-s="{attr(t.id)}"{(" data-tema=" + chr(34) + t.tema + chr(34)) if t.tema else ""} type="button">{esc(t.label)}</button>' for i, t in enumerate(s.tabs)) + "</div>"
+            f'<button class="sbtn{" on" if i == 0 else ""}" data-s="{attr(t.id)}"{(" data-tema=" + chr(34) + t.tema + chr(34)) if t.tema else ""} type="button" data-fp="sections.{si}.tabs.{i}.label">{esc(t.label)}</button>' for i, t in enumerate(s.tabs)) + "</div>"
         for i, t in enumerate(s.tabs):
             inner = render_list(t.blocks, ctx, f"sections.{si}.tabs.{i}.blocks") + add_slot(ctx, f"sections.{si}.tabs.{i}.blocks") if (t.blocks or not t.tabs or ctx.edit) else ""
             if t.tabs:
                 inner += f'<div class="snav2" data-sn2="{attr(t.id)}">' + "".join(
-                    f'<button class="sbtn{" on" if j == 0 else ""}" data-s2="{attr(u.id)}" type="button">{esc(u.label)}</button>' for j, u in enumerate(t.tabs)) + "</div>"
+                    f'<button class="sbtn{" on" if j == 0 else ""}" data-s2="{attr(u.id)}" type="button" data-fp="sections.{si}.tabs.{i}.tabs.{j}.label">{esc(u.label)}</button>' for j, u in enumerate(t.tabs)) + "</div>"
                 for j, u in enumerate(t.tabs):
                     base = f"sections.{si}.tabs.{i}.tabs.{j}.blocks"
                     inner += f'<div class="sub2{" on" if j == 0 else ""}" data-sub2="{attr(u.id)}">' + render_list(u.blocks, ctx, base) + add_slot(ctx, base) + "</div>"
@@ -1022,7 +1022,7 @@ def r_inicio(ctx: Ctx) -> str:
     fondo = '<div class="pgbg pgdef" aria-hidden="true"><i class="pgi"></i></div>' if con_foto else ""
     return (f'<section class="panel active{" has-bg" if con_foto else ""}" id="p-inicio" data-fa="red">{fondo}<div class="hero' + (' gal' if m.theme.home == 'galeria' else '') + '" data-r>'
             f'<div class="hero-qr" id="heroQr" title="Ver en el celular"><div id="qrHero" title="{attr(m.share_url)}"></div><small>Ábrelo en tu celular</small></div>'
-            f'<small>{esc(m.hero_kicker)}</small><h2>{esc(m.hero_title)}</h2>{strip}<p>{esc(m.hero_text)}</p><div class="hstats" id="heroStats"></div></div>'
+            f'<small data-fp="meta.hero_kicker">{esc(m.hero_kicker)}</small><h2 data-fp="meta.hero_title">{esc(m.hero_title)}</h2>{strip}<p data-fp="meta.hero_text">{esc(m.hero_text)}</p><div class="hstats" id="heroStats"></div></div>'
             + hero_modals(ctx) +
             f'<div class="grid g3 sec{" gal" if m.theme.home == "galeria" else ""}" id="homeCards">{cards}</div></section>')
 
@@ -1264,13 +1264,13 @@ def render(rep: Report, edit: bool = False) -> str:
     ctx = Ctx(rep, edit)
     out = SHELL.read_text(encoding="utf-8")
     tabs = '<button class="tab active" data-t="inicio" type="button">Inicio</button>\n' + "\n".join(
-        f'    <button class="tab" data-t="{s.id}" type="button"{" hidden" if s.hidden else ""}>{esc(s.label)}</button>' for s in rep.sections)
+        f'    <button class="tab" data-t="{s.id}" type="button" data-fp="sections.{k}.label"{" hidden" if s.hidden else ""}>{esc(s.label)}</button>' for k, s in enumerate(rep.sections))
     tabs += f'\n    <button class="tab" data-t="alertas" type="button"{"" if m.show_alerts else " hidden"}>Alertas</button>'
     panels = r_inicio(ctx) + "\n" + "\n".join(r_section(s, ctx, si) for si, s in enumerate(rep.sections) if not s.hidden) + "\n" + r_alertas(ctx)
     wf = next((x for s in rep.sections for x in _blocks(s) if isinstance(x, Workflow)), None)
     c = pt_counts(wf) if wf else {"ejecutado": 0, "proceso": 0, "espera": 0}
     vals = {
-        "TITLE_TAG": f"Informe – {m.subtitle}", "THEME": m.theme.default, "COVER": m.theme.cover, "LOGO_DARK": attr(m.theme.logo_dark),
+        "TITLE_TAG": "Informe – " + re.sub(r"\{\{[^|{}]*\|([\s\S]*?)\}\}", r"\1", m.subtitle), "THEME": m.theme.default, "COVER": m.theme.cover, "LOGO_DARK": attr(m.theme.logo_dark),
         "LOGO_LIGHT": attr(m.theme.logo_light), "ORG_UP": esc(m.org.upper()), "ORG": esc(m.org), "INTRO_WORD": attr(m.theme.intro_word), "VELO": f"{m.theme.portada_velo / 100:.2f}", "PTAM": f"{m.theme.portada_tam / 100:.2f}", "PTS": "1" if m.theme.portada_puntos else "0",
         "SUBTITLE": esc(m.subtitle), "BOSS_ROLE": esc(m.boss_role), "BOSS": esc(m.boss), "TITLE": esc(m.title), "TAGLINE": esc(m.tagline),
         "SHARE_URL": attr(m.share_url), "PALACE_URL": foto(m.theme.palace_url), "FOOTER": esc(m.footer),

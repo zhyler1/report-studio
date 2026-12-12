@@ -79,7 +79,7 @@ def test_alertas_como_franja_bajo_el_titulo():
     rep, _ = load(d)
     h = render(rep)
     assert h.count('id="h-alto"') == 1 and 'class="alstrip"' in h and "Alertas de todos los grupos" not in cuadricula(h)
-    assert h.index('class="alstrip"') > h.index("<h2>") and h.index('class="alstrip"') < h.index('id="heroStats"')   # bajo el título
+    assert h.index('class="alstrip"') > h.index('<h2 data-fp="meta.hero_title">') and h.index('class="alstrip"') < h.index('id="heroStats"')   # bajo el título
     d["meta"]["show_alerts"] = False
     rep, _ = load(d)
     assert 'class="alstrip"' not in render(rep)                                  # sin alertas activas no hay franja

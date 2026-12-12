@@ -2,10 +2,10 @@ import { LookPicker } from './Looks'
 import { useState, useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import ChartGallery from './ChartGallery'
-import { getAt, setAt, VIZ, canSplit, parentBlock, topOf } from './editLayer'
+import { getAt, setAt, VIZ, canSplit, parentBlock, topOf, TXT, COLORS, RESALTES, FUENTES_TX } from './editLayer'
 import { api, type Json } from './api'
 
-export type RibTab = 'secciones' | 'insertar' | 'temas' | 'variantes' | 'portada' | 'diseno' | 'publicar'
+export type RibTab = 'secciones' | 'texto' | 'insertar' | 'temas' | 'variantes' | 'portada' | 'diseno' | 'publicar'
 export const PALETAS: { k: string; n: string; c: [string, string, string] }[] = [
   { k: 'presidencia', n: 'Presidencia', c: ['#1F5FAF', '#FDC800', '#C62828'] },
   { k: 'oceano', n: 'Océano', c: ['#0E7490', '#38BDF8', '#E39A0B'] },
@@ -149,7 +149,7 @@ function Color({ label, value, onChange, fallback }: { label: string; value: str
 export const INSERTAR: [string, string, string][] = [['chart', 'chart', 'Gráfico'], ['media', 'film', 'Video / imagen'], ['table', 'table', 'Tabla'], ['stat_grid', 'hash', 'Cifras'], ['card_list', 'text', 'Texto y listas'], ['link', 'link', 'Enlace'], ['agenda', 'calendar', 'Calendario'], ['popup', 'window', 'Ventana'], ['banner', 'film', 'Banner'], ['grid', 'columns', 'Columnas'], ['heading', 'text', 'Título']]
 /** Tres pasos; cada uno agrupa las pestañas de siempre con nombres en lenguaje normal. */
 const PASOS: { k: string; n: string; ayuda: string; tabs: [RibTab, string][] }[] = [
-  { k: 'contenido', n: 'Contenido', ayuda: 'Escribe, agrega y ordena lo que va en el informe.', tabs: [['secciones', 'Secciones y textos'], ['insertar', 'Agregar casillas']] },
+  { k: 'contenido', n: 'Contenido', ayuda: 'Escribe, agrega y ordena lo que va en el informe.', tabs: [['secciones', 'Secciones y textos'], ['texto', 'Texto'], ['insertar', 'Agregar casillas']] },
   { k: 'diseno', n: 'Diseño', ayuda: 'Cómo se ve: tema, colores, letra y portada.', tabs: [['temas', 'Temas'], ['variantes', 'Variantes'], ['portada', 'Portada'], ['diseno', 'Colores y letra']] },
   { k: 'publicar', n: 'Publicar', ayuda: 'Guarda, exporta y revisa versiones.', tabs: [['publicar', 'Guardar y exportar']] },
 ]
@@ -203,7 +203,38 @@ export default function Ribbon(p: RibProps) {
         <Grp t="Secciones"><Btn i="layers" l="Botones y secciones" title="Agregar, renombrar, mover o quitar botones de una sección, y las secciones mismas" onClick={() => p.openDrawer('secciones')} /></Grp>
         <Grp t="Datos generales"><Btn i="info" l="General" onClick={() => p.openDrawer('general')} /><Btn i="type" l="Textos fijos" onClick={() => p.openDrawer('textos')} /></Grp>
         <Grp t="Contenido"><Btn i="alert" l="Alertas" onClick={() => p.openDrawer('alertas')} /></Grp>
-        <span className="rmut"><Ic n="info" /> Para dar color a un texto o cifra (como el «01»): selecciónalo arrastrando el mouse, sin doble clic. Doble clic es para escribir.</span>
+        <span className="rmut"><Ic n="info" /> Para dar color a un texto o cifra: haz un clic sobre él y ve a la pestaña Texto. Doble clic es para escribir.</span>
+      </>}
+      {rib === 'texto' && <>
+        <Grp t="Texto seleccionado en la página">
+          <div className="tx-row">
+            <button className="tx-b" title="Negrilla" onClick={() => TXT.run('b')}><b>B</b></button>
+            <button className="tx-b" title="Cursiva" onClick={() => TXT.run('i')}><i>I</i></button>
+            <button className="tx-b" title="Subrayado" onClick={() => TXT.run('u')}><u>U</u></button>
+            <button className="tx-b" title="Tachado" onClick={() => TXT.run('x')}><s>S</s></button>
+            <button className="tx-b" title="Texto más pequeño" onClick={() => TXT.run('s-')}>A−</button>
+            <button className="tx-b" title="Texto más grande" onClick={() => TXT.run('s+')}>A+</button>
+            <select title="Letra" defaultValue="" onChange={e => { TXT.run('f', e.target.value); e.target.value = '' }}>{FUENTES_TX.map(f => <option key={f[0]} value={f[0]}>{f[0] ? f[1] : 'Letra…'}</option>)}</select>
+            <button className="tx-b" title="Quita todo el formato de lo seleccionado" onClick={() => TXT.run('clr')}>Sin formato</button>
+          </div>
+          <div className="tx-row"><span className="tx-l">Color</span>{COLORS.map(c => <i key={c} className="tx-sw" style={{ background: c }} title={c} onClick={() => TXT.run('c', c)} />)}
+            <input type="color" title="Otro color de texto" onChange={e => TXT.run('c', e.target.value)} /><button className="tx-b" onClick={() => TXT.run('c', '')}>Sin color</button></div>
+          <div className="tx-row"><span className="tx-l">Resalte</span>{RESALTES.map(c => <i key={c} className="tx-sw" style={{ background: c }} title={c} onClick={() => TXT.run('bg', c)} />)}
+            <input type="color" title="Otro color de resalte" onChange={e => TXT.run('bg', e.target.value)} /><button className="tx-b" onClick={() => TXT.run('bg', '')}>Sin resalte</button>
+            <input type="text" className="tx-url" placeholder="🔗 enlace y Enter" title="Escribe la dirección y pulsa Enter (vacío = quitar el enlace)" onKeyDown={e => { if (e.key === 'Enter') TXT.run('a', (e.target as HTMLInputElement).value) }} /></div>
+        </Grp>
+        <Grp t={b ? 'Toda la casilla seleccionada' : 'Casilla (selecciona una)'}>
+          <div className="tx-row">
+            <select disabled={!b} title="Letra de toda la casilla" value={b?.font || ''} onChange={e => putB({ font: e.target.value })}>{FUENTES_TX.map(f => <option key={f[0]} value={f[0]}>{f[0] ? f[1] : 'Letra del informe'}</option>)}</select>
+            <select disabled={!b} title="Tamaño del texto de toda la casilla" value={b?.escala || 100} onChange={e => putB({ escala: +e.target.value })}>{[50, 60, 70, 80, 90, 100, 115, 130, 150, 175, 200, 250].map(z => <option key={z} value={z}>{z === 100 ? 'Tamaño normal' : z + ' %'}</option>)}</select>
+            {([['left', 'Izquierda', '⇤'], ['center', 'Centro', '↔'], ['right', 'Derecha', '⇥']] as const).map(([k, t, ic]) => <button key={k} disabled={!b} className={'tx-b' + (b?.text_align === k ? ' on' : '')} title={'Alinear a la ' + t.toLowerCase()} onClick={() => putB({ text_align: b?.text_align === k ? '' : k })}>{ic}</button>)}
+          </div>
+          <div className="tx-row">{b && <>
+            <Color label="Color del texto" value={b.fg || ''} onChange={v => putB({ fg: v })} fallback="#14213D" />
+            <Color label="Color de cifras" value={b.num_color || ''} onChange={v => putB({ num_color: v })} fallback="#1F4E9C" /></>}</div>
+        </Grp>
+        <Grp t="Todo el informe"><Btn i="type" l="Letra y colores" title="La letra y los colores generales del informe" onClick={() => setRib('diseno')} /><Btn i="type" l="Textos fijos" title="Títulos y textos que se repiten en el informe" onClick={() => p.openDrawer('textos')} /></Grp>
+        <span className="rmut"><Ic n="info" /> Haz clic en una cifra o un texto de la página (queda con un recuadro naranja), o arrastra el mouse para una parte del texto, y usa estos botones. En botones y pestañas, Ctrl/Cmd + clic. Después de aplicar, vuelve a elegirlo para otro cambio.</span>
       </>}
       {rib === 'publicar' && <>
         <Grp t="Exportar"><a href={`/api/reports/${p.id}/export.rsz`} title="Para seguir editando en otro computador: el informe y sus imágenes en un solo archivo"><Btn i="save" l="Paquete (.rsz)" onClick={() => { }} /></a><a href={`/api/reports/${p.id}/export.html`}><Btn i="html" l="Exportar HTML" onClick={() => { }} /></a><Btn i="html" l="HTML + imágenes" title="HTML liviano y la carpeta de imágenes aparte, para subir al servidor. Puedes poner la dirección donde quedarán las imágenes" onClick={() => { const b = window.prompt('Dirección donde quedará la carpeta de imágenes (déjalo vacío si el HTML y la carpeta «imagenes» van juntos):', ''); if (b === null) return; window.location.href = `/api/reports/${p.id}/export.zip` + (b.trim() ? `?base=${encodeURIComponent(b.trim())}` : ''); }} /><a href={`/api/reports/${p.id}/export.pdf`}><Btn i="pdf" l="Exportar PDF" onClick={() => { }} /></a><a href={`/api/reports/${p.id}/export.pptx`}><Btn i="pdf" l="Exportar PowerPoint" onClick={() => { }} /></a></Grp>
