@@ -202,7 +202,7 @@ export default function Ribbon(p: RibProps) {
       <button className="ubtn" title="Ctrl/Cmd + Mayús + Z" onClick={p.redo} disabled={!p.nr}>↷ Rehacer</button>
       <button className={'pri gsave'} onClick={p.save}>{p.dirty && !p.blocked ? '● Guardar' : 'Guardar'}</button>
     </div>
-    {subtabs.length > 1 && <div className="rtabs">{subtabs.map(([k, l]) => <button key={k} className={rib === k ? 'on' : ''} onClick={() => setRib(k)}>{l}</button>)}</div>}
+    <div className="rtabs">{subtabs.map(([k, l]) => <button key={k} className={rib === k ? 'on' : ''} onClick={() => setRib(k)}>{l}</button>)}</div>   {/* siempre se dibuja, aunque haya una sola: así la pantalla no salta de altura al cambiar de paso */}
     <div className={'rbody'} onMouseDown={e => { if (rib === 'texto' && !(e.target as HTMLElement).closest('input,select,option,textarea,label')) e.preventDefault() }}>   {/* los botones de Texto no le quitan el foco ni la selección a la página */}
       {rib === 'secciones' && <>
         <Grp t="Limpiar"><Btn i="trash" l="Quitar vacíos" title="Quita de todo el informe los grupos y columnas que no tienen nada" onClick={() => p.op('clean')} /></Grp>

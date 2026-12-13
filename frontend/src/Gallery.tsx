@@ -35,7 +35,7 @@ export default function Gallery({ d, setD, si, addBlocks, newSection, flash }: {
         <Thumb id={'t:' + t.n + ':' + (muestra.id || '')} build={() => ver(t.th)} section={muestra.id} title={t.d} on={igual(t.th)} onClick={() => aplicar(t.th)} />
         <b>{t.n}</b></div>)}</div></div> : null })}
     {cats.map(c => <div key={c} className="gg"><h4>Casillas listas · {c}</h4><div className="gl one">{lista.filter(t => (t.cat || 'Mis plantillas') === c).map(t => <div key={t.id} className="gc">
-      <Thumb id={'s:' + t.id} w={284} ratio={t.cat === 'Modernas 2026' ? 1 : 0.5} build={() => ses(t)} section="prev" title={t.desc || t.name} onClick={() => { addBlocks(si, cloneBlocks(t.section)); flash('«' + t.name + '» agregada') }} />
+      <Thumb id={'s:' + t.id} skip w={284} ratio={t.cat === 'Modernas 2026' ? 1 : 0.5} build={() => ses(t)} section="prev" title={t.desc || t.name} onClick={() => { addBlocks(si, cloneBlocks(t.section)); flash('«' + t.name + '» agregada') }} />
       <b>{t.name}</b><small>{t.desc || `${cloneBlocks(t.section).length} casillas`}</small>
       <span className="gact"><button onClick={() => { addBlocks(si, cloneBlocks(t.section)); flash('«' + t.name + '» agregada') }}>Agregar aquí</button><button onClick={() => newSection(strip(JSON.parse(JSON.stringify(t.section))), t.name)}>Sección nueva</button></span></div>)}</div></div>)}
   </div>

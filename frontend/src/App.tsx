@@ -375,14 +375,22 @@ function Versiones({ id, onRestore, refreshKey }: { id: number; onRestore: () =>
 type Rail = 'plantillas' | 'elementos' | 'estructura' | 'ia' | 'casilla'
 export default function App({ esAdmin = true }: { servidorPersonal?: boolean; esAdmin?: boolean }) {
   const [rows, setRows] = useState<ReportRow[]>([])
+  const [qL, setQL] = useState(''); const [ordL, setOrdL] = useState<'reciente' | 'nombre'>(() => LS.get<'reciente' | 'nombre'>('ordl', 'reciente'))
+  const rowsVis = useMemo(() => {
+    const q = qL.trim().toLowerCase()
+    const l = rows.filter(r => !q || r.title.toLowerCase().includes(q))
+    return ordL === 'nombre' ? [...l].sort((a, b) => a.title.localeCompare(b.title, 'es') || b.id - a.id) : [...l].sort((a, b) => (b.updated || '').localeCompare(a.updated || '') || b.id - a.id)
+  }, [rows, qL, ordL])
+  const repetido = useMemo(() => { const c: Record<string, number> = {}; rows.forEach(r => { c[r.title] = (c[r.title] || 0) + 1 }); return c }, [rows])
   const [id, setId] = useState<number | null>(null)
   const [d, setDRaw] = useState<Json | null>(null)
   const [saved, setSaved] = useState('')
   const [rib, setRib] = useState<RibTab>('secciones')
-  const [rail, setRail] = useState<Rail | null>('plantillas')
+  const [rail, setRailS] = useState<Rail | null>(() => LS.get<string | null>('drawer', null) ? null : 'plantillas')   // un solo panel lateral a la vez
   const keepRail = useRef(false)
   const [drawer, setDrawer] = useState<string | null>(() => LS.get<string | null>('drawer', null))
-  const openDrawer = (k: string | null) => { setDrawer(k); LS.set('drawer', k) }
+  const openDrawer = (k: string | null) => { setDrawer(k); LS.set('drawer', k); if (k) setRailS(null) }
+  const setRail = (f: Rail | null | ((r: Rail | null) => Rail | null)) => setRailS(r => { const n = typeof f === 'function' ? f(r) : f; if (n) { setDrawer(null); LS.set('drawer', null) } return n })
   const [issues, setIssues] = useState<string[]>([])
   const [slots, setSlots] = useState<[string, string]>(['', ''])   // dos vistas previas: la nueva se arma por detrás y se muestra cuando está lista (sin parpadeo)
   const [front, setFront] = useState(0)
@@ -810,13 +818,20 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
       <button className="tema-btn" title={oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} onClick={() => setOscuro(o => !o)}>{oscuro ? '☀' : '☾'}</button>
       <button className="pri" style={{ width: '100%', marginBottom: 8 }} title="Un informe en blanco con portada genérica, sin textos de ningún área" onClick={newPersonal}>＋ Nuevo informe</button>
       <button style={{ width: '100%', marginBottom: 8 }} title="Un informe en blanco que ya trae la guía de la reunión de seguimiento: estado general, alertas y riesgos, alertas nuevas, requerimientos y compromisos" onClick={newSeguimiento}>＋ Informe de seguimiento</button>
-      {d && <button style={{ width: '100%', marginBottom: 12 }} title="Copia el informe que tienes abierto" onClick={create}>Duplicar informe</button>}
-      <label style={{ cursor: 'pointer' }} title="Abre un paquete .rsz (con sus imágenes) o un JSON suelto">Importar paquete o JSON<input type="file" accept=".rsz,.zip,application/json,.json" style={{ display: 'none' }} onChange={async e => {
-        const f = e.target.files?.[0]; if (!f) return
-        try { const r = await api.importFile(f); await refresh(); open(r.id) } catch (x: any) { alert((x.issues || [x.message]).join('\n')) }
-        e.target.value = ''
-      }} /></label>
-      {rows.map(r => <div key={r.id} className={'item' + (r.id === id ? ' on' : '')} onClick={e => { if (e.detail < 2 && ren?.id !== r.id) open(r.id) }} onDoubleClick={() => startRen(r)} title="Doble clic para cambiar el nombre"><button className="itedit" title="Cambiar el nombre" aria-label={'Renombrar ' + r.title} onClick={e => { e.stopPropagation(); startRen(r) }}>✎</button><button className="itdel" title="Eliminar este informe" aria-label={'Eliminar ' + r.title} onClick={e => { e.stopPropagation(); removeRow(r) }}>✕</button>{ren?.id === r.id ? <input className="itren" autoFocus value={ren.text} onClick={e => e.stopPropagation()} onChange={e => setRen({ id: r.id, text: e.target.value })} onFocus={e => e.target.select()} onBlur={() => { if (Date.now() - renAt.current > 400) commitRename() }} onKeyDown={e => { if (e.key === 'Enter') commitRename(); if (e.key === 'Escape') setRen(null) }} /> : r.title}<small>v{r.version} · {new Date(r.updated).toLocaleDateString('es-CO')}</small></div>)}
+      <div className="side-mini">
+        {d && <button className="lnk" title="Copia el informe que tienes abierto" onClick={create}>Duplicar</button>}
+        <label className="lnk" title="Abre un paquete .rsz (con sus imágenes) o un JSON suelto">Importar…<input type="file" accept=".rsz,.zip,application/json,.json" style={{ display: 'none' }} onChange={async e => {
+          const f = e.target.files?.[0]; if (!f) return
+          try { const r = await api.importFile(f); await refresh(); open(r.id) } catch (x: any) { alert((x.issues || [x.message]).join('\n')) }
+          e.target.value = ''
+        }} /></label>
+      </div>
+      <div className="side-find">
+        <input type="search" placeholder="Buscar…" title={'Buscar entre ' + rows.length + ' informes'} value={qL} onChange={e => setQL(e.target.value)} />
+        <select value={ordL} title="Orden de la lista" onChange={e => { const v = e.target.value as 'reciente' | 'nombre'; setOrdL(v); LS.set('ordl', v) }}><option value="reciente">Recientes</option><option value="nombre">A–Z</option></select>
+      </div>
+      {rowsVis.map(r => <div key={r.id} className={'item' + (r.id === id ? ' on' : '')} onClick={e => { if (e.detail < 2 && ren?.id !== r.id) open(r.id) }} onDoubleClick={() => startRen(r)} title="Doble clic para cambiar el nombre"><button className="itedit" title="Cambiar el nombre" aria-label={'Renombrar ' + r.title} onClick={e => { e.stopPropagation(); startRen(r) }}>✎</button><button className="itdel" title="Eliminar este informe" aria-label={'Eliminar ' + r.title} onClick={e => { e.stopPropagation(); removeRow(r) }}>✕</button>{ren?.id === r.id ? <input className="itren" autoFocus value={ren.text} onClick={e => e.stopPropagation()} onChange={e => setRen({ id: r.id, text: e.target.value })} onFocus={e => e.target.select()} onBlur={() => { if (Date.now() - renAt.current > 400) commitRename() }} onKeyDown={e => { if (e.key === 'Enter') commitRename(); if (e.key === 'Escape') setRen(null) }} /> : r.title}<small>v{r.version} · {new Date(r.updated).toLocaleString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })}{repetido[r.title] > 1 ? ' · n.º ' + r.id : ''}</small></div>)}
+      {!!rows.length && !rowsVis.length && <p className="mut">Ningún informe coincide con «{qL}».</p>}
       {!rows.length && <p className="mut">Aún no hay informes. Importa el JSON del seed para empezar.</p>}
     </aside>
     {ready && d && id !== null ? <div className="main2">
