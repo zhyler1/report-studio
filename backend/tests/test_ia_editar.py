@@ -81,3 +81,39 @@ def test_plan_propone_indice_y_limpia(cli, monkeypatch):
 def test_plan_sin_motor_y_sin_texto(cli):
     assert "Motor de IA" in cli.post("/api/ai/plan", json={"text": "x"}).json()["issues"][0]
     assert cli.post("/api/ai/plan", json={"text": " "}).status_code == 422
+
+
+# ── Corregir informe (varias secciones de una vez) ──
+def _informe():
+    import pathlib
+    return json.loads((pathlib.Path(__file__).resolve().parents[2] / "seed" / "report.seed.json").read_text(encoding="utf-8"))
+
+
+def test_corregir_informe_cambia_varias_secciones_y_descarta_lo_invalido(cli, monkeypatch):
+    from app import ai_edit as ae
+    rep = _informe()
+    textos = ae.report_texts(rep)
+    assert textos and not any(v == "" for v in textos.values())
+    rutas = [k for k, v in textos.items() if isinstance(v, str) and k.startswith("sections.") and k.endswith(".title")][:2] or [k for k, v in textos.items() if isinstance(v, str)][:2]
+    assert len(rutas) == 2
+    visto = {}
+    falso(monkeypatch, {"cambios": [
+        {"path": rutas[0], "nuevo": "Título nuevo A", "motivo": "pedido"},
+        {"path": rutas[1], "nuevo": "Título nuevo B", "motivo": "pedido"},
+        {"path": "no.existe", "nuevo": "x"},                    # ruta inventada: se ignora
+        {"path": rutas[0], "nuevo": "repetido"},                # ruta repetida: se ignora
+    ], "resumen": "2 títulos", "no_encontrado": ["la fecha"]}, visto)
+    r = cli.post("/api/ai/fix", json={"instruction": "cambia los títulos", "report": rep}).json()
+    assert [c["path"] for c in r["cambios"]] == rutas
+    assert r["cambios"][0]["antes"] == textos[rutas[0]] and r["cambios"][0]["despues"] == "Título nuevo A" and r["cambios"][0]["lugar"]
+    assert any("la fecha" in x for x in r["issues"])
+    assert rutas[0] in visto["user"] and "cambia los títulos" in visto["user"]
+
+
+def test_corregir_informe_sin_motor_y_json_roto(cli, monkeypatch):
+    rep = _informe()
+    r = cli.post("/api/ai/fix", json={"instruction": "x", "report": rep}).json()
+    assert r["cambios"] == [] and "Motor de IA" in r["issues"][0]
+    falso(monkeypatch, "no sé")
+    r = cli.post("/api/ai/fix", json={"instruction": "x", "report": rep}).json()
+    assert r["cambios"] == [] and r["issues"]

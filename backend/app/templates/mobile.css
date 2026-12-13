@@ -47,3 +47,23 @@
   #pt .box,#qrm .box{padding:16px;max-height:92vh}.pt-top{padding:16px 16px 10px}.pt-body{padding:14px 16px 20px}
   footer{margin-top:24px}
 }
+/* Celular: nada se sale de la pantalla (textos largos en columnas angostas) */
+@media(max-width:640px){
+  html,body{overflow-x:clip}
+  .arl-i,.salert{gap:10px}
+  .arl-i>*,.salert>*,.stk>*{min-width:0}
+  .arl-i b.num{font-size:34px!important}
+  .card p,.card span,.card li,.card b,.card h3,.card h4{overflow-wrap:anywhere}
+}
+/* Celular: los gráficos van uno por fila (en dos columnas se cortan las etiquetas) */
+@media(max-width:640px){
+  .grid.g4:has(.chart-card),.grid.g3:has(.chart-card),.grid.g2:has(.chart-card){grid-template-columns:minmax(0,1fr)!important}
+}
+/* Celular: los bloques de columnas (texto, alertas, listas) van uno bajo otro, no en dos franjas angostas */
+@media(max-width:640px){
+  .grid.g2:has(>.stk),.grid.g2:has(.arl){grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:640px){
+  .grid:has(>.salert){grid-template-columns:minmax(0,1fr)!important}
+  .salert .sn{flex:none;white-space:nowrap;font-size:28px}
+}

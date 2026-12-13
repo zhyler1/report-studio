@@ -148,7 +148,7 @@ function waterfall(el,sp,H){var W=el.clientWidth,v=sp.series[0].values,lab=sp.la
 
 function funnel(el,sp,H){var W=el.clientWidth,v=sp.series[0].values,lab=sp.labels,mx=Math.max.apply(null,v.concat(1)),n=v.length,h=(H-8)/n,o='',cx=W/2,MW=W*.8;
  v.forEach(function(x,i){var w=x/mx*MW,nx=(v[i+1]!=null?v[i+1]:x*.7)/mx*MW,y=4+i*h,c=PAL[i%PAL.length];
-  o+='<path class="rs-slice" style="--i:'+i+'" d="M'+(cx-w/2)+' '+y+'L'+(cx+w/2)+' '+y+'L'+(cx+nx/2)+' '+(y+h-3)+'L'+(cx-nx/2)+' '+(y+h-3)+'Z" fill="'+c+'"'+tip('**'+esc(lab[i])+'**\n'+fmt(x,sp.unit)+(i?'\n'+fmt(x/v[0]*100,'%')+' del inicio · '+fmt(x/v[i-1]*100,'%')+' del paso previo':''))+'/>'+((w+nx)/2>190?T(cx,y+h/2+4,lab[i]+' · '+fmt(x,sp.unit),{a:'middle',c:'rs-v',s:'fill:#fff;pointer-events:none'}):T(cx+Math.max(w,nx)/2+12,y+h/2+4,lab[i]+' · '+fmt(x,sp.unit),{c:'rs-v',s:'pointer-events:none'}))});
+  o+='<path class="rs-slice" style="--i:'+i+'" d="M'+(cx-w/2)+' '+y+'L'+(cx+w/2)+' '+y+'L'+(cx+nx/2)+' '+(y+h-3)+'L'+(cx-nx/2)+' '+(y+h-3)+'Z" fill="'+c+'"'+tip('**'+esc(lab[i])+'**\n'+fmt(x,sp.unit)+(i?'\n'+fmt(x/v[0]*100,'%')+' del inicio · '+fmt(x/v[i-1]*100,'%')+' del paso previo':''))+'/>'+((w+nx)/2>190?T(cx,y+h/2+4,lab[i]+' · '+fmt(x,sp.unit),{a:'middle',c:'rs-v',s:'fill:#fff;pointer-events:none'}):T(cx+Math.max(w,nx)/2+12,y+h/2+4,cut(lab[i]+' · '+fmt(x,sp.unit),Math.max(6,Math.floor((W-(cx+Math.max(w,nx)/2+12)-4)/6.4))),{c:'rs-v',s:'pointer-events:none'}))});
  return{svg:svg(W,H,o),leg:[],multi:false}}
 
 function candles(el,sp,H){var W=el.clientWidth,d=sp.series[0].ohlc,lab=sp.labels,lo=Math.min.apply(null,d.map(function(x){return x[2]})),hi=Math.max.apply(null,d.map(function(x){return x[1]})),tk=ticks(lo,hi,5),mn=tk[0],mx=tk[tk.length-1],

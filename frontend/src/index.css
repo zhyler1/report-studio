@@ -391,3 +391,12 @@ input,select,textarea,.els-q{background:var(--t-soft);color:var(--t-ink);border-
 .dlg-act button{padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer}
 .dlg-act .pri{background:var(--t-acc,#E0641A);color:#fff;border:0}
 @keyframes dlgf{from{opacity:0}to{opacity:1}}@keyframes dlgu{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+
+.aic-fix{display:flex;flex-direction:column;gap:10px;padding:2px}
+.aic-fix textarea{width:100%;resize:vertical;border-radius:12px}
+.aic-cl{display:flex;flex-direction:column;gap:8px}
+.aic-ch{display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line,#e3e3e8);border-radius:12px;cursor:pointer;font-size:12.5px;line-height:1.35}
+.aic-ch input{margin-top:3px;width:auto;flex:none;padding:0}
+.aic-ch span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.aic-ch del{color:#b3261e;text-decoration:line-through;opacity:.85;word-break:break-word}
+.aic-ch ins{color:#1b6e3a;text-decoration:none;background:rgba(27,110,58,.09);border-radius:6px;padding:1px 4px;word-break:break-word}

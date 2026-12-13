@@ -644,6 +644,27 @@ def ai_edit(body: AiEditBody, user=Depends(guard)):
         raise HTTPException(502, f"La IA no respondió: {type(e).__name__}: {msg[:200]}")
 
 
+class AiFixBody(BaseModel):
+    instruction: str
+    report: dict
+
+
+@router.post("/ai/fix")
+def ai_fix(body: AiFixBody, user=Depends(guard)):
+    """Corregir informe: propone cambios de texto en varias secciones a la vez; no guarda nada, quien edita elige cuáles aplicar."""
+    if not body.instruction.strip():
+        raise HTTPException(422, "Escribe qué quieres corregir")
+    from . import ai_edit as ae
+    try:
+        return ae.fix_report(body.instruction, body.report)
+    except Exception as e:
+        msg = str(e)
+        for sec in (llm.api_key()[0], llm.openai_cfg()["key"]):
+            if sec:
+                msg = msg.replace(sec, "***")
+        raise HTTPException(502, f"La IA no respondió: {type(e).__name__}: {msg[:200]}")
+
+
 class AiPlanBody(BaseModel):
     text: str
     answers: dict[str, Any] = {}
