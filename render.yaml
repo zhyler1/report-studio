@@ -1,0 +1,23 @@
+# Despliegue en Render (Blueprint): New + > Blueprint > elige este repo.
+# Usa el Dockerfile de la raíz. El disco guarda la base de datos, los medios y la clave de sesión.
+services:
+  - type: web
+    name: report-studio
+    runtime: docker
+    plan: starter          # 7 USD/mes, 512 MB; si falla al exportar con Chromium, sube a standard (2 GB)
+    region: ohio           # la más cercana a Colombia entre las de Render
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    disk:
+      name: datos
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: RS_DB
+        value: /data/report_studio.db
+      - key: RS_MEDIA
+        value: /data/media
+      - key: RS_SECRET
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false        # la pegas tú en el panel de Render, nunca en el repo
