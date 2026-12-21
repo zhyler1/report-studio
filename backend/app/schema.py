@@ -693,6 +693,7 @@ class SlidesBlock(BlockBase):
     slides: list[Slide] = []
     logo: str = ""                       # logo de la esquina (vacío = el de Presidencia)
     pie: str = "www.presidencia.gov.co"  # franja amarilla al pie
+    tema: Literal["oscuro", "beige"] = "oscuro"  # oscuro = azul noche (original) · beige = fondo beige y azul claro con texto azul marino
 
 
 Block = Annotated[

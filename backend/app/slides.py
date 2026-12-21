@@ -10,6 +10,7 @@ from .schema import (SlidesBlock, SlPortada, SlContexto, SlCronologia, SlRecurso
 
 TPL = Path(__file__).parent / "templates"
 LOGO = "https://media.presidencia.gov.co/Intranet/th/NOVIEMBRE2026/LOGO%20BLANCO.png"
+LOGO_COLOR = "https://media.presidencia.gov.co/Intranet/th/NOVIEMBRE2026/LOGO%20COLOR.png"   # el del tema beige
 PALETA = ["#FDC800", "#7DD3FC", "#FDBA74", "#86EFAC", "#C4B5FD", "#FCA5A5", "#F9A8D4", "#A5B4FC"]
 PAL_DIM = ["#7fd8b0", "#b79cf2", "#f6b27a", "#7cc9d9", "#f08fa0", "#f5d58a"]
 PAL_RUB = ["#FDC800", "#EE7D00", "#5fd0e6", "#c9a5ff", "#35C98B", "#E0364B"]
@@ -52,9 +53,8 @@ def _d(i: int, base=0.1, paso=0.1) -> str:
 
 def _foot(b: SlidesBlock, source: str) -> str:
     fu = f'<div class="fu">{mk(source)}</div>' if source else ""
-    logo = e(b.logo or LOGO)
-    return (f'{fu}<div class="lg"><img src="{logo}" alt="Presidencia" onerror="this.parentNode.textContent=\'Presidencia\'"></div>'
-            f'<div class="bar">{e(b.pie)}</div>')
+    logo = "" if b.tema == "beige" else f'<div class="lg"><img src="{e(b.logo or LOGO)}" alt="Presidencia" onerror="this.parentNode.textContent=\'Presidencia\'"></div>'
+    return f'{fu}{logo}<div class="bar">{e(b.pie)}</div>'
 
 
 def _hd(kicker: str, title: str, ed=False, p="") -> str:
@@ -229,6 +229,56 @@ def _presupuesto(b, s: SlPresupuesto, ed, p, si) -> str:
     return (f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, "")}{_intro(s, ed, p)}<div class="fcs b3">{cards}</div>{total}{modals}</section>')
 
 
+def _logo_arriba(b: SlidesBlock) -> str:
+    """Tema beige: el logo va una sola vez, arriba a la izquierda de la presentación, y no se repite en cada diapositiva."""
+    if b.tema != "beige":
+        return ""
+    return f'<div class="lgtop"><img src="{e(b.logo or LOGO_COLOR)}" alt="Presidencia" onerror="this.style.display=\'none\'"></div>'
+
+
+def _tema_beige(css: str) -> str:
+    """Pasa la hoja de estilos del tema oscuro al tema beige · azul claro: fondos claros, texto azul marino y acentos oscurecidos
+    para conservar el contraste. Los colores de cada dimensión, factor o rubro se mantienen."""
+    import re
+
+    def bg(m):
+        return "background:rgba(255,255,255,%s)" % (".62" if float(m.group(1)) <= .1 else ".92")
+    css = css.replace(".efr2 .pj .bg{height:.9cqw;border-radius:99cqw;background:rgba(255,255,255,.12)", ".efr2 .pj .bg{height:.9cqw;border-radius:99cqw;background:rgba(18,48,107,.12)")
+    css = css.replace(".efr2 .br{display:block;width:100%;height:.8cqw;border-radius:1cqw;background:rgba(255,255,255,.15)", ".efr2 .br{display:block;width:100%;height:.8cqw;border-radius:1cqw;background:rgba(18,48,107,.14)")
+    css = re.sub(r"background:rgba\(255,255,255,(\.\d+)\)", bg, css)
+    css = re.sub(r"border(-top|-left)?:([^;{}]*?)rgba\(255,255,255,(\.\d+)\)",
+                 lambda m: "border%s:%s%s" % (m.group(1) or "", m.group(2), "rgba(255,255,255,.9)" if float(m.group(3)) >= .8 else "rgba(18,48,107,.2)"), css)
+    css = css.replace("color:rgba(255,255,255,.07)", "color:rgba(18,48,107,.06)")
+    css = css.replace("i.no{background:rgba(255,255,255,.35)}", "i.no{background:rgba(18,48,107,.3)}")
+    css = css.replace("--n1:#0b1e45;--n2:#12306b;--n3:#1b4a8c;", "--n1:#FBF6EA;--n2:#F3EAD6;--n3:#DCEAF5;")
+    css = css.replace("--tx:#fff;--mu:#C9D3EA;", "--tx:#10264f;--mu:#4B5B7E;--yt:#8F6200;--ot:#B4540A;")
+    css = re.sub(r"(?<![-\w])color:var\(--y\)", "color:var(--yt)", css)
+    css = re.sub(r"(?<![-\w])color:var\(--o\)", "color:var(--ot)", css)
+    for a, b in [("#7DD3FC", "#0E7BA8"), ("#86EFAC", "#1A8A4A"), ("#FDBA74", "#B4540A"), ("#E6ECFA", "#22355d"), ("#D5DFF5", "#2B3D66"),
+                 ("#C9D6F2", "#2B3D66"), ("#9FB0D6", "#5E6E92"), ("#8FA1CB", "#5E6E92")]:
+        css = css.replace("color:" + a, "color:" + b)
+    css = re.sub(r"(?<![-\w])color:#FFC800", "color:#8F6200", css)
+    css = re.sub(r"(?<![-\w])color:#fff(?![0-9a-fA-F])", "color:var(--tx)", css)
+    css = css.replace(".efr2 .nv .b:hover{background:var(--red,#C8102E);color:var(--tx)", ".efr2 .nv .b:hover{background:var(--red,#C8102E);color:#fff")
+    css = css.replace("box-shadow:0 18px 50px -18px rgba(5,12,36,.7)", "box-shadow:0 18px 50px -18px rgba(18,48,107,.35)")
+    css = css.replace("box-shadow:0 2cqw 5cqw -1.5cqw rgba(0,0,0,.6)", "box-shadow:0 2cqw 5cqw -1.5cqw rgba(18,48,107,.3)")
+    css = css.replace("background:rgba(4,10,30,.72);backdrop-filter:blur(3px)", "background:rgba(40,52,84,.42);backdrop-filter:blur(3px)")
+    css = css.replace("background:linear-gradient(135deg,#0b1e45,#12306b);border:1px solid rgba(18,48,107,.2)", "background:linear-gradient(135deg,#FBF6EA,#E8F0F8);border:1px solid rgba(18,48,107,.2)")
+    css = css.replace("box-shadow:0 2cqw 6cqw rgba(0,0,0,.5)}", "box-shadow:0 2cqw 6cqw rgba(18,48,107,.35)}")
+    css = css.replace("box-shadow:0 1.5cqw 4cqw rgba(0,0,0,.45)", "box-shadow:0 1.5cqw 4cqw rgba(18,48,107,.3)")
+    return css + """
+.efr2 .mad .l1{color:#fff}
+.efr2 .ph4 button.on i,.efr2 .ph4 button:hover i{color:#2a2200}
+.efr2 .pn .x:hover{color:#fff}
+.efr2 .dm small,.efr2 .fc b{color:color-mix(in srgb,var(--c) 55%,#10264f)}
+.efr2 .lgtop{width:min(100%,calc((100vh - 172px)*16/9));height:34px;display:flex;align-items:center}
+.efr2 .lgtop img{height:34px;width:auto;display:block}
+.efr2 .st{width:min(100%,calc((100vh - 172px)*16/9))}
+.efr2 .s::before{background:radial-gradient(circle,rgba(253,200,0,.26),transparent 66%)}
+.efr2 .s::after{background:radial-gradient(circle,rgba(110,170,220,.22),transparent 66%)}
+"""
+
+
 def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Presentación") -> str:
     secs, lb = "", ""
     for i, s in enumerate(b.slides):
@@ -252,13 +302,15 @@ def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Prese
     n = len(b.slides)
     dots = "".join(f'<button type="button" data-i="{i}" aria-label="Diapositiva {i + 1}"></button>' for i in range(n))
     css = (TPL / "slides.css").read_text(encoding="utf-8")
+    if b.tema == "beige":
+        css = _tema_beige(css)
     js = (TPL / "slides.js").read_text(encoding="utf-8")
     msg = (TPL / "slides_msg.js").read_text(encoding="utf-8")
     if edit:
         css += (TPL / "slides_edit.css").read_text(encoding="utf-8")
         msg += (TPL / "slides_edit.js").read_text(encoding="utf-8")
     doc = (f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>{css}</style></head>'
-           f'<body><div class="efr2"><div class="st">{secs}{lb}</div><div class="nv"><button type="button" class="b pv" aria-label="Anterior">‹</button>'
+           f'<body><div class="efr2">{_logo_arriba(b)}<div class="st">{secs}{lb}</div><div class="nv"><button type="button" class="b pv" aria-label="Anterior">‹</button>'
            f'<span class="c">1 / {max(n, 1)}</span><button type="button" class="b nx" aria-label="Siguiente">›</button></div><div class="ds">{dots}</div>'
            f'<script>{js}</script></div><script>{msg}</script></body></html>')
     alto = max(int(b.alto_min or 0), 420)

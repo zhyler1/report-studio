@@ -129,3 +129,13 @@ def test_inicio_y_portada_opcionales():
     rep.meta.theme.portada_entrada = False
     h = render(rep)
     assert 'data-t="inicio" type="button" hidden>' in h and 'data-off="1"' in h
+
+
+def test_tema_beige_en_diapositivas():
+    from app.schema import SlidesBlock
+    from app.slides import render_slides
+    b = SlidesBlock(slides=[{"type": "portada", "title": "Hola"}])
+    assert "--n1:#0b1e45" in render_slides(b, None) and "FBF6EA" not in render_slides(b, None)
+    b.tema = "beige"
+    h = render_slides(b, None)
+    assert "--n1:#FBF6EA" in h and "--n1:#0b1e45" not in h

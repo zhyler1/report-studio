@@ -13994,6 +13994,15 @@
      "default": "www.presidencia.gov.co",
      "title": "Pie",
      "type": "string"
+    },
+    "tema": {
+     "default": "oscuro",
+     "enum": [
+      "oscuro",
+      "beige"
+     ],
+     "title": "Tema",
+     "type": "string"
     }
    },
    "title": "SlidesBlock",
