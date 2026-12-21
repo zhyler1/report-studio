@@ -116,3 +116,16 @@ def test_modo_editor_marca_los_textos_editables():
     assert 'data-sp="slides.2.items.1.title"' in ed
     assert 'data-sp="' not in nor and "sl-hint" not in nor
     assert "slides_edit" not in nor and "rsSlides" not in nor      # el script del editor no sale en el informe exportado
+
+
+def test_inicio_y_portada_opcionales():
+    import json
+    from app.schema import Report
+    from app.render import render
+    rep = Report.model_validate(json.load(open("/home/claude/efr/Informe-efr-completo-editable.json")))
+    h = render(rep)
+    assert 'data-t="inicio" type="button">' in h and 'data-off="0"' in h
+    rep.meta.show_home = False
+    rep.meta.theme.portada_entrada = False
+    h = render(rep)
+    assert 'data-t="inicio" type="button" hidden>' in h and 'data-off="1"' in h

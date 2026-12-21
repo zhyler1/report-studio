@@ -725,7 +725,7 @@ h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.03em}
 </style>
 </head>
 <body>
-<div id="intro" data-bg="@@COVER@@" data-pts="@@PTS@@" style="--velo:@@VELO@@;--ptam:@@PTAM@@" role="dialog" aria-label="Portada del informe interactivo" >
+<div id="intro" data-bg="@@COVER@@" data-pts="@@PTS@@" data-off="@@SINPORT@@" style="--velo:@@VELO@@;--ptam:@@PTAM@@" role="dialog" aria-label="Portada del informe interactivo" >
   <div class="ibg" aria-hidden="true"></div><div class="ibg2" aria-hidden="true"></div><canvas id="cv" width="2560" height="1174"></canvas><div class="ra"></div><div class="rb"></div>
   <div class="ic">
     <img class="logo ilogo" src="@@LOGO_DARK@@" data-slot="logo-presidencia.png" data-h="0" alt="[LOGO: logo-presidencia.png] Logo de la Presidencia de la República">
@@ -1003,7 +1003,7 @@ h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.03em}
   }
   var CONT=document.documentElement.getAttribute('data-layout')==='continuo';
   function show(id,push){
-    if(TABS.indexOf(id)<0)id='inicio';
+    if(TABS.indexOf(id)<0)id=TABS[0]||'inicio';
     var pi=TABS.indexOf(cur),ni=TABS.indexOf(id);
     document.documentElement.setAttribute('data-dir',ni>=pi?'f':'b');
     cur=id;
@@ -1405,12 +1405,12 @@ h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.03em}
   document.addEventListener('keydown',function(e){if(!intro.classList.contains('gone')&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();closeIntro()}});
   document.getElementById('introBtn').addEventListener('click',openIntro);
   try{var pq=(location.search.match(/[?&]portada=(\w+)/)||[])[1];if(pq)intro.setAttribute('data-bg',pq)}catch(e){}
-  openIntro();
+  if(intro.getAttribute('data-off')==='1'){intro.classList.add('gone');var ib=document.getElementById('introBtn');if(ib)ib.style.display='none'}else openIntro();
 
   /* cada bloque se dibuja solo si su panel existe: un informe sin actividades, acuerdo o calendario no debe romper el resto */
   [renderTb,renderPres,renderDev,renderAcu,renderPer,renderHomeX,renderCal].forEach(function(f){try{f()}catch(e){if(window.console)console.warn('render omitido',e&&e.message)}});
   var h='';try{h=(location.hash||'').replace('#','')}catch(e){}
-  show(TABS.indexOf(h)>=0?h:'inicio',false);
+  show(TABS.indexOf(h)>=0?h:(TABS[0]||'inicio'),false);
   window.addEventListener('hashchange',function(){var x='';try{x=location.hash.replace('#','')}catch(e){}if(TABS.indexOf(x)>=0&&x!==cur)show(x,false)});
   window.TH={renderHomeX:renderHomeX,PER:PER,renderPer:renderPer,applyLogo:applyLogo,ACU:ACU,renderAcu:renderAcu,semc:semc,TABS:TABS,DEV:DEV,renderDev:renderDev,BIEN:BIEN,PT:PT,AL:AL,renderTb:renderTb,renderPres:renderPres,renderAl:renderAl,updAl:updAl,refreshPT:refreshPT,applySlots:applySlots,renderHero:renderHero,renderCal:renderCal,renderSem:renderSem,setPres:setPres,show:show,esc:esc,fmt:fmt};
 

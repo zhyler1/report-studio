@@ -3,7 +3,7 @@ import Gallery from './Gallery'
 import ChartGallery, { demoDe } from './ChartGallery'
 import ElementGallery from './ElementGallery'
 import AiChat from './AiChat'
-import { ask } from './dialogs'
+import { ask, sure } from './dialogs'
 import { elemDe, setMias, type Elem } from './catalogo'
 import { strip } from './Templates'
 import { Ic } from './Ribbon'
@@ -269,6 +269,7 @@ function InicioCards({ d, set, openDrawer, select }: { d: Json; set: (d: Json) =
   const duplicar = (h: Json, go: string) => { nuevas([{ ...adoptarTarjeta(h, d, go), title: (h.title || 'Tarjeta') + ' (copia)' }]); say('Tarjeta duplicada al final de la lista') }
   const pegar = () => { if (!clip.length) return; nuevas(clip.map(h => adoptarTarjeta(h, d, h.go || ''))); say(clip.length === 1 ? 'Tarjeta pegada con el estilo de este informe ✓' : clip.length + ' tarjetas pegadas con el estilo de este informe ✓') }
   return <>
+    <label className="mut" style={{ display: 'flex', gap: 6, alignItems: 'center', margin: '0 0 8px', fontWeight: 700 }}><input type="checkbox" style={{ width: 'auto' }} checked={d.meta.show_home !== false} onChange={e => set({ ...d, meta: { ...d.meta, show_home: e.target.checked ? undefined : false } })} />Mostrar el botón Inicio (si no, el informe abre en la primera sección)</label>
     <p className="mut" style={{ marginTop: 0 }}>Cambia a mano lo que dice cada tarjeta de Inicio (cifras, texto y etiqueta), súbelas o bájalas con ▲▼ para ordenarlas, o quita lo que te sobre. Ocultar una tarjeta no borra la sección: su botón sigue ahí.</p>
     {orden.map(key => { const c = por[key]; if (!c) return fijo(key); const h = c.h; const stats: Json[] = h.stats || []
       return <div className="card" key={c.key} style={h.hidden ? { opacity: .6 } : undefined}>
@@ -448,7 +449,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
   const onLoad = () => {
     const doc = frame.current?.contentDocument; if (!doc) return
     doc.addEventListener('keydown', onKey)
-    attach(doc, { get: () => dRef.current, put: v => setD(v), newSection: () => seccionNueva(), newTab: (s: string, t?: string) => newTab(s, t), dropNew: (list, index, type, side) => { if (list) doInsert(list, index, type, side); else { const w = where(); if (w) doInsert(w.list, w.index, type) } }, select, sel: () => selRef.current, add: (list, index = 0) => setPicker({ list, index }), kinds, toast: flash, openOpts: () => openDrawer('casilla'), upload: async f => (await api.upload(f)).url })
+    attach(doc, { get: () => dRef.current, put: v => setD(v), newSection: () => seccionNueva(), newTab: (s: string, t?: string) => newTab(s, t), delNav, dropNew: (list, index, type, side) => { if (list) doInsert(list, index, type, side); else { const w = where(); if (w) doInsert(w.list, w.index, type) } }, select, sel: () => selRef.current, add: (list, index = 0) => setPicker({ list, index }), kinds, toast: flash, openOpts: () => openDrawer('casilla'), upload: async f => (await api.upload(f)).url })
     const g = goAfter.current   // sección recién creada: ir a ella en cuanto la vista previa ya la tenga
     if (g) setTimeout(() => {
       const [gs, gt, gu] = g.split('|')   // «sección|botón|sub-botón»: además de la sección, abre el botón recién creado
@@ -661,6 +662,20 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
     const labels: string[] = dd.sections.map((x: Json) => x.label); let name = 'Nueva sección', k = 2; while (labels.includes(name)) name = 'Nueva sección ' + k++
     const def = blockTypes().find(x => x.type === 'card_list')?.def
     newSection({ label: name, title: name, subtitle: '', blocks: def ? [{ ...blank(def), ...(STARTERS.card_list || {}) }] : [] }, name)
+  }
+  const delNav = async (key: string) => {   // «✕» sobre un botón de la vista previa: Inicio, Alertas, una sección, un botón o un sub-botón
+    const dd = dRef.current; if (!dd) return
+    if (key === '#inicio') { if (await sure({ title: '¿Quitar el botón Inicio?', text: 'El informe abrirá directo en la primera sección. Para volver a mostrarlo: Tarjetas de Inicio › «Mostrar el botón Inicio», o Deshacer.', ok: 'Quitar Inicio' })) { setD({ ...dd, meta: { ...dd.meta, show_home: false } }); flash('Botón Inicio quitado') } return }
+    if (key === '#alertas') { if (await sure({ title: '¿Quitar el botón Alertas?', ok: 'Quitar Alertas' })) { setD({ ...dd, meta: { ...dd.meta, show_alerts: false } }); flash('Botón Alertas quitado') } return }
+    const m = /^sections\.(\d+)(?:\.tabs\.(\d+))?(?:\.tabs\.(\d+))?\.label$/.exec(key); if (!m) return
+    const si = +m[1], ti = m[2] != null ? +m[2] : -1, ui = m[3] != null ? +m[3] : -1
+    const s = dd.sections[si]; if (!s) return
+    const nombre = ui >= 0 ? s.tabs?.[ti]?.tabs?.[ui]?.label : ti >= 0 ? s.tabs?.[ti]?.label : s.label
+    if (!(await sure({ title: `¿Quitar el botón «${nombre}»?`, text: 'Se quita también todo lo que tiene adentro. Si te equivocas, usa Deshacer.', ok: 'Quitar botón' }))) return
+    if (ui >= 0) setD(setAt(dd, `sections.${si}.tabs.${ti}`, { ...s.tabs[ti], tabs: s.tabs[ti].tabs.filter((_: Json, j: number) => j !== ui) }))
+    else if (ti >= 0) setD(setAt(dd, `sections.${si}`, { ...s, tabs: s.tabs.filter((_: Json, j: number) => j !== ti) }))
+    else setD({ ...dd, sections: dd.sections.filter((_: Json, j: number) => j !== si) })
+    flash(`Botón «${nombre}» quitado · Deshacer lo trae de vuelta`)
   }
   const newTab = async (secId: string, tabId?: string) => {   // «+» al final de una fila de botones: agrega un botón (o un sub-botón) y lo abre
     const dd = dRef.current; if (!dd) return

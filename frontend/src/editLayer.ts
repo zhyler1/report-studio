@@ -13,6 +13,7 @@ export type Host = {
   kinds: string[]
   toast(m: string): void
   openOpts?: () => void
+  delNav?: (key: string) => void
   upload(f: File): Promise<string>
 }
 
@@ -1000,6 +1001,31 @@ export function attach(doc: Document, h: Host) {
     doc.addEventListener('pointermove', mv, true); doc.addEventListener('pointerup', up, true)
   })
 
+  // ── «✕» sobre cualquier botón (Inicio, secciones, sub-botones): lo quita, con confirmación ──
+  if (h.delNav) {
+    const dx = doc.createElement('button'); dx.type = 'button'; dx.id = 'rsDelNav'; dx.textContent = '✕'; dx.setAttribute('aria-label', 'Quitar este botón'); dx.title = 'Quitar este botón'
+    dx.setAttribute('style', 'position:fixed;display:none;z-index:2147483000;width:20px;height:20px;padding:0;border-radius:50%;border:2px solid #fff;background:#C8102E;color:#fff;font:800 11px/1 system-ui;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)')
+    doc.body.appendChild(dx)
+    let cur: { key: string } | null = null, hideT = 0
+    const keyOf = (b: HTMLElement): string | null => {
+      const fp = b.getAttribute('data-fp'); if (fp && /^sections\.\d+(\.tabs\.\d+){0,2}\.label$/.test(fp)) return fp
+      const t = b.getAttribute('data-t'); if (b.classList.contains('tab') && (t === 'inicio' || t === 'alertas')) return '#' + t
+      return null
+    }
+    const show = (b: HTMLElement, key: string) => {
+      clearTimeout(hideT); cur = { key }
+      const r = b.getBoundingClientRect(); dx.style.display = 'block'; dx.style.left = Math.round(r.right - 12) + 'px'; dx.style.top = Math.round(r.top - 8) + 'px'
+    }
+    const hide = () => { hideT = win.setTimeout(() => { dx.style.display = 'none'; cur = null }, 350) }
+    doc.addEventListener('mouseover', ev => {
+      const b = (ev.target as HTMLElement).closest?.('#tabs .tab, .subnav .sbtn, .snav2 .sbtn') as HTMLElement | null
+      if (!b || b.classList.contains('rsPlusT')) return
+      const k = keyOf(b); if (k) show(b, k)
+    })
+    doc.addEventListener('mouseout', ev => { if ((ev.target as HTMLElement).closest?.('#tabs .tab, .subnav .sbtn, .snav2 .sbtn, #rsDelNav')) hide() })
+    dx.addEventListener('mouseenter', () => clearTimeout(hideT)); dx.addEventListener('mouseleave', hide)
+    dx.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); if (cur) h.delNav!(cur.key); dx.style.display = 'none'; cur = null })
+  }
   // ── «+» junto al último botón: crea otro botón y su sección ──
   const tabsEl = doc.getElementById('tabs')
   if (tabsEl && h.newSection && !doc.getElementById('rsPlus')) {

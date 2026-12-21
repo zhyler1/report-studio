@@ -8542,6 +8542,7 @@
       "portada_velo": 75,
       "portada_tam": 100,
       "portada_puntos": true,
+      "portada_entrada": true,
       "palette": "presidencia",
       "primary": "",
       "accent": "",
@@ -8563,6 +8564,11 @@
     "show_alerts": {
      "default": false,
      "title": "Show Alerts",
+     "type": "boolean"
+    },
+    "show_home": {
+     "default": true,
+     "title": "Show Home",
      "type": "boolean"
     },
     "alertas_bajo_titulo": {
@@ -16780,6 +16786,11 @@
     "portada_puntos": {
      "default": true,
      "title": "Portada Puntos",
+     "type": "boolean"
+    },
+    "portada_entrada": {
+     "default": true,
+     "title": "Portada Entrada",
      "type": "boolean"
     },
     "palette": {

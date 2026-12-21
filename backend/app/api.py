@@ -14,7 +14,7 @@ import base64
 import re
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 from fastapi import APIRouter, Body, Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.staticfiles import StaticFiles
@@ -328,8 +328,11 @@ def restore(rid: int, n: int, user=Depends(guard), s: Store = Depends(get_store)
     return s.get(rid)
 
 
-def _html(s: Store, rid: int, embed: bool = False) -> str:
-    h = render(_valid(_get(s, rid)["data"]))
+def _html(s: Store, rid: int, embed: bool = False, portada: Optional[int] = None) -> str:
+    rep = _valid(_get(s, rid)["data"])
+    if portada is not None:   # al exportar se puede decidir: 1 = con portada animada, 0 = sin ella (abre directo); vacío = como está en el informe
+        rep.meta.theme.portada_entrada = bool(portada)
+    h = render(rep)
     return embed_media(h) if embed else h
 
 
@@ -490,11 +493,11 @@ def externalize_media(html: str, base: str = "imagenes") -> tuple[str, dict[str,
 
 
 @router.get("/reports/{rid}/export.zip")
-def export_site(rid: int, base: str = "imagenes", s: Store = Depends(get_store)):
+def export_site(rid: int, base: str = "imagenes", portada: Optional[int] = None, s: Store = Depends(get_store)):
     """HTML liviano + carpeta de imágenes. base = carpeta relativa (imagenes) o la dirección web donde se subirán (https://…/imagenes)."""
     import zipfile
     from io import BytesIO
-    html, files = externalize_media(_html(s, rid), base)
+    html, files = externalize_media(_html(s, rid, portada=portada), base)
     buf = BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("index.html", html)
@@ -518,8 +521,8 @@ def render_draft(body: dict[str, Any] = Body(...), edit: bool = False):
 
 
 @router.get("/reports/{rid}/export.html")
-def export_html(rid: int, s: Store = Depends(get_store)):
-    return Response(_html(s, rid, embed=True), media_type="text/html; charset=utf-8", headers={"Content-Disposition": f'attachment; filename="informe-{rid}.html"'})
+def export_html(rid: int, portada: Optional[int] = None, s: Store = Depends(get_store)):
+    return Response(_html(s, rid, embed=True, portada=portada), media_type="text/html; charset=utf-8", headers={"Content-Disposition": f'attachment; filename="informe-{rid}.html"'})
 
 
 @router.get("/reports/{rid}/export.pptx")
@@ -531,8 +534,8 @@ def export_pptx(rid: int, s: Store = Depends(get_store)):
 
 
 @router.get("/reports/{rid}/export.pdf")
-def export_pdf(rid: int, s: Store = Depends(get_store)):
-    html = _html(s, rid, embed=True)
+def export_pdf(rid: int, portada: Optional[int] = None, s: Store = Depends(get_store)):
+    html = _html(s, rid, embed=True, portada=portada)
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:

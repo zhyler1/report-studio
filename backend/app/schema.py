@@ -807,6 +807,7 @@ class Theme(Base):
     portada_velo: int = 75   # portada: cuánto se oscurece la foto (0–100 %; 75 = el velo de siempre)
     portada_tam: int = 100   # portada: tamaño de la palabra del título (20–150 %)
     portada_puntos: bool = True   # portada: red de puntos animada encima de la foto
+    portada_entrada: bool = True  # False = el informe abre directo, sin la portada animada ni su botón «Portada»
 
     @field_validator("portada_velo", "portada_tam", mode="before")
     @classmethod
@@ -839,6 +840,7 @@ class Meta(Base):
     theme: Theme = Theme()
     name: Optional[str] = None    # nombre en la lista de la barra lateral (si no, «título · subtítulo»); no cambia la portada
     show_alerts: bool = False
+    show_home: bool = True        # False = se quita el botón Inicio y el informe abre en la primera sección
     alertas_bajo_titulo: bool = False   # las alertas salen como franja bajo el título de Inicio (conteo alto/medio/bajo) en vez de tarjeta en la cuadrícula
     thresholds: tuple[int, int, int] = (90, 80, 50)   # verde, amarillo, naranja; menos = rojo
     home_extra: list[ExtraHomeCard] = []   # tarjetas libres de Inicio agregadas a mano
