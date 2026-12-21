@@ -62,3 +62,57 @@ def test_slides_vacio_no_falla():
     rep, issues = load(_con({"type": "slides", "slides": []}))
     assert not issues
     render(rep)
+
+
+# ───────── diapositivas con botones y ventanas modales ─────────
+def _bloque_modales():
+    from app.schema import Report
+    d = {
+        "type": "slides",
+        "slides": [
+            {"type": "dimensiones", "title": "Dims", "text": "Toca una", "items": [
+                {"n": "1", "title": "Talento", "criterios": [
+                    {"title": "Cultura", "relevante": False, "objetivo": "Obj <b>", "porque": "Por qué", "rutas": "Ruta A"},
+                    {"title": "Imagen", "relevante": True, "objetivo": "O2", "porque": "P2"}]},
+                {"n": "3", "title": "Vacía", "criterios": []}]},
+            {"type": "factores", "title": "Factores", "items": [
+                {"title": "F1", "consideracion": "¿Uno?", "respuesta": "NO"},
+                {"title": "F2", "consideracion": "¿Dos?", "respuesta": "SI", "notas": "Primera\nSegunda"},
+                {"title": "F3", "consideracion": "¿Tres?", "respuesta": "SI/NO"}]},
+            {"type": "presupuesto", "title": "Plata", "items": [
+                {"title": "A", "value": 1000000}, {"title": "B", "value": 3000000, "notas": "Nota B"}]},
+        ],
+    }
+    return d
+
+
+def test_modales_se_dibujan_con_totales_calculados():
+    from app.schema import SlidesBlock
+    from app.slides import render_slides
+    b = SlidesBlock.model_validate(_bloque_modales())
+    h = render_slides(b, lambda x: x)
+    assert h.count("&lt;section") == 3 or "data-m=" in h
+    import html as H
+    doc = H.unescape(h)
+    assert doc.count('class="mo"') == 2 + 3 + 2          # 2 dimensiones + 3 factores + 2 rubros
+    assert "$ 4.000.000" in doc                           # total del presupuesto = suma de los rubros
+    assert "25,0 %" in doc and "75,0 %" in doc            # participación de cada rubro
+    assert "Relevante (1)" in doc and "No es relevante (1)" in doc
+    assert "NO (1)" in doc and "SI (1)" in doc and "SI/NO (1)" in doc
+    assert "Obj &lt;b&gt;" in doc                         # el texto se escapa
+    assert "Ninguno de los criterios" in doc              # dimensión sin criterios
+    assert "Segunda" in doc                               # viñeta extra
+
+
+def test_modo_editor_marca_los_textos_editables():
+    from app.schema import SlidesBlock
+    from app.slides import render_slides
+    import html as H
+    b = SlidesBlock.model_validate(_bloque_modales())
+    ed = H.unescape(render_slides(b, lambda x: x, edit=True))
+    nor = H.unescape(render_slides(b, lambda x: x, edit=False))
+    assert 'data-sp="slides.0.items.0.criterios.0.objetivo"' in ed
+    assert 'data-sp="slides.1.items.1.notas"' in ed and 'data-pi="1"' in ed
+    assert 'data-sp="slides.2.items.1.title"' in ed
+    assert 'data-sp="' not in nor and "sl-hint" not in nor
+    assert "slides_edit" not in nor and "rsSlides" not in nor      # el script del editor no sale en el informe exportado

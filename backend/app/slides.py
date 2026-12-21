@@ -1,13 +1,19 @@
-"""Bloque «slides»: dibuja la presentación 16:9 (apariencia «Modelo efr») dentro de un <iframe srcdoc> para aislar sus estilos."""
+"""Bloque «slides»: dibuja la presentación 16:9 (apariencia «Modelo efr») dentro de un <iframe srcdoc> para aislar sus estilos.
+
+En el editor (`edit=True`) cada texto editable lleva `data-sp` (ruta dentro del bloque) y `data-raw` (el texto tal como se escribe),
+para poder cambiarlo con doble clic sobre la vista previa."""
 import html as _html
 import re
 from pathlib import Path
 
-from .schema import SlidesBlock, SlPortada, SlContexto, SlCronologia, SlRecursos
+from .schema import (SlidesBlock, SlPortada, SlContexto, SlCronologia, SlRecursos, SlDimensiones, SlFactores, SlPresupuesto)
 
 TPL = Path(__file__).parent / "templates"
 LOGO = "https://media.presidencia.gov.co/Intranet/th/NOVIEMBRE2026/LOGO%20BLANCO.png"
 PALETA = ["#FDC800", "#7DD3FC", "#FDBA74", "#86EFAC", "#C4B5FD", "#FCA5A5", "#F9A8D4", "#A5B4FC"]
+PAL_DIM = ["#7fd8b0", "#b79cf2", "#f6b27a", "#7cc9d9", "#f08fa0", "#f5d58a"]
+PAL_RUB = ["#FDC800", "#EE7D00", "#5fd0e6", "#c9a5ff", "#35C98B", "#E0364B"]
+COL_RESP = {"SI": "#5fd0e6", "NO": "#ff9a3d", "SI/NO": "#c9a5ff"}
 
 
 def e(s) -> str:
@@ -26,6 +32,20 @@ def cop(n: float) -> str:
     return "$ " + f"{round(n):,}".replace(",", ".")
 
 
+def pct(v: float, total: float) -> str:
+    return (f"{(v * 100 / total) if total else 0:.1f}".replace(".", ",")) + " %"
+
+
+def _sp(ed: bool, path: str, raw, pi=None, sep="") -> str:
+    """Atributos para editar un texto con doble clic (solo en el editor)."""
+    if not ed:
+        return ""
+    x = f' data-sp="{e(path)}" data-raw="{e(raw)}"'
+    if pi is not None:
+        x += f' data-pi="{pi}" data-sep="{sep}"'
+    return x
+
+
 def _d(i: int, base=0.1, paso=0.1) -> str:
     return f' style="--d:{base + i * paso:.2f}s"'
 
@@ -37,55 +57,60 @@ def _foot(b: SlidesBlock, source: str) -> str:
             f'<div class="bar">{e(b.pie)}</div>')
 
 
-def _hd(kicker: str, title: str) -> str:
-    k = f'<div class="kk">{mk(kicker)}</div>' if kicker else ""
-    return f'<div class="hd a">{k}<h2>{mk(title)}</h2><span class="ul"></span></div>'
+def _hd(kicker: str, title: str, ed=False, p="") -> str:
+    k = f'<div class="kk"{_sp(ed, p + ".kicker", kicker)}>{mk(kicker)}</div>' if kicker else ""
+    return f'<div class="hd a">{k}<h2{_sp(ed, p + ".title", title)}>{mk(title)}</h2><span class="ul"></span></div>'
 
 
-def _portada(b, s: SlPortada, foto) -> str:
-    tag = f'<span class="tag a" style="--d:.05s">{mk(s.kicker)}</span>' if s.kicker else ""
-    sub = f'<p class="a" style="--d:.3s">{mk(s.text)}</p>' if s.text else ""
-    meta = f'<div class="me a" style="--d:.45s"><i></i>{mk(s.meta)}</div>' if s.meta else ""
+def _portada(b, s: SlPortada, foto, ed, p) -> str:
+    tag = f'<span class="tag a" style="--d:.05s"{_sp(ed, p + ".kicker", s.kicker)}>{mk(s.kicker)}</span>' if s.kicker else ""
+    sub = f'<p class="a" style="--d:.3s"{_sp(ed, p + ".text", s.text)}>{mk(s.text)}</p>' if s.text else ""
+    meta = f'<div class="me a" style="--d:.45s"{_sp(ed, p + ".meta", s.meta)}><i></i>{mk(s.meta)}</div>' if s.meta else ""
     img = foto(s.image) if s.image else ""
     ph = f'<div class="r a" style="--d:.25s"><div class="ph"><img src="{e(img)}" alt=""></div></div>' if img else ""
-    return (f'<section class="s cv" data-t="{e(s.nombre)}"><div class="l">{tag}<h1 class="a" style="--d:.15s">{mk(s.title)}</h1>{sub}{meta}</div>'
+    return (f'<section class="s cv" data-t="{e(s.nombre)}"><div class="l">{tag}<h1 class="a" style="--d:.15s"{_sp(ed, p + ".title", s.title)}>{mk(s.title)}</h1>{sub}{meta}</div>'
             f'{ph}{_foot(b, "")}</section>')
 
 
-def _contexto(b, s: SlContexto) -> str:
-    ps = [p.strip() for p in re.split(r"\n\s*\n", s.text) if p.strip()]
-    left = "".join(f'<p class="tp a"{_d(i)}>{mk(p)}</p>' for i, p in enumerate(ps))
+def _contexto(b, s: SlContexto, ed, p) -> str:
+    ps = [x.strip() for x in re.split(r"\n\s*\n", s.text) if x.strip()]
+    left = "".join(f'<p class="tp a"{_d(i)}{_sp(ed, p + ".text", s.text, i, "para")}>{mk(x)}</p>' for i, x in enumerate(ps))
     if s.niveles:
-        nota = f'<div class="cur">{mk(s.niveles_nota)}</div>' if s.niveles_nota else ""
+        nota = f'<div class="cur"{_sp(ed, p + ".niveles_nota", s.niveles_nota)}>{mk(s.niveles_nota)}</div>' if s.niveles_nota else ""
         lv = "".join(f'<div class="lv l{min(i + 1, 4)}"><b>{e(n.k)}</b><span>{e(n.label)}</span></div>' for i, n in enumerate(s.niveles))
-        left += f'<div class="bx cd a" style="--d:.4s"><div class="bt">{mk(s.niveles_titulo)}</div><div class="mad">{nota}{lv}</div></div>'
+        left += (f'<div class="bx cd a" style="--d:.4s"><div class="bt"{_sp(ed, p + ".niveles_titulo", s.niveles_titulo)}>{mk(s.niveles_titulo)}</div>'
+                 f'<div class="mad">{nota}{lv}</div></div>')
     right = ""
     if s.pilares:
-        pl = "".join(f"<div><i>{e(p.k)}</i>{e(p.label)}</div>" for p in s.pilares)
-        right += f'<div class="bx cd a" style="--d:.25s"><div class="bt">{mk(s.pilares_titulo)}</div><div class="pl">{pl}</div></div>'
+        pl = "".join(f"<div><i>{e(x.k)}</i>{e(x.label)}</div>" for x in s.pilares)
+        right += (f'<div class="bx cd a" style="--d:.25s"><div class="bt"{_sp(ed, p + ".pilares_titulo", s.pilares_titulo)}>{mk(s.pilares_titulo)}</div>'
+                  f'<div class="pl">{pl}</div></div>')
     if s.pasos:
-        bt = "".join(f'<button type="button"{" class=on" if i == 0 else ""} data-ph="{i}" data-t="{e(p.text)}"><i>{e(p.k)}</i>{e(p.label)}</button>'
-                     for i, p in enumerate(s.pasos)).replace('class=on"', 'class="on"')
-        right += (f'<div class="bx cd a" style="--d:.45s"><div class="bt">{mk(s.pasos_titulo)}</div><div class="ph4">{bt}</div>'
+        bt = "".join(f'<button type="button"{" class=on" if i == 0 else ""} data-ph="{i}" data-t="{e(x.text)}"><i>{e(x.k)}</i>{e(x.label)}</button>'
+                     for i, x in enumerate(s.pasos)).replace('class=on"', 'class="on"')
+        right += (f'<div class="bx cd a" style="--d:.45s"><div class="bt"{_sp(ed, p + ".pasos_titulo", s.pasos_titulo)}>{mk(s.pasos_titulo)}</div><div class="ph4">{bt}</div>'
                   f'<div class="phd">{e(s.pasos[0].text)}</div></div>')
-    return (f'<section class="s" data-t="{e(s.nombre)}">{_hd(s.kicker, s.title)}<div class="q"><div class="l">{left}</div><div class="r">{right}</div></div>'
+    return (f'<section class="s" data-t="{e(s.nombre)}">{_hd(s.kicker, s.title, ed, p)}<div class="q"><div class="l">{left}</div><div class="r">{right}</div></div>'
             f'{_foot(b, s.source)}</section>')
 
 
-def _cronologia(b, s: SlCronologia) -> str:
+def _cronologia(b, s: SlCronologia, ed, p) -> str:
     n = max(len(s.items), 1)
-    tl = "".join(f'<div class="it cd a"{_d(i)}><div class="dt">{e(h.date)}</div><h4>{mk(h.title)}</h4><p>{mk(h.text)}</p></div>' for i, h in enumerate(s.items))
+    tl = "".join(f'<div class="it cd a"{_d(i)}><div class="dt"{_sp(ed, f"{p}.items.{i}.date", h.date)}>{e(h.date)}</div>'
+                 f'<h4{_sp(ed, f"{p}.items.{i}.title", h.title)}>{mk(h.title)}</h4><p{_sp(ed, f"{p}.items.{i}.text", h.text)}>{mk(h.text)}</p></div>'
+                 for i, h in enumerate(s.items))
     pr = ""
     if s.tarjetas:
         m = max(len(s.tarjetas), 1)
-        cs = "".join(f'<div class="p cd a"{_d(i, .55)}><b>{e(c.n)}</b><h4>{mk(c.title)}</h4><p>{mk(c.text)}</p></div>' for i, c in enumerate(s.tarjetas))
-        pr = (f'<div class="pr"><div class="bt a" style="--d:.5s;margin-bottom:.9cqw">{mk(s.tarjetas_titulo)}</div>'
+        cs = "".join(f'<div class="p cd a"{_d(i, .55)}><b{_sp(ed, f"{p}.tarjetas.{i}.n", c.n)}>{e(c.n)}</b><h4{_sp(ed, f"{p}.tarjetas.{i}.title", c.title)}>{mk(c.title)}</h4>'
+                     f'<p{_sp(ed, f"{p}.tarjetas.{i}.text", c.text)}>{mk(c.text)}</p></div>' for i, c in enumerate(s.tarjetas))
+        pr = (f'<div class="pr"><div class="bt a" style="--d:.5s;margin-bottom:.9cqw"{_sp(ed, p + ".tarjetas_titulo", s.tarjetas_titulo)}>{mk(s.tarjetas_titulo)}</div>'
               f'<div class="g4" style="grid-template-columns:repeat({m},1fr)">{cs}</div></div>')
-    return (f'<section class="s" data-t="{e(s.nombre)}">{_hd(s.kicker, s.title)}<div class="tl" style="grid-template-columns:repeat({n},1fr)">{tl}</div>{pr}'
+    return (f'<section class="s" data-t="{e(s.nombre)}">{_hd(s.kicker, s.title, ed, p)}<div class="tl" style="grid-template-columns:repeat({n},1fr)">{tl}</div>{pr}'
             f'{_foot(b, s.source)}</section>')
 
 
-def _recursos(b, s: SlRecursos, foto) -> tuple[str, str, str]:
+def _recursos(b, s: SlRecursos, foto, ed, p) -> tuple[str, str]:
     det = s.detalle
     alto_total = sum(f.alto for f in det.filas) if det else 0
     its, valores = "", []
@@ -97,11 +122,11 @@ def _recursos(b, s: SlRecursos, foto) -> tuple[str, str, str]:
         if r.abre and r.boton:
             btn = f'<button type="button" class="{"dbtn" if r.abre == "detalle" else "cbtn"}">{e(r.boton)}</button>'
         its += (f'<div class="it cd a"{_d(i)} data-seg="{i}" data-v="{v:.0f}"><div class="n" style="background:{e(col)}">{i + 1}</div>'
-                f'<div><h4>{mk(r.title)}</h4><p>{mk(r.text)}</p>{btn}</div><div class="m">{cop(v)}</div></div>')
+                f'<div><h4{_sp(ed, f"{p}.items.{i}.title", r.title)}>{mk(r.title)}</h4><p{_sp(ed, f"{p}.items.{i}.text", r.text)}>{mk(r.text)}</p>{btn}</div><div class="m">{cop(v)}</div></div>')
     lg = "".join(f'<div><i style="background:{e(r.color or PALETA[i % len(PALETA)])}"></i>{e(r.corto or r.title)}<em></em></div>' for i, r in enumerate(s.items))
     total = (f'<div class="r a" style="--d:.35s"><div class="dn"><div class="c"><small>{e(s.total_label)}</small><b>{cop(sum(valores))}</b></div></div>'
              f'<div class="lgd">{lg}</div></div>')
-    main = (f'<section class="s" data-t="{e(s.nombre)}">{_hd(s.kicker, s.title)}<div class="rs"><div class="l">{its}</div>{total}</div>{_foot(b, s.source)}')
+    main = (f'<section class="s" data-t="{e(s.nombre)}">{_hd(s.kicker, s.title, ed, p)}<div class="rs"><div class="l">{its}</div>{total}</div>{_foot(b, s.source)}')
     xdet = ""
     if det:
         rows = ""
@@ -118,27 +143,120 @@ def _recursos(b, s: SlRecursos, foto) -> tuple[str, str, str]:
     for r in s.items:
         if r.abre == "imagen" and r.imagen and foto(r.imagen):
             lb = f'<div class="lb"><img alt="{e(r.title)}" src="{e(foto(r.imagen))}"><b>← Volver a la presentación</b></div>'
-    return main + xdet + "</section>", lb, ""
+    return main + xdet + "</section>", lb
+
+
+# ───────── diapositivas con botones y ventanas modales ─────────
+def _modal(mid: str, color: str, icono: str, kicker: str, titulo_html: str, small_html: str, cuerpo: str, cls: str = "") -> str:
+    return (f'<div class="mo" id="{mid}" style="--c:{e(color)}" role="dialog" aria-modal="true"><div class="pn {cls}">'
+            f'<button class="x" type="button" aria-label="Cerrar">✕</button><div class="mh"><span class="ic{" nm" if cls == "sm" else ""}">{icono}</span>'
+            f'<div><div class="kk">{kicker}</div><h3{{TT}}>{titulo_html}</h3>{small_html}</div></div>{cuerpo}</div></div>')
+
+
+def _intro(s, ed, p) -> str:
+    sb = f'<p class="sb a" style="--d:.05s"{_sp(ed, p + ".text", s.text)}>{mk(s.text)}</p>' if s.text else ""
+    return _hd(s.kicker, s.title, ed, p) + sb
+
+
+def _leyenda(items: list[tuple[str, str, int]]) -> str:
+    return '<div class="lg2 a" style="--d:.7s">' + "".join(f'<span>{"" if c == "transparent" else f"<i style=\"background:{c}\"></i>"}{e(t)}</span>' for t, c, _ in items) + "</div>"
+
+
+def _dimensiones(b, s: SlDimensiones, ed, p, si) -> str:
+    cards, modals = "", ""
+    nrel = nno = 0
+    for j, d in enumerate(s.items):
+        col = d.color or PAL_DIM[j % len(PAL_DIM)]
+        n = len(d.criterios)
+        rel = sum(1 for c in d.criterios if c.relevante)
+        nrel += rel
+        nno += n - rel
+        sub = (f'{n} criterio{"s" if n != 1 else ""}' + (f' · {rel} relevante{"s" if rel != 1 else ""}' if rel else "")) if n else "Sin criterios efr"
+        mid = f"m{si}_{j}"
+        cards += (f'<button class="dm{" vac" if not n else ""} a" type="button" style="--d:{.1 + j * .07:.2f}s;--c:{e(col)}" data-m="{mid}"><span class="ic">{e(d.icon)}</span>'
+                  f'<span class="pill">Dimensión {e(d.n)}</span><h4>{e(d.title)}</h4><small>{sub}</small></button>')
+        if n:
+            cs = ""
+            for k, c in enumerate(d.criterios):
+                cp = f"{p}.items.{j}.criterios.{k}"
+                chip = f'<span class="chp {"si" if c.relevante else "no"}">{"Relevante" if c.relevante else "No es relevante"}</span>'
+                ru = f'<p class="ru"{_sp(ed, cp + ".rutas", c.rutas)}>{e(c.rutas)}</p>' if c.rutas else ""
+                cs += (f'<div class="cd2 {"si" if c.relevante else "no"}"><div class="top"><h4{_sp(ed, cp + ".title", c.title)}>{mk(c.title)}</h4>{chip}</div>'
+                       f'<p class="ob"><b>Objetivo.</b> <span{_sp(ed, cp + ".objetivo", c.objetivo)}>{mk(c.objetivo)}</span></p>'
+                       f'<p class="po"><b>Por qué.</b> <span{_sp(ed, cp + ".porque", c.porque)}>{mk(c.porque)}</span></p>{ru}</div>')
+            cuerpo = f'<div class="cards n{min(n, 3)}">{cs}</div>'
+        else:
+            cuerpo = f'<p class="vacio"{_sp(ed, f"{p}.items.{j}.vacio", d.vacio)}>{mk(d.vacio)}</p>'
+        small = f'<small{_sp(ed, f"{p}.items.{j}.politica", d.politica)}>{e(d.politica)}</small>' if d.politica else ""
+        modals += _modal(mid, col, e(d.icon), f"Dimensión {e(d.n)}", mk(d.title), small, cuerpo).replace("{TT}", _sp(ed, f"{p}.items.{j}.title", d.title))
+    leg = _leyenda([(f"Relevante ({nrel})", "#35C98B", 0), (f"No es relevante ({nno})", "rgba(255,255,255,.35)", 0), (f"{nrel + nno} criterios en total", "transparent", 0)])
+    return (f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, "")}{_intro(s, ed, p)}<div class="dms">{cards}</div>{leg}{modals}</section>')
+
+
+def _factores(b, s: SlFactores, ed, p, si) -> str:
+    cards, modals, cont = "", "", {}
+    for j, f in enumerate(s.items, 1):
+        col = f.color or COL_RESP.get(f.respuesta.strip().upper(), "#9FB0D6")
+        cont.setdefault(f.respuesta.strip().upper(), [col, 0])[1] += 1
+        mid = f"f{si}_{j}"
+        fp = f"{p}.items.{j - 1}"
+        cards += (f'<button class="fc a" type="button" style="--d:{.1 + j * .05:.2f}s;--c:{e(col)}" data-m="{mid}"><b>{j}</b><h4>{e(f.title)}</h4>'
+                  f'<span class="ans">{e(f.respuesta)}</span></button>')
+        lis = f'<li><b>Consideración.</b> <span{_sp(ed, fp + ".consideracion", f.consideracion)}>{mk(f.consideracion)}</span></li>'
+        lis += f'<li><b>Respuesta:</b> <span class="ans" style="--c:{e(col)}"{_sp(ed, fp + ".respuesta", f.respuesta)}>{e(f.respuesta)}</span></li>'
+        for k, ln in enumerate(x for x in f.notas.split("\n") if x.strip()):
+            lis += f'<li><span{_sp(ed, fp + ".notas", f.notas, k, "line")}>{mk(ln.strip())}</span></li>'
+        modals += _modal(mid, col, str(j), f"Factor decisorio {j} de {len(s.items)}", mk(f.title), "", f'<ul class="bl">{lis}</ul>', "sm").replace("{TT}", _sp(ed, fp + ".title", f.title))
+    orden = [k for k in ("NO", "SI", "SI/NO") if k in cont] + [k for k in cont if k not in ("NO", "SI", "SI/NO")]
+    leg = _leyenda([(f"{k} ({cont[k][1]})", cont[k][0], 0) for k in orden])
+    return (f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, "")}{_intro(s, ed, p)}<div class="fcs">{cards}</div>{leg}{modals}</section>')
+
+
+def _presupuesto(b, s: SlPresupuesto, ed, p, si) -> str:
+    tot = sum(r.value for r in s.items)
+    cards, modals = "", ""
+    for j, r in enumerate(s.items, 1):
+        col = r.color or PAL_RUB[(j - 1) % len(PAL_RUB)]
+        mid = f"b{si}_{j}"
+        rp = f"{p}.items.{j - 1}"
+        cards += (f'<button class="fc bgt a" type="button" style="--d:{.1 + j * .06:.2f}s;--c:{e(col)}" data-m="{mid}"><h4>{e(r.title)}</h4><strong>{cop(r.value)}</strong>'
+                  f'<span class="br"><i style="width:{(r.value * 100 / tot) if tot else 0:.1f}%"></i></span><small>{pct(r.value, tot)} del total</small></button>')
+        lis = f'<li><b>Valor:</b> {cop(r.value)}</li><li><b>Participación:</b> {pct(r.value, tot)} del presupuesto total ({cop(tot)})</li>'
+        for k, ln in enumerate(x for x in r.notas.split("\n") if x.strip()):
+            lis += f'<li><span{_sp(ed, rp + ".notas", r.notas, k, "line")}>{mk(ln.strip())}</span></li>'
+        modals += _modal(mid, col, str(j), f"Concepto {j} de {len(s.items)}", mk(r.title), "", f'<ul class="bl">{lis}</ul>', "sm").replace("{TT}", _sp(ed, rp + ".title", r.title))
+    total = f'<div class="tt a" style="--d:.7s"><span{_sp(ed, p + ".total_label", s.total_label)}>{e(s.total_label)}</span><b>{cop(tot)}</b></div>'
+    return (f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, "")}{_intro(s, ed, p)}<div class="fcs b3">{cards}</div>{total}{modals}</section>')
 
 
 def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Presentación") -> str:
     secs, lb = "", ""
-    for s in b.slides:
+    for i, s in enumerate(b.slides):
+        p = f"slides.{i}"
         if isinstance(s, SlPortada):
-            secs += _portada(b, s, foto)
+            secs += _portada(b, s, foto, edit, p)
         elif isinstance(s, SlContexto):
-            secs += _contexto(b, s)
+            secs += _contexto(b, s, edit, p)
         elif isinstance(s, SlCronologia):
-            secs += _cronologia(b, s)
+            secs += _cronologia(b, s, edit, p)
         elif isinstance(s, SlRecursos):
-            h, l, _ = _recursos(b, s, foto)
+            h, l = _recursos(b, s, foto, edit, p)
             secs += h
             lb = lb or l
+        elif isinstance(s, SlDimensiones):
+            secs += _dimensiones(b, s, edit, p, i)
+        elif isinstance(s, SlFactores):
+            secs += _factores(b, s, edit, p, i)
+        elif isinstance(s, SlPresupuesto):
+            secs += _presupuesto(b, s, edit, p, i)
     n = len(b.slides)
     dots = "".join(f'<button type="button" data-i="{i}" aria-label="Diapositiva {i + 1}"></button>' for i in range(n))
     css = (TPL / "slides.css").read_text(encoding="utf-8")
     js = (TPL / "slides.js").read_text(encoding="utf-8")
     msg = (TPL / "slides_msg.js").read_text(encoding="utf-8")
+    if edit:
+        css += (TPL / "slides_edit.css").read_text(encoding="utf-8")
+        msg += (TPL / "slides_edit.js").read_text(encoding="utf-8")
     doc = (f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>{css}</style></head>'
            f'<body><div class="efr2"><div class="st">{secs}{lb}</div><div class="nv"><button type="button" class="b pv" aria-label="Anterior">‹</button>'
            f'<span class="c">1 / {max(n, 1)}</span><button type="button" class="b nx" aria-label="Siguiente">›</button></div><div class="ds">{dots}</div>'

@@ -376,6 +376,8 @@ export function attach(doc: Document, h: Host) {
 
   const drawSel0 = () => {
     const p = h.sel(); const el = blockAt(p)
+    // las diapositivas solo reciben el ratón cuando su casilla está elegida (así se puede navegar, abrir ventanas y editar con doble clic)
+    doc.querySelectorAll<HTMLElement>('.rs-slides iframe').forEach(f => { f.style.pointerEvents = p && f.closest('[data-bp]')?.getAttribute('data-bp') === p ? 'auto' : 'none' })
     const r = place(sel, el)
     if (!r || !p || !el) { bar.style.display = 'none'; sel.innerHTML = ''; return }
     const t = el.getAttribute('data-bt'); const b = getAt(h.get(), p)
@@ -1017,6 +1019,23 @@ export function attach(doc: Document, h: Host) {
       nav.appendChild(b); b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); h.newTab!(sec, tabId) })
     })
   }
+  // textos de las diapositivas editados con doble clic dentro de su marco
+  win.addEventListener('message', ev => {
+    const d = ev.data; if (!d || !d.rsSlides || typeof d.path !== 'string') return
+    const fr = Array.from(doc.querySelectorAll('iframe.efr-if')).find(f => (f as HTMLIFrameElement).contentWindow === ev.source)
+    const bp = fr?.closest('[data-bp]')?.getAttribute('data-bp'); if (!bp) return
+    if (lockedAt(h.get(), bp)) { h.toast('Casilla bloqueada 🔒: desbloquéala para cambiarla'); return }
+    let v = String(d.value ?? '')
+    if (d.pi != null && d.pi !== '') {   // un párrafo o una viñeta dentro de un texto más largo
+      const full = String(getAt(h.get(), bp + '.' + d.path) ?? ''), line = d.sep === 'line'
+      const parts = line ? full.split('\n') : full.split(/\n\s*\n/)
+      let k = -1, idx = -1; parts.forEach((x, i) => { if (x.trim()) { k++; if (k === Number(d.pi)) idx = i } })
+      if (idx < 0) return
+      if (v.trim()) parts[idx] = v; else parts.splice(idx, 1)
+      v = parts.join(line ? '\n' : '\n\n')
+    }
+    h.put(setAt(h.get(), bp + '.' + d.path, v))
+  })
   win.addEventListener('resize', drawSel)
   const redraw = () => drawSel()
   ;(doc as any).__rsRedraw = redraw

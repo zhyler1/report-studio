@@ -621,12 +621,74 @@ class SlRecursos(Base):
     nombre: str = "Recursos"
 
 
-Slide = Annotated[Union[SlPortada, SlContexto, SlCronologia, SlRecursos], Field(discriminator="type")]
+
+class SlCriterio(Base):
+    title: str = ""
+    relevante: bool = False
+    objetivo: str = ""
+    porque: str = ""                 # justificación (por qué es o no relevante)
+    rutas: str = ""                  # rutas o políticas del MIPG asociadas (opcional)
+
+
+class SlDimension(Base):
+    n: str = ""                      # número de la dimensión
+    icon: str = "📌"
+    color: str = Hex                 # color del círculo (vacío = automático)
+    title: str = ""
+    politica: str = ""               # política asociada (opcional)
+    vacio: str = "Ninguno de los criterios analizados corresponde a esta dimensión."
+    criterios: list[SlCriterio] = []
+
+
+class SlDimensiones(Base):
+    type: Literal["dimensiones"] = "dimensiones"
+    kicker: str = ""
+    title: str = "Dimensiones"
+    text: str = ""                   # frase bajo el título
+    items: list[SlDimension] = []
+    nombre: str = "Dimensiones"
+
+
+class SlFactor(Base):
+    title: str = ""
+    consideracion: str = ""
+    respuesta: str = "NO"            # SI, NO, SI/NO u otro texto corto
+    notas: str = ""                  # viñetas extra para la ventana, una por línea (opcional)
+    color: str = Hex
+
+
+class SlFactores(Base):
+    type: Literal["factores"] = "factores"
+    kicker: str = ""
+    title: str = "Factores"
+    text: str = ""
+    items: list[SlFactor] = []
+    nombre: str = "Factores"
+
+
+class SlRubro(Base):
+    title: str = ""
+    value: float = 0
+    notas: str = ""                  # viñetas extra para la ventana, una por línea (opcional)
+    color: str = Hex
+
+
+class SlPresupuesto(Base):
+    type: Literal["presupuesto"] = "presupuesto"
+    kicker: str = ""
+    title: str = "Presupuesto"
+    text: str = ""
+    items: list[SlRubro] = []
+    total_label: str = "TOTAL"
+    nombre: str = "Presupuesto"
+
+
+Slide = Annotated[Union[SlPortada, SlContexto, SlCronologia, SlRecursos, SlDimensiones, SlFactores, SlPresupuesto], Field(discriminator="type")]
 
 
 class SlidesBlock(BlockBase):
     """Presentación de diapositivas 16:9 con flechas, puntos y animaciones (la apariencia del «Modelo efr»). Cada diapositiva es de un tipo
-    (portada, contexto, cronología o recursos) y se edita por campos; se abre dentro de la página y también al imprimir/exportar."""
+    (portada, contexto, cronología, recursos, dimensiones, factores o presupuesto) y se edita por campos; se abre dentro de la página y también al imprimir/exportar."""
     type: Literal["slides"] = "slides"
     slides: list[Slide] = []
     logo: str = ""                       # logo de la esquina (vacío = el de Presidencia)

@@ -1,0 +1,4 @@
+[data-sp]{cursor:text}
+[data-sp]:hover{outline:1.5px dashed rgba(253,200,0,.75);outline-offset:2px}
+[data-editing]{outline:2px solid #E8711A!important;outline-offset:3px;background:rgba(232,113,26,.18)!important;white-space:pre-wrap;cursor:text}
+.sl-hint{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:99;background:rgba(11,30,69,.92);color:#fff;border:1px solid rgba(253,200,0,.6);border-radius:20px;padding:4px 12px;font:700 11px system-ui;pointer-events:none;opacity:.9}

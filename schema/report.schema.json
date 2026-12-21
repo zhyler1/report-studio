@@ -12904,6 +12904,38 @@
    "title": "SlContexto",
    "type": "object"
   },
+  "SlCriterio": {
+   "additionalProperties": false,
+   "properties": {
+    "title": {
+     "default": "",
+     "title": "Title",
+     "type": "string"
+    },
+    "relevante": {
+     "default": false,
+     "title": "Relevante",
+     "type": "boolean"
+    },
+    "objetivo": {
+     "default": "",
+     "title": "Objetivo",
+     "type": "string"
+    },
+    "porque": {
+     "default": "",
+     "title": "Porque",
+     "type": "string"
+    },
+    "rutas": {
+     "default": "",
+     "title": "Rutas",
+     "type": "string"
+    }
+   },
+   "title": "SlCriterio",
+   "type": "object"
+  },
   "SlCronologia": {
    "additionalProperties": false,
    "properties": {
@@ -13006,6 +13038,167 @@
     }
    },
    "title": "SlDetalle",
+   "type": "object"
+  },
+  "SlDimension": {
+   "additionalProperties": false,
+   "properties": {
+    "n": {
+     "default": "",
+     "title": "N",
+     "type": "string"
+    },
+    "icon": {
+     "default": "📌",
+     "title": "Icon",
+     "type": "string"
+    },
+    "color": {
+     "default": "",
+     "pattern": "^(#[0-9a-fA-F]{6})?$",
+     "title": "Color",
+     "type": "string"
+    },
+    "title": {
+     "default": "",
+     "title": "Title",
+     "type": "string"
+    },
+    "politica": {
+     "default": "",
+     "title": "Politica",
+     "type": "string"
+    },
+    "vacio": {
+     "default": "Ninguno de los criterios analizados corresponde a esta dimensión.",
+     "title": "Vacio",
+     "type": "string"
+    },
+    "criterios": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlCriterio"
+     },
+     "title": "Criterios",
+     "type": "array"
+    }
+   },
+   "title": "SlDimension",
+   "type": "object"
+  },
+  "SlDimensiones": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "dimensiones",
+     "default": "dimensiones",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "Dimensiones",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlDimension"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "nombre": {
+     "default": "Dimensiones",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlDimensiones",
+   "type": "object"
+  },
+  "SlFactor": {
+   "additionalProperties": false,
+   "properties": {
+    "title": {
+     "default": "",
+     "title": "Title",
+     "type": "string"
+    },
+    "consideracion": {
+     "default": "",
+     "title": "Consideracion",
+     "type": "string"
+    },
+    "respuesta": {
+     "default": "NO",
+     "title": "Respuesta",
+     "type": "string"
+    },
+    "notas": {
+     "default": "",
+     "title": "Notas",
+     "type": "string"
+    },
+    "color": {
+     "default": "",
+     "pattern": "^(#[0-9a-fA-F]{6})?$",
+     "title": "Color",
+     "type": "string"
+    }
+   },
+   "title": "SlFactor",
+   "type": "object"
+  },
+  "SlFactores": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "factores",
+     "default": "factores",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "Factores",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlFactor"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "nombre": {
+     "default": "Factores",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlFactores",
    "type": "object"
   },
   "SlFila": {
@@ -13139,6 +13332,52 @@
    "title": "SlPortada",
    "type": "object"
   },
+  "SlPresupuesto": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "presupuesto",
+     "default": "presupuesto",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "Presupuesto",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlRubro"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "total_label": {
+     "default": "TOTAL",
+     "title": "Total Label",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Presupuesto",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlPresupuesto",
+   "type": "object"
+  },
   "SlRecurso": {
    "additionalProperties": false,
    "properties": {
@@ -13256,6 +13495,34 @@
    "title": "SlRecursos",
    "type": "object"
   },
+  "SlRubro": {
+   "additionalProperties": false,
+   "properties": {
+    "title": {
+     "default": "",
+     "title": "Title",
+     "type": "string"
+    },
+    "value": {
+     "default": 0,
+     "title": "Value",
+     "type": "number"
+    },
+    "notas": {
+     "default": "",
+     "title": "Notas",
+     "type": "string"
+    },
+    "color": {
+     "default": "",
+     "pattern": "^(#[0-9a-fA-F]{6})?$",
+     "title": "Color",
+     "type": "string"
+    }
+   },
+   "title": "SlRubro",
+   "type": "object"
+  },
   "SlTarjeta": {
    "additionalProperties": false,
    "properties": {
@@ -13280,7 +13547,7 @@
   },
   "SlidesBlock": {
    "additionalProperties": false,
-   "description": "Presentación de diapositivas 16:9 con flechas, puntos y animaciones (la apariencia del «Modelo efr»). Cada diapositiva es de un tipo\n(portada, contexto, cronología o recursos) y se edita por campos; se abre dentro de la página y también al imprimir/exportar.",
+   "description": "Presentación de diapositivas 16:9 con flechas, puntos y animaciones (la apariencia del «Modelo efr»). Cada diapositiva es de un tipo\n(portada, contexto, cronología, recursos, dimensiones, factores o presupuesto) y se edita por campos; se abre dentro de la página y también al imprimir/exportar.",
    "properties": {
     "id": {
      "anyOf": [
@@ -13677,7 +13944,10 @@
        "mapping": {
         "contexto": "#/$defs/SlContexto",
         "cronologia": "#/$defs/SlCronologia",
+        "dimensiones": "#/$defs/SlDimensiones",
+        "factores": "#/$defs/SlFactores",
         "portada": "#/$defs/SlPortada",
+        "presupuesto": "#/$defs/SlPresupuesto",
         "recursos": "#/$defs/SlRecursos"
        },
        "propertyName": "type"
@@ -13694,6 +13964,15 @@
        },
        {
         "$ref": "#/$defs/SlRecursos"
+       },
+       {
+        "$ref": "#/$defs/SlDimensiones"
+       },
+       {
+        "$ref": "#/$defs/SlFactores"
+       },
+       {
+        "$ref": "#/$defs/SlPresupuesto"
        }
       ]
      },
