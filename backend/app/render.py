@@ -14,6 +14,8 @@ import json
 import re
 from pathlib import Path
 
+from . import identidades_extra
+from .identidades_extra import FICHAS as IDENT_EXTRA
 from .looks import FAM
 from .fotos import resolver as foto
 from .schema import (Activities, Agreement, Budget, CalendarBlock, CardList, Chart, Gallery, Grid, Group, PopupBlock, LinkCards, Media, MediaBlock,
@@ -1144,7 +1146,7 @@ def _has_popup(rep: Report) -> bool:
     return any(not b.hidden and isinstance(b, PopupBlock) for s in rep.sections for b in _blocks(s))
 
 
-_FUENTES = {"piedra": ("fraunces", "publicsans"), "moderno": ("bricolage", "publicsans")}   # (títulos y cifras, texto)
+_FUENTES = {"piedra": ("fraunces", "publicsans"), "moderno": ("bricolage", "publicsans"), **{k: v["fuentes"] for k, v in IDENT_EXTRA.items()}}   # (títulos y cifras, texto)
 
 
 @lru_cache(maxsize=None)
@@ -1156,6 +1158,8 @@ def _identidad_css(ident: str) -> str:
     for fam, f in zip(("RS Display", "RS Cuerpo"), _FUENTES[ident]):
         b64 = base64.b64encode((fonts / f"{f}.woff2").read_bytes()).decode()
         ff += f"@font-face{{font-family:'{fam}';src:url(data:font/woff2;base64,{b64}) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}}"
+    if ident in IDENT_EXTRA:
+        return ff + identidades_extra.css(ident)
     return ff + (base / "identidad.css").read_text(encoding="utf-8")
 
 

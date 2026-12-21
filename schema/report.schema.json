@@ -16694,7 +16694,17 @@
      "enum": [
       "",
       "piedra",
-      "moderno"
+      "moderno",
+      "arena",
+      "monocromo",
+      "trio",
+      "turquesa",
+      "violeta",
+      "lila",
+      "petroleo",
+      "corporativo",
+      "cian",
+      "celeste"
      ],
      "title": "Identidad",
      "type": "string"

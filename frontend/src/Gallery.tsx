@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, type Json, type Tpl } from './api'
 import Thumb, { recorta } from './Thumb'
-import { TEMAS, TEMAS_PROPIOS, TEMAS_PERSONALES, TEMA_BASE, sinEstilosPropios } from './Ribbon'
+import { TEMAS, TEMAS_PROPIOS, TEMAS_PLANTILLAS, TEMAS_PERSONALES, TEMA_BASE, sinEstilosPropios } from './Ribbon'
 import { cloneBlocks, strip } from './Templates'
 import { ESTILOS20 } from './estilos20'
 
-const grupos: [string, { n: string; d: string; th: Json }[]][] = [['Temas', TEMAS], ['Para proyectar', TEMAS_PROPIOS], ['Estilos personales', TEMAS_PERSONALES], ['Modernos 2026 · 20 estilos nuevos', ESTILOS20]]
+const grupos: [string, { n: string; d: string; th: Json }[]][] = [['Temas', TEMAS], ['Para proyectar', TEMAS_PROPIOS], ['Plantillas de presentación · sin fotos', TEMAS_PLANTILLAS], ['Estilos personales', TEMAS_PERSONALES], ['Modernos 2026 · 20 estilos nuevos', ESTILOS20]]
 
 /** Galería de plantillas con vista previa real, hecha con el informe abierto. */
 export default function Gallery({ d, setD, si, addBlocks, newSection, flash }: {

@@ -68,3 +68,14 @@ def test_layout_superejecutivo_inyecta_volteo_y_barra():
     otro = render(load(con(layout="libro"))[0])
     assert 'id="rvbar"' not in otro and "@keyframes rvf" not in otro      # solo viaja con su layout
     assert 'id="rvbar"' not in render(load(SEED)[0])
+
+
+from app.identidades_extra import FICHAS  # noqa: E402
+
+
+@pytest.mark.parametrize("ident", list(FICHAS))
+@pytest.mark.parametrize("modo", ["light", "dark"])
+def test_identidades_de_plantilla(ident, modo):
+    h = render(load(con(identidad=ident, default=modo))[0])
+    assert f'data-id="{ident}"' in h and 'id="rs-identidad"' in h and f"html[data-id={ident}]" in h
+    assert h.count("data:font/woff2;base64,") == 2
