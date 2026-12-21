@@ -13999,7 +13999,8 @@
      "default": "oscuro",
      "enum": [
       "oscuro",
-      "beige"
+      "beige",
+      "claro"
      ],
      "title": "Tema",
      "type": "string"

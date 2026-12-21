@@ -154,3 +154,5 @@ BUILTIN: list[dict] = [
 from .templates_modernas import MODERNAS  # noqa: E402
 
 BUILTIN += MODERNAS
+from .templates_slides import SLIDES_TPL  # noqa: E402
+BUILTIN += SLIDES_TPL

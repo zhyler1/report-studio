@@ -6,7 +6,7 @@ const limpia = (bs: Json[]) => bs.map(b => { const { _tema, ...r } = b; return r
 type Sec = { label: string; title: string; purpose: string; on: boolean }
 
 /** Material para la IA: texto pegado o un documento (Word, PDF, Excel…) leído en el servidor. */
-function Material({ text, setText, nota }: { text: string; setText: (t: string) => void; nota: string }) {
+export function Material({ text, setText, nota }: { text: string; setText: (t: string) => void; nota: string }) {
   const f = useRef<HTMLInputElement>(null); const [n, setN] = useState(''); const [err, setErr] = useState('')
   const sube = async (file?: File) => {
     if (!file) return; setErr(''); setN('Leyendo…')

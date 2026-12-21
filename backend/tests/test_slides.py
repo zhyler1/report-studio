@@ -139,3 +139,11 @@ def test_tema_beige_en_diapositivas():
     b.tema = "beige"
     h = render_slides(b, None)
     assert "--n1:#FBF6EA" in h and "--n1:#0b1e45" not in h
+
+
+def test_tema_claro_en_diapositivas():
+    from app.schema import SlidesBlock
+    from app.slides import render_slides
+    b = SlidesBlock(slides=[{"type": "portada", "title": "Hola"}], tema="claro")
+    h = render_slides(b, None)
+    assert "--n1:#FFFFFF" in h and "--n1:#0b1e45" not in h and "lgtop&quot;&gt;&lt;img" in h and "class=&quot;lg&quot;" not in h

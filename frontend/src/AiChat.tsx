@@ -2,18 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import { api, type Json } from './api'
 import { getAt } from './editLayer'
 import Thumb from './Thumb'
-import { AiSeccion, AiInforme } from './AiCrear'
+import { AiSeccion, AiInforme, Material } from './AiCrear'
 
 type Msg = { id: number; role: 'user' | 'ai'; text: string; block?: Json; path?: string; estado?: 'pendiente' | 'aplicada' | 'descartada'; aviso?: string[] }
 let N = 0
 const IDEAS = ['Hazla más corta y clara', 'Ponle un fondo suave del color del tema', 'Pasa el texto a un tono más formal', 'Resalta en rojo las cifras importantes']
 
 /** Chat de IA: propone el cambio de la casilla elegida; se ve en una miniatura y se acepta o se descarta. Nada cambia sin tu «Aplicar». */
-export default function AiChat(p: { d: Json; sel: string | null; apply: (path: string, block: Json) => void; addBlocks: (b: Json[]) => void; addSections: (s: { label: string; title: string; blocks: Json[] }[]) => void; goAjustes: () => void; applyMany: (e: { path: string; value: string | number }[]) => void; w?: number }) {
-  const [modo, setModo] = useState<'casilla' | 'corregir' | 'seccion' | 'informe'>('casilla')
+export default function AiChat(p: { d: Json; sel: string | null; apply: (path: string, block: Json) => void; addBlocks: (b: Json[]) => void; addSections: (s: { label: string; title: string; blocks: Json[] }[]) => void; goAjustes: () => void; replaceAll?: (rep: Json, n: number) => void; applyMany: (e: { path: string; value: string | number }[]) => void; w?: number }) {
+  const [modo, setModo] = useState<'casilla' | 'disenar' | 'corregir' | 'seccion' | 'informe'>('casilla')
   return <div className="aic">
-    <div className="aic-modos">{([['casilla', 'Casilla'], ['corregir', 'Corregir'], ['seccion', 'Desde texto'], ['informe', 'Informe']] as const).map(([k, l]) => <button key={k} className={modo === k ? 'on' : ''} onClick={() => setModo(k)}>{l}</button>)}</div>
+    <div className="aic-modos">{([['casilla', 'Casilla'], ['disenar', 'Diseñar'], ['corregir', 'Corregir'], ['seccion', 'Desde texto'], ['informe', 'Informe']] as const).map(([k, l]) => <button key={k} className={modo === k ? 'on' : ''} onClick={() => setModo(k)}>{l}</button>)}</div>
     {modo === 'casilla' && <EditaCasilla {...p} />}
+    {modo === 'disenar' && <div className="aic-scroll"><Disena d={p.d} replaceAll={p.replaceAll} goAjustes={p.goAjustes} /></div>}
     {modo === 'corregir' && <div className="aic-scroll"><Corrige d={p.d} applyMany={p.applyMany} goAjustes={p.goAjustes} /></div>}
     {modo === 'seccion' && <div className="aic-scroll"><AiSeccion d={p.d} addBlocks={p.addBlocks} goAjustes={p.goAjustes} w={p.w} /></div>}
     {modo === 'informe' && <div className="aic-scroll"><AiInforme d={p.d} addSections={p.addSections} goAjustes={p.goAjustes} w={p.w} /></div>}
@@ -101,6 +102,51 @@ function Corrige({ d, applyMany, goAjustes }: { d: Json; applyMany: (e: { path: 
           <ins>{mostrar(c.despues)}</ins>
           {c.motivo && <i className="mut">{c.motivo}</i>}</span></label>)}</div>
       <div className="aic-act"><button className="pri" disabled={!sel.length} onClick={aplicar}>Aplicar {sel.length} cambio(s)</button><button onClick={() => setCambios(null)}>Descartar todo</button></div>
+    </>}
+  </div>
+}
+
+type Accion = { op: Json; descr: string; lugar: string }
+const IDEAS_D = ['Crea una diapositiva con esta tabla', 'Arma una infografía con estas cifras', 'Cambia el tema de la presentación a claro', 'Quita la diapositiva 4', 'Agrega una cronología con estas fechas']
+
+/** Diseñar con IA: crea, cambia, mueve o quita diapositivas y casillas de TODO el informe (infografías incluidas) y cambia el diseño. Ves cada acción y eliges cuáles aplicar; un solo «Deshacer» las revierte. */
+function Disena({ d, replaceAll, goAjustes }: { d: Json; replaceAll?: (rep: Json, n: number) => void; goAjustes: () => void }) {
+  const [txt, setTxt] = useState(''); const [mat, setMat] = useState(''); const [busy, setBusy] = useState('')
+  const [acc, setAcc] = useState<Accion[] | null>(null); const [marca, setMarca] = useState<boolean[]>([])
+  const [resumen, setResumen] = useState(''); const [avisos, setAvisos] = useState<string[]>([]); const [hecho, setHecho] = useState('')
+  const [hist, setHist] = useState<{ role: string; text: string }[]>([])
+  const pedir = async (t0?: string) => {
+    const t = (t0 ?? txt).trim(); if (!t || busy) return
+    setBusy('Pensando…'); setAcc(null); setAvisos([]); setHecho('')
+    try {
+      const r = await api.aiCompose(t, d, mat, hist)
+      setAcc(r.acciones); setMarca(r.acciones.map(() => true)); setResumen(r.resumen); setAvisos(r.issues)
+      setHist(h => [...h, { role: 'user', text: t }, { role: 'assistant', text: r.resumen || r.acciones.map(a => a.descr).join('; ') }].slice(-8))
+    } catch (e: any) { setAvisos(['⚠ ' + (e?.message || 'No hubo respuesta de la IA')]) } finally { setBusy('') }
+  }
+  const elegidas = (acc || []).filter((_, i) => marca[i])
+  const aplicar = async () => {
+    if (!elegidas.length || !replaceAll) return
+    setBusy('Aplicando…')
+    try {
+      const r = await api.aiComposeApply(d, elegidas.map(a => a.op))
+      replaceAll(r.report, r.aplicadas); setHecho(`✔ ${r.aplicadas} acción(es) aplicadas (un solo «Deshacer» las revierte)`); setAvisos(r.issues); setAcc(null); setTxt('')
+    } catch (e: any) { setAvisos(['⚠ ' + (e?.message || 'No se pudo aplicar')]) } finally { setBusy('') }
+  }
+  return <div className="aic-fix">
+    <p className="mut">Dile qué crear o cambiar en cualquier parte del informe: diapositivas, cifras, cronologías, gráficos, tarjetas, el tema o el logo. Si hay datos, pégalos o sube el documento.</p>
+    <textarea rows={4} value={txt} disabled={!!busy} placeholder="Ej.: «Con esta tabla crea una diapositiva de presupuesto después de la de factores»" onChange={e => setTxt(e.target.value)} />
+    <Material text={mat} setText={setMat} nota="Datos o texto de apoyo (opcional): pega una tabla aquí…" />
+    {!acc && !hecho && <div className="aic-ideas">{IDEAS_D.map(i => <button key={i} disabled={!!busy} onClick={() => { setTxt(i) }}>{i}</button>)}</div>}
+    <div className="aic-act"><button className="pri" disabled={!!busy || !txt.trim()} onClick={() => pedir()}>{busy || 'Proponer cambios'}</button><button onClick={goAjustes}>Motor de IA…</button></div>
+    {hecho && <div className="mut">{hecho}</div>}
+    {resumen && acc && acc.length > 0 && <div>{resumen}</div>}
+    {avisos.map((a, i) => <div key={i} className="mut">• {a}</div>)}
+    {acc && acc.length > 0 && <>
+      <div className="aic-cl">{acc.map((a, i) => <label key={i} className="aic-ch"><input type="checkbox" checked={!!marca[i]} onChange={e => setMarca(m => m.map((x, j) => j === i ? e.target.checked : x))} />
+        <span><b>{a.lugar || 'Informe'}</b>{a.descr}</span></label>)}</div>
+      <div className="mut">Las acciones se aplican en orden; si quitas una, las siguientes pueden no encajar.</div>
+      <div className="aic-act"><button className="pri" disabled={!elegidas.length || !!busy} onClick={aplicar}>Aplicar {elegidas.length} acción(es)</button><button onClick={() => setAcc(null)}>Descartar</button></div>
     </>}
   </div>
 }

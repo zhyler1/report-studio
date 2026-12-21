@@ -53,7 +53,7 @@ def _d(i: int, base=0.1, paso=0.1) -> str:
 
 def _foot(b: SlidesBlock, source: str) -> str:
     fu = f'<div class="fu">{mk(source)}</div>' if source else ""
-    logo = "" if b.tema == "beige" else f'<div class="lg"><img src="{e(b.logo or LOGO)}" alt="Presidencia" onerror="this.parentNode.textContent=\'Presidencia\'"></div>'
+    logo = "" if b.tema != "oscuro" else f'<div class="lg"><img src="{e(b.logo or LOGO)}" alt="Presidencia" onerror="this.parentNode.textContent=\'Presidencia\'"></div>'
     return f'{fu}{logo}<div class="bar">{e(b.pie)}</div>'
 
 
@@ -230,13 +230,13 @@ def _presupuesto(b, s: SlPresupuesto, ed, p, si) -> str:
 
 
 def _logo_arriba(b: SlidesBlock) -> str:
-    """Tema beige: el logo va una sola vez, arriba a la izquierda de la presentación, y no se repite en cada diapositiva."""
-    if b.tema != "beige":
+    """Temas claros (beige y claro): el logo va una sola vez, arriba a la izquierda de la presentación, y no se repite en cada diapositiva."""
+    if b.tema == "oscuro":
         return ""
     return f'<div class="lgtop"><img src="{e(b.logo or LOGO_COLOR)}" alt="Presidencia" onerror="this.style.display=\'none\'"></div>'
 
 
-def _tema_beige(css: str) -> str:
+def _tema_claro(css: str, tema: str = "beige") -> str:
     """Pasa la hoja de estilos del tema oscuro al tema beige · azul claro: fondos claros, texto azul marino y acentos oscurecidos
     para conservar el contraste. Los colores de cada dimensión, factor o rubro se mantienen."""
     import re
@@ -250,7 +250,8 @@ def _tema_beige(css: str) -> str:
                  lambda m: "border%s:%s%s" % (m.group(1) or "", m.group(2), "rgba(255,255,255,.9)" if float(m.group(3)) >= .8 else "rgba(18,48,107,.2)"), css)
     css = css.replace("color:rgba(255,255,255,.07)", "color:rgba(18,48,107,.06)")
     css = css.replace("i.no{background:rgba(255,255,255,.35)}", "i.no{background:rgba(18,48,107,.3)}")
-    css = css.replace("--n1:#0b1e45;--n2:#12306b;--n3:#1b4a8c;", "--n1:#FBF6EA;--n2:#F3EAD6;--n3:#DCEAF5;")
+    n1, n2, n3, pn = ("#FFFFFF", "#F4F7FB", "#E3ECF7", "#FFFFFF,#EEF3FA") if tema == "claro" else ("#FBF6EA", "#F3EAD6", "#DCEAF5", "#FBF6EA,#E8F0F8")
+    css = css.replace("--n1:#0b1e45;--n2:#12306b;--n3:#1b4a8c;", f"--n1:{n1};--n2:{n2};--n3:{n3};")
     css = css.replace("--tx:#fff;--mu:#C9D3EA;", "--tx:#10264f;--mu:#4B5B7E;--yt:#8F6200;--ot:#B4540A;")
     css = re.sub(r"(?<![-\w])color:var\(--y\)", "color:var(--yt)", css)
     css = re.sub(r"(?<![-\w])color:var\(--o\)", "color:var(--ot)", css)
@@ -263,7 +264,7 @@ def _tema_beige(css: str) -> str:
     css = css.replace("box-shadow:0 18px 50px -18px rgba(5,12,36,.7)", "box-shadow:0 18px 50px -18px rgba(18,48,107,.35)")
     css = css.replace("box-shadow:0 2cqw 5cqw -1.5cqw rgba(0,0,0,.6)", "box-shadow:0 2cqw 5cqw -1.5cqw rgba(18,48,107,.3)")
     css = css.replace("background:rgba(4,10,30,.72);backdrop-filter:blur(3px)", "background:rgba(40,52,84,.42);backdrop-filter:blur(3px)")
-    css = css.replace("background:linear-gradient(135deg,#0b1e45,#12306b);border:1px solid rgba(18,48,107,.2)", "background:linear-gradient(135deg,#FBF6EA,#E8F0F8);border:1px solid rgba(18,48,107,.2)")
+    css = css.replace("background:linear-gradient(135deg,#0b1e45,#12306b);border:1px solid rgba(18,48,107,.2)", "background:linear-gradient(135deg,%s);border:1px solid rgba(18,48,107,.2)" % pn)
     css = css.replace("box-shadow:0 2cqw 6cqw rgba(0,0,0,.5)}", "box-shadow:0 2cqw 6cqw rgba(18,48,107,.35)}")
     css = css.replace("box-shadow:0 1.5cqw 4cqw rgba(0,0,0,.45)", "box-shadow:0 1.5cqw 4cqw rgba(18,48,107,.3)")
     return css + """
@@ -274,9 +275,9 @@ def _tema_beige(css: str) -> str:
 .efr2 .lgtop{width:min(100%,calc((100vh - 172px)*16/9));height:34px;display:flex;align-items:center}
 .efr2 .lgtop img{height:34px;width:auto;display:block}
 .efr2 .st{width:min(100%,calc((100vh - 172px)*16/9))}
-.efr2 .s::before{background:radial-gradient(circle,rgba(253,200,0,.26),transparent 66%)}
-.efr2 .s::after{background:radial-gradient(circle,rgba(110,170,220,.22),transparent 66%)}
-"""
+.efr2 .s::before{background:radial-gradient(circle,rgba(253,200,0,@Y@),transparent 66%)}
+.efr2 .s::after{background:radial-gradient(circle,rgba(110,170,220,@B@),transparent 66%)}
+""".replace("@Y@", ".14" if tema == "claro" else ".26").replace("@B@", ".18" if tema == "claro" else ".22")
 
 
 def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Presentación") -> str:
@@ -302,8 +303,8 @@ def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Prese
     n = len(b.slides)
     dots = "".join(f'<button type="button" data-i="{i}" aria-label="Diapositiva {i + 1}"></button>' for i in range(n))
     css = (TPL / "slides.css").read_text(encoding="utf-8")
-    if b.tema == "beige":
-        css = _tema_beige(css)
+    if b.tema != "oscuro":
+        css = _tema_claro(css, b.tema)
     js = (TPL / "slides.js").read_text(encoding="utf-8")
     msg = (TPL / "slides_msg.js").read_text(encoding="utf-8")
     if edit:

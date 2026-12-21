@@ -39,6 +39,8 @@ export const api = {
   addTemplate: (name: string, section: Json) => req('/api/templates', J({ name, section })).then(r => r.json()),
   delTemplate: (id: string) => req('/api/templates/' + id.split(':')[1], { method: 'DELETE' }),
   aiEdit: (instruction: string, block: Json, history: { role: string; text: string }[]): Promise<{ engine: string | null; block: Json | null; resumen: string; issues: string[] }> => req('/api/ai/edit', J({ instruction, block, history })).then(r => r.json()),
+  aiCompose: (instruction: string, report: Json, material: string, history: { role: string; text: string }[]): Promise<{ engine: string | null; acciones: { op: Json; descr: string; lugar: string }[]; resumen: string; issues: string[] }> => req('/api/ai/compose', J({ instruction, report, material, history })).then(r => r.json()),
+  aiComposeApply: (report: Json, ops: Json[]): Promise<{ report: Json; aplicadas: number; issues: string[] }> => req('/api/ai/compose/apply', J({ report, ops })).then(r => r.json()),
   aiFix: (instruction: string, report: Json): Promise<{ engine: string | null; cambios: { path: string; antes: string | number; despues: string | number; motivo: string; lugar: string }[]; resumen: string; issues: string[] }> => req('/api/ai/fix', J({ instruction, report })).then(r => r.json()),
   aiPlan: (text: string, answers: Record<string, string>): Promise<{ engine: string | null; sections: { label: string; title: string; purpose: string }[]; issues: string[] }> => req('/api/ai/plan', J({ text, answers })).then(r => r.json()),
   render: (data: Json, edit = false): Promise<string> => req('/api/render' + (edit ? '?edit=1' : ''), J(data)).then(r => r.text()),

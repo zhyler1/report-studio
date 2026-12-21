@@ -668,6 +668,42 @@ def ai_fix(body: AiFixBody, user=Depends(guard)):
         raise HTTPException(502, f"La IA no respondió: {type(e).__name__}: {msg[:200]}")
 
 
+class AiComposeBody(BaseModel):
+    instruction: str
+    report: dict
+    material: str = ""
+    history: list[dict] = []
+
+
+@router.post("/ai/compose")
+def ai_compose(body: AiComposeBody, user=Depends(guard)):
+    """Diseñar con IA: propone acciones sobre todo el informe (diapositivas, casillas, diseño); no guarda nada, quien edita elige cuáles aplicar."""
+    if not body.instruction.strip():
+        raise HTTPException(422, "Escribe qué quieres crear o cambiar")
+    from . import ai_compose as ac
+    try:
+        return ac.componer(body.instruction, body.report, body.material, body.history)
+    except Exception as e:
+        msg = str(e)
+        for sec in (llm.api_key()[0], llm.openai_cfg()["key"]):
+            if sec:
+                msg = msg.replace(sec, "***")
+        raise HTTPException(502, f"La IA no respondió: {type(e).__name__}: {msg[:200]}")
+
+
+class AiApplyBody(BaseModel):
+    report: dict
+    ops: list[dict]
+
+
+@router.post("/ai/compose/apply")
+def ai_compose_apply(body: AiApplyBody, user=Depends(guard)):
+    """Aplica las acciones elegidas sobre el informe y devuelve el resultado (no guarda: el editor lo pone como un solo paso de «Deshacer»)."""
+    from . import ai_compose as ac
+    rep, ok, fallos = ac.aplicar(body.report, body.ops)
+    return {"report": rep, "aplicadas": len(ok), "issues": fallos}
+
+
 class AiPlanBody(BaseModel):
     text: str
     answers: dict[str, Any] = {}

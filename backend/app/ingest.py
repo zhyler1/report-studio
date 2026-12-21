@@ -298,7 +298,7 @@ def _validate(items: list[dict]) -> tuple[list[dict], list[str]]:
     ok, issues = [], []
     for i, b in enumerate(items, 1):
         tema = ""
-        if isinstance(b, dict) and "tema" in b:   # la IA marca el tema de cada casilla; no es parte del esquema
+        if isinstance(b, dict) and "tema" in b and b.get("type") != "slides":   # la IA marca el tema de cada casilla; no es parte del esquema
             b = dict(b); tema = str(b.pop("tema") or "").strip()[:60]
         try:
             m = _TA.validate_python(b)
