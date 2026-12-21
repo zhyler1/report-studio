@@ -20,7 +20,7 @@ export const api = {
   list: (): Promise<ReportRow[]> => req('/api/reports').then(r => r.json()),
   get: (id: number): Promise<{ id: number; title: string; version: number; data: Json }> => req(`/api/reports/${id}`).then(r => r.json()),
   fromStarter: (id: string) => req('/api/reports/from-starter/' + id, { method: 'POST' }).then(r => r.json()),
-  importFile: (f: File) => { const fd = new FormData(); fd.append('file', f); return fetch('/api/reports/import', { method: 'POST', body: fd }).then(async r => { if (!r.ok) { const j = await r.json().catch(() => ({})); throw { message: j.detail?.toString() || 'No se pudo importar', issues: j.issues } } return r.json() }) },
+  importFile: (f: File) => { const fd = new FormData(); fd.append('file', f); return fetch('/api/reports/import', { method: 'POST', body: fd }).then(async r => { if (!r.ok) { const j = await r.json().catch(() => ({})); const d = j.detail; throw { message: (typeof d === 'string' ? d : d?.message) || 'No se pudo importar', issues: d?.issues || j.issues } } return r.json() }) },
   create: (data: Json, note = '') => req('/api/reports', J({ data, note })).then(r => r.json()),
   save: (id: number, data: Json, note: string) => req(`/api/reports/${id}`, { ...J({ data, note }), method: 'PUT' }).then(r => r.json()),
   rename: (id: number, name: string) => req(`/api/reports/${id}/name`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }) }).then(r => r.json()),

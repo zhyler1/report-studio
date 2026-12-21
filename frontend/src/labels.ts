@@ -26,11 +26,12 @@ export const FIELD: Record<string, string> = {
   lower_is_better: 'Menos es mejor (bajar se ve en verde)', links: 'Flujos (origen → destino)', bins: 'Intervalos (0 = automático)',
   kicker: 'Rótulo sobre el título', accent: 'Parte del título en amarillo', counters: 'Cifras del banner', greca: 'Greca dorada animada', tricolor: 'Barra tricolor al pie',
   identidad: 'Identidad visual',
+  slides: 'Diapositivas', logo: 'Logo de la esquina (vacío = Presidencia)', nombre: 'Nombre en la barra inferior', meta: 'Línea de autor y fecha', niveles_titulo: 'Título de la escala', niveles_nota: 'Nota de la escala', niveles: 'Niveles de la escala', pilares_titulo: 'Título de los pilares', pilares: 'Pilares', pasos_titulo: 'Título de los pasos', pasos: 'Pasos (al pasar el cursor muestran su texto)', k: 'Letra o ícono', tarjetas_titulo: 'Título de las tarjetas', tarjetas: 'Tarjetas', corto: 'Nombre corto (leyenda)', abre: 'El botón abre', imagen: 'Imagen que abre el botón', nota: 'Supuestos (al hacer clic)', base: 'Valor escenario base', base_label: 'Nombre del escenario base', alto_label: 'Nombre del escenario alto', filas: 'Filas del detalle', total_title: 'Título del total', total_nota: 'Nota del total', detalle: 'Ventana de detalle de la proyección',
   x: 'Valor en x', y: 'Valor en y', r: 'Tamaño',
 }
 
 export const BLOCK: Record<string, string> = {
-  group: 'Grupo de casillas', plant_card: 'Tarjeta de planta', callout: 'Recuadro destacado', text: 'Texto', agenda: 'Calendario de agenda', popup: 'Ventana emergente', html: 'HTML a medida', banner: 'Banner de sección (Casa de Nariño)', link: 'Enlace / botón', heading: 'Título de sección',
+  group: 'Grupo de casillas', plant_card: 'Tarjeta de planta', callout: 'Recuadro destacado', text: 'Texto', agenda: 'Calendario de agenda', popup: 'Ventana emergente', html: 'HTML a medida', slides: 'Diapositivas (presentación 16:9)', portada: 'Portada', contexto: 'Contexto (texto, escala, pilares, pasos)', cronologia: 'Cronología y tarjetas', recursos: 'Recursos (dona y detalle)', banner: 'Banner de sección (Casa de Nariño)', link: 'Enlace / botón', heading: 'Título de sección',
   stat_grid: 'Cifras destacadas', row_list: 'Lista de acciones con evidencia', note_list: 'Lista de observaciones', card_list: 'Tarjeta con lista', ring_card: 'Anillo de porcentaje',
   status_list: 'Lista de estados', numbered_cards: 'Tarjetas numeradas', step_cards: 'Pasos con fecha', link_cards: 'Tarjetas con enlace', gallery: 'Galería de imágenes', table: 'Tabla',
   plants: 'Planta de personal', workflow: 'Flujo de trabajo', agreement: 'Acuerdo / avance', activities: 'Actividades', budget: 'Presupuesto', calendar: 'Calendario',

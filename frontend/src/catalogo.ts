@@ -22,6 +22,7 @@ export const CATALOGO: Elem[] = [
   { id: 'alerta', cat: 'Destacados y títulos', name: 'Atención', block: { type: 'callout', heading: 'Atención:', text: 'Escribe aquí lo que la jefatura debe tener presente.' } },
   { id: 'titulo', cat: 'Destacados y títulos', name: 'Título', block: S('heading') },
   { id: 'banner', cat: 'Destacados y títulos', name: 'Banner', block: S('banner') },
+  { id: 'slides', cat: 'Destacados y títulos', name: 'Diapositivas (presentación 16:9)', block: S('slides') },
   { id: 'texto', cat: 'Destacados y títulos', name: 'Texto libre', block: S('text') },
   // ── Listas y pasos
   { id: 'lista', cat: 'Listas y pasos', name: 'Tarjeta con lista', block: S('card_list') },

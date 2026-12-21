@@ -149,7 +149,7 @@ function Color({ label, value, onChange, fallback }: { label: string; value: str
     {value && <button className="rx" title="Quitar color propio" onClick={() => onChange('')}>✕</button>}</span></label>
 }
 
-export const INSERTAR: [string, string, string][] = [['chart', 'chart', 'Gráfico'], ['media', 'film', 'Video / imagen'], ['table', 'table', 'Tabla'], ['stat_grid', 'hash', 'Cifras'], ['card_list', 'text', 'Texto y listas'], ['link', 'link', 'Enlace'], ['agenda', 'calendar', 'Calendario'], ['popup', 'window', 'Ventana'], ['banner', 'film', 'Banner'], ['grid', 'columns', 'Columnas'], ['heading', 'text', 'Título']]
+export const INSERTAR: [string, string, string][] = [['chart', 'chart', 'Gráfico'], ['media', 'film', 'Video / imagen'], ['table', 'table', 'Tabla'], ['stat_grid', 'hash', 'Cifras'], ['card_list', 'text', 'Texto y listas'], ['link', 'link', 'Enlace'], ['agenda', 'calendar', 'Calendario'], ['popup', 'window', 'Ventana'], ['banner', 'film', 'Banner'], ['slides', 'film', 'Diapositivas'], ['grid', 'columns', 'Columnas'], ['heading', 'text', 'Título']]
 /** Tres pasos; cada uno agrupa las pestañas de siempre con nombres en lenguaje normal. */
 const PASOS: { k: string; n: string; ayuda: string; tabs: [RibTab, string][] }[] = [
   { k: 'contenido', n: 'Contenido', ayuda: 'Escribe, agrega y ordena lo que va en el informe.', tabs: [['secciones', 'Secciones y textos'], ['texto', 'Texto'], ['insertar', 'Agregar casillas']] },

@@ -1,0 +1,1 @@
+window.addEventListener("message",function(e){var d=e.data;if(!d||!d.efr)return;var b=document.querySelector(d.efr==="next"?".nx":".pv");if(b)b.click()});window.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){document.querySelector(e.key==="ArrowRight"?".nx":".pv").click();e.preventDefault()}});

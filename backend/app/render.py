@@ -17,7 +17,7 @@ from pathlib import Path
 from .looks import FAM
 from .fotos import resolver as foto
 from .schema import (Activities, Agreement, Budget, CalendarBlock, CardList, Chart, Gallery, Grid, Group, PopupBlock, LinkCards, Media, MediaBlock,
-                     NoteList, NumberedCards, PlantCard, Plants, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, HtmlBlock, BannerBlock, Proposals, Report, RingCard, RowList, Section, StatGrid, StatusList,
+                     NoteList, NumberedCards, PlantCard, Plants, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, HtmlBlock, BannerBlock, SlidesBlock, Proposals, Report, RingCard, RowList, Section, StatGrid, StatusList,
                      StepCards, Table, Workflow)
 
 SHELL = Path(__file__).parent / "templates" / "shell.html"
@@ -425,6 +425,11 @@ def r_html(b: HtmlBlock, ctx: Ctx) -> str:
     return b.html
 
 
+def r_slides(b: SlidesBlock, ctx: Ctx) -> str:
+    from .slides import render_slides
+    return render_slides(b, foto, edit=ctx.edit, titulo=b.title or "Presentación")
+
+
 def r_banner(b: BannerBlock, ctx: Ctx) -> str:
     src = foto(b.image) or foto(ctx.rep.meta.theme.palace_url) or foto("@palacio:fronton")   # propia → la del informe → la incluida
     img = f'url("{src}")'
@@ -730,7 +735,7 @@ def r_grid(b: Grid, ctx: Ctx) -> str:
 
 
 R = {StatGrid: r_stat_grid, RowList: r_row_list, NoteList: r_note_list, CardList: r_card_list, RingCard: r_ring, StatusList: r_status_list,
-     NumberedCards: r_numbered, StepCards: r_step_cards, LinkCards: r_link_cards, Gallery: r_gallery, Table: r_table, Plants: r_plants, PlantCard: r_plant_card, Callout: r_callout, Heading: r_heading, TextBlock: r_text, LinkBlock: r_link, AgendaBlock: r_agenda, HtmlBlock: r_html, BannerBlock: r_banner,
+     NumberedCards: r_numbered, StepCards: r_step_cards, LinkCards: r_link_cards, Gallery: r_gallery, Table: r_table, Plants: r_plants, PlantCard: r_plant_card, Callout: r_callout, Heading: r_heading, TextBlock: r_text, LinkBlock: r_link, AgendaBlock: r_agenda, HtmlBlock: r_html, BannerBlock: r_banner, SlidesBlock: r_slides,
      Workflow: r_workflow, Agreement: r_agreement, Activities: r_activities, Budget: r_budget, CalendarBlock: r_calendar,
      Proposals: r_proposals, Chart: r_chart, MediaBlock: r_media, Grid: r_grid, Group: r_group, PopupBlock: r_popup}
 

@@ -520,11 +520,124 @@ class PopupBlock(BlockBase):
     blocks: list["Block"] = []
 
 
+# ───────────────────────── diapositivas (presentación 16:9 con la apariencia «Modelo efr») ─────────────────────────
+class SlPar(Base):
+    k: str = ""         # letra, ícono o rótulo corto
+    label: str = ""
+
+
+class SlPaso(Base):
+    k: str = ""         # letra del paso (P, H, V, A…)
+    label: str = ""
+    text: str = ""      # texto que aparece al pasar el cursor sobre el paso
+
+
+class SlHito(Base):
+    date: str = ""
+    title: str = ""
+    text: str = ""
+
+
+class SlTarjeta(Base):
+    n: str = ""
+    title: str = ""
+    text: str = ""
+
+
+class SlRecurso(Base):
+    title: str = ""
+    corto: str = ""                  # nombre corto para la leyenda de la dona (vacío = el título)
+    text: str = ""
+    value: Optional[float] = None    # monto; vacío = el total del escenario alto de la ventana de detalle
+    color: str = Hex                 # color de la porción de la dona (vacío = automático)
+    abre: Literal["", "detalle", "imagen"] = ""   # botón que abre el detalle de la proyección o una imagen (p. ej. una calculadora)
+    boton: str = ""                  # texto del botón
+    imagen: str = ""                 # imagen que abre el botón (enlace o archivo)
+
+
+class SlFila(Base):
+    title: str = ""
+    nota: str = ""                   # supuestos (se muestran al hacer clic)
+    base: float = 0
+    alto: float = 0
+
+
+class SlDetalle(Base):
+    kicker: str = ""
+    title: str = ""
+    base_label: str = "Escenario base"
+    alto_label: str = "Escenario alto"
+    filas: list[SlFila] = []
+    total_title: str = "Total simulado"
+    total_nota: str = ""
+    source: str = ""
+
+
+class SlPortada(Base):
+    type: Literal["portada"] = "portada"
+    kicker: str = ""
+    title: str = "Título de la presentación"     # *palabra* = resaltada · línea nueva = salto
+    text: str = ""
+    meta: str = ""
+    image: str = ""
+    nombre: str = "Portada"
+
+
+class SlContexto(Base):
+    type: Literal["contexto"] = "contexto"
+    kicker: str = ""
+    title: str = "Título de la diapositiva"
+    text: str = ""                                 # párrafos separados por una línea en blanco; **negrilla**, *resaltado*
+    niveles_titulo: str = ""
+    niveles_nota: str = ""
+    niveles: list[SlPar] = []
+    pilares_titulo: str = ""
+    pilares: list[SlPar] = []
+    pasos_titulo: str = ""
+    pasos: list[SlPaso] = []
+    source: str = ""
+    nombre: str = "Contexto"
+
+
+class SlCronologia(Base):
+    type: Literal["cronologia"] = "cronologia"
+    kicker: str = ""
+    title: str = "Título de la diapositiva"
+    items: list[SlHito] = []
+    tarjetas_titulo: str = ""
+    tarjetas: list[SlTarjeta] = []
+    source: str = ""
+    nombre: str = "Cronología"
+
+
+class SlRecursos(Base):
+    type: Literal["recursos"] = "recursos"
+    kicker: str = ""
+    title: str = "Proyección de recursos"
+    items: list[SlRecurso] = []
+    total_label: str = "Total"
+    detalle: Optional[SlDetalle] = None
+    source: str = ""
+    nombre: str = "Recursos"
+
+
+Slide = Annotated[Union[SlPortada, SlContexto, SlCronologia, SlRecursos], Field(discriminator="type")]
+
+
+class SlidesBlock(BlockBase):
+    """Presentación de diapositivas 16:9 con flechas, puntos y animaciones (la apariencia del «Modelo efr»). Cada diapositiva es de un tipo
+    (portada, contexto, cronología o recursos) y se edita por campos; se abre dentro de la página y también al imprimir/exportar."""
+    type: Literal["slides"] = "slides"
+    slides: list[Slide] = []
+    logo: str = ""                       # logo de la esquina (vacío = el de Presidencia)
+    pie: str = "www.presidencia.gov.co"  # franja amarilla al pie
+
+
 Block = Annotated[
     Union[
         StatGrid, RowList, NoteList, CardList, RingCard, StatusList, NumberedCards, StepCards,
         LinkCards, Gallery, Table, Plants, Workflow, Agreement, Activities, Budget,
-        CalendarBlock, Proposals, Chart, MediaBlock, Grid, Group, PlantCard, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, PopupBlock, HtmlBlock, BannerBlock,
+        CalendarBlock, Proposals, Chart, MediaBlock, Grid, Group, PlantCard, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, PopupBlock, HtmlBlock, BannerBlock, SlidesBlock,
     ],
     Field(discriminator="type"),
 ]
