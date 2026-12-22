@@ -712,6 +712,46 @@ class Infografia(BlockBase):
     lower_is_better: bool = False    # «versus»: que baje es bueno (verde)
 
 
+LienzoTipo = Literal["forma", "flecha", "icono", "texto", "imagen", "web"]
+LienzoForma = Literal["rect", "redondeado", "circulo", "rombo", "hexagono", "triangulo", "estrella", "cilindro", "documento", "nube", "pastilla", "chevron"]
+
+
+class LienzoItem(BaseModel):
+    """Un elemento del lienzo libre. Posición y tamaño en % del lienzo (x, w sobre el ancho; y, h sobre el alto). En las flechas (x, y) es el inicio y (x2, y2) el final."""
+    id: str = ""
+    kind: LienzoTipo = "forma"
+    x: float = 10
+    y: float = 10
+    w: float = 20
+    h: float = 14
+    rot: float = 0
+    shape: LienzoForma = "redondeado"
+    text: Rich = ""
+    icon: str = Field("", json_schema_extra={"x-iconos": True})
+    color: Color = "blue"
+    solid: bool = True               # forma: rellena (true) o solo contorno
+    size: float = 100                # texto: tamaño relativo (%)
+    align: Literal["left", "center", "right"] = "center"
+    src: str = ""                    # imagen: ruta · web: dirección
+    embed: bool = False              # web: incrustar la página en vez de mostrar una tarjeta con enlace
+    x2: float = 40
+    y2: float = 30
+    curve: Literal["recta", "curva", "codo"] = "recta"
+    head: Literal["fin", "ninguna", "ambos"] = "fin"
+    dashed: bool = False
+    link: str = ""
+
+
+class Lienzo(BlockBase):
+    """Lienzo libre tipo diagrama (como Visio): formas, flechas, íconos, textos, imágenes y elementos web ubicados donde se quiera."""
+    type: Literal["lienzo"] = "lienzo"
+    ratio: Literal["16:9", "4:3", "1:1", "21:9", "3:4"] = "16:9"
+    items: list[LienzoItem] = []
+    grid: bool = False
+    panel: bool = True               # fondo de tarjeta
+    caption: str = ""
+
+
 class SlidesBlock(BlockBase):
     """Presentación de diapositivas 16:9 con flechas, puntos y animaciones (la apariencia del «Modelo efr»). Cada diapositiva es de un tipo
     (portada, contexto, cronología, recursos, dimensiones, factores o presupuesto) y se edita por campos; se abre dentro de la página y también al imprimir/exportar."""
@@ -726,7 +766,7 @@ Block = Annotated[
     Union[
         StatGrid, RowList, NoteList, CardList, RingCard, StatusList, NumberedCards, StepCards,
         LinkCards, Gallery, Table, Plants, Workflow, Agreement, Activities, Budget,
-        CalendarBlock, Proposals, Chart, MediaBlock, Grid, Group, PlantCard, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, PopupBlock, HtmlBlock, BannerBlock, SlidesBlock, Infografia,
+        CalendarBlock, Proposals, Chart, MediaBlock, Grid, Group, PlantCard, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, PopupBlock, HtmlBlock, BannerBlock, SlidesBlock, Infografia, Lienzo,
     ],
     Field(discriminator="type"),
 ]

@@ -5323,6 +5323,7 @@
          "heading": "#/$defs/Heading",
          "html": "#/$defs/HtmlBlock",
          "infografia": "#/$defs/Infografia",
+         "lienzo": "#/$defs/Lienzo",
          "link": "#/$defs/LinkBlock",
          "link_cards": "#/$defs/LinkCards",
          "media": "#/$defs/MediaBlock",
@@ -5443,6 +5444,9 @@
         },
         {
          "$ref": "#/$defs/Infografia"
+        },
+        {
+         "$ref": "#/$defs/Lienzo"
         }
        ]
       },
@@ -5870,6 +5874,7 @@
         "heading": "#/$defs/Heading",
         "html": "#/$defs/HtmlBlock",
         "infografia": "#/$defs/Infografia",
+        "lienzo": "#/$defs/Lienzo",
         "link": "#/$defs/LinkBlock",
         "link_cards": "#/$defs/LinkCards",
         "media": "#/$defs/MediaBlock",
@@ -5990,6 +5995,9 @@
        },
        {
         "$ref": "#/$defs/Infografia"
+       },
+       {
+        "$ref": "#/$defs/Lienzo"
        }
       ]
      },
@@ -7548,6 +7556,602 @@
     }
    },
    "title": "Infografia",
+   "type": "object"
+  },
+  "Lienzo": {
+   "additionalProperties": false,
+   "description": "Lienzo libre tipo diagrama (como Visio): formas, flechas, íconos, textos, imágenes y elementos web ubicados donde se quiera.",
+   "properties": {
+    "id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Id"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Title"
+    },
+    "hidden": {
+     "default": false,
+     "title": "Hidden",
+     "type": "boolean"
+    },
+    "hoja_nueva": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hoja Nueva"
+    },
+    "locked": {
+     "default": false,
+     "title": "Locked",
+     "type": "boolean"
+    },
+    "span": {
+     "default": "full",
+     "enum": [
+      "full",
+      "1/2",
+      "1/3",
+      "2/3",
+      "1/4",
+      "3/4"
+     ],
+     "title": "Span",
+     "type": "string"
+    },
+    "bg": {
+     "default": "",
+     "pattern": "^(#[0-9a-fA-F]{6})?$",
+     "title": "Bg",
+     "type": "string"
+    },
+    "fg": {
+     "default": "",
+     "pattern": "^(#[0-9a-fA-F]{6})?$",
+     "title": "Fg",
+     "type": "string"
+    },
+    "tints": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/Tint"
+     },
+     "title": "Tints",
+     "type": "array"
+    },
+    "font": {
+     "default": "",
+     "enum": [
+      "",
+      "public",
+      "sistema",
+      "georgia",
+      "verdana",
+      "trebuchet",
+      "mono"
+     ],
+     "title": "Font",
+     "type": "string"
+    },
+    "look": {
+     "default": "",
+     "enum": [
+      "",
+      "solido",
+      "degradado",
+      "verde",
+      "alerta",
+      "oscuro",
+      "oceano",
+      "atardecer",
+      "aurora",
+      "bosque",
+      "vino",
+      "grafito",
+      "bronce",
+      "medianoche",
+      "neon",
+      "blueprint",
+      "acento",
+      "miel",
+      "arena",
+      "postit",
+      "suave",
+      "dorado",
+      "menta",
+      "rosado",
+      "hielo",
+      "burbuja",
+      "borde",
+      "cinta",
+      "tapa",
+      "doble",
+      "punteado",
+      "esquinas",
+      "cabecera",
+      "subrayado",
+      "derecha",
+      "sello",
+      "minimal",
+      "cristal",
+      "rayas",
+      "puntos",
+      "papel",
+      "sombra",
+      "glow"
+     ],
+     "title": "Look",
+     "type": "string"
+    },
+    "num_color": {
+     "default": "",
+     "pattern": "^(#[0-9a-fA-F]{6})?$",
+     "title": "Num Color",
+     "type": "string"
+    },
+    "escala": {
+     "default": 100,
+     "maximum": 250,
+     "minimum": 50,
+     "title": "Escala",
+     "type": "integer"
+    },
+    "text_align": {
+     "default": "",
+     "enum": [
+      "",
+      "left",
+      "center",
+      "right"
+     ],
+     "title": "Text Align",
+     "type": "string"
+    },
+    "ancho_px": {
+     "anyOf": [
+      {
+       "maximum": 2400,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ancho Px"
+    },
+    "alto_min": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto Min"
+    },
+    "relleno": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Relleno"
+    },
+    "radio": {
+     "anyOf": [
+      {
+       "maximum": 80,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Radio"
+    },
+    "borde": {
+     "anyOf": [
+      {
+       "maximum": 12,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde"
+    },
+    "borde_color": {
+     "anyOf": [
+      {
+       "pattern": "^(#[0-9a-fA-F]{6})?$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Borde Color"
+    },
+    "sombra": {
+     "anyOf": [
+      {
+       "enum": [
+        "suave",
+        "media",
+        "fuerte"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sombra"
+    },
+    "alinear": {
+     "anyOf": [
+      {
+       "enum": [
+        "izquierda",
+        "centro",
+        "derecha"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alinear"
+    },
+    "desp_x": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp X"
+    },
+    "desp_y": {
+     "anyOf": [
+      {
+       "maximum": 2000,
+       "minimum": -2000,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Desp Y"
+    },
+    "capa": {
+     "anyOf": [
+      {
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capa"
+    },
+    "pagina": {
+     "anyOf": [
+      {
+       "const": "izquierda",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pagina"
+    },
+    "anim": {
+     "anyOf": [
+      {
+       "enum": [
+        "aparecer",
+        "subir",
+        "bajar",
+        "izquierda",
+        "derecha",
+        "zoom",
+        "girar"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Anim"
+    },
+    "embed": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Media"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "embed_pos": {
+     "default": "bottom",
+     "enum": [
+      "top",
+      "bottom",
+      "left",
+      "right"
+     ],
+     "title": "Embed Pos",
+     "type": "string"
+    },
+    "type": {
+     "const": "lienzo",
+     "default": "lienzo",
+     "title": "Type",
+     "type": "string"
+    },
+    "ratio": {
+     "default": "16:9",
+     "enum": [
+      "16:9",
+      "4:3",
+      "1:1",
+      "21:9",
+      "3:4"
+     ],
+     "title": "Ratio",
+     "type": "string"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/LienzoItem"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "grid": {
+     "default": false,
+     "title": "Grid",
+     "type": "boolean"
+    },
+    "panel": {
+     "default": true,
+     "title": "Panel",
+     "type": "boolean"
+    },
+    "caption": {
+     "default": "",
+     "title": "Caption",
+     "type": "string"
+    }
+   },
+   "title": "Lienzo",
+   "type": "object"
+  },
+  "LienzoItem": {
+   "description": "Un elemento del lienzo libre. Posición y tamaño en % del lienzo (x, w sobre el ancho; y, h sobre el alto). En las flechas (x, y) es el inicio y (x2, y2) el final.",
+   "properties": {
+    "id": {
+     "default": "",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "default": "forma",
+     "enum": [
+      "forma",
+      "flecha",
+      "icono",
+      "texto",
+      "imagen",
+      "web"
+     ],
+     "title": "Kind",
+     "type": "string"
+    },
+    "x": {
+     "default": 10,
+     "title": "X",
+     "type": "number"
+    },
+    "y": {
+     "default": 10,
+     "title": "Y",
+     "type": "number"
+    },
+    "w": {
+     "default": 20,
+     "title": "W",
+     "type": "number"
+    },
+    "h": {
+     "default": 14,
+     "title": "H",
+     "type": "number"
+    },
+    "rot": {
+     "default": 0,
+     "title": "Rot",
+     "type": "number"
+    },
+    "shape": {
+     "default": "redondeado",
+     "enum": [
+      "rect",
+      "redondeado",
+      "circulo",
+      "rombo",
+      "hexagono",
+      "triangulo",
+      "estrella",
+      "cilindro",
+      "documento",
+      "nube",
+      "pastilla",
+      "chevron"
+     ],
+     "title": "Shape",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "icon": {
+     "default": "",
+     "title": "Icon",
+     "type": "string",
+     "x-iconos": true
+    },
+    "color": {
+     "default": "blue",
+     "enum": [
+      "auto",
+      "blue",
+      "red",
+      "green",
+      "orange",
+      "yellow",
+      "purple",
+      "navy"
+     ],
+     "title": "Color",
+     "type": "string"
+    },
+    "solid": {
+     "default": true,
+     "title": "Solid",
+     "type": "boolean"
+    },
+    "size": {
+     "default": 100,
+     "title": "Size",
+     "type": "number"
+    },
+    "align": {
+     "default": "center",
+     "enum": [
+      "left",
+      "center",
+      "right"
+     ],
+     "title": "Align",
+     "type": "string"
+    },
+    "src": {
+     "default": "",
+     "title": "Src",
+     "type": "string"
+    },
+    "embed": {
+     "default": false,
+     "title": "Embed",
+     "type": "boolean"
+    },
+    "x2": {
+     "default": 40,
+     "title": "X2",
+     "type": "number"
+    },
+    "y2": {
+     "default": 30,
+     "title": "Y2",
+     "type": "number"
+    },
+    "curve": {
+     "default": "recta",
+     "enum": [
+      "recta",
+      "curva",
+      "codo"
+     ],
+     "title": "Curve",
+     "type": "string"
+    },
+    "head": {
+     "default": "fin",
+     "enum": [
+      "fin",
+      "ninguna",
+      "ambos"
+     ],
+     "title": "Head",
+     "type": "string"
+    },
+    "dashed": {
+     "default": false,
+     "title": "Dashed",
+     "type": "boolean"
+    },
+    "link": {
+     "default": "",
+     "title": "Link",
+     "type": "string"
+    }
+   },
+   "title": "LienzoItem",
    "type": "object"
   },
   "Link": {
@@ -11406,6 +12010,7 @@
         "heading": "#/$defs/Heading",
         "html": "#/$defs/HtmlBlock",
         "infografia": "#/$defs/Infografia",
+        "lienzo": "#/$defs/Lienzo",
         "link": "#/$defs/LinkBlock",
         "link_cards": "#/$defs/LinkCards",
         "media": "#/$defs/MediaBlock",
@@ -11526,6 +12131,9 @@
        },
        {
         "$ref": "#/$defs/Infografia"
+       },
+       {
+        "$ref": "#/$defs/Lienzo"
        }
       ]
      },
@@ -13137,6 +13745,7 @@
         "heading": "#/$defs/Heading",
         "html": "#/$defs/HtmlBlock",
         "infografia": "#/$defs/Infografia",
+        "lienzo": "#/$defs/Lienzo",
         "link": "#/$defs/LinkBlock",
         "link_cards": "#/$defs/LinkCards",
         "media": "#/$defs/MediaBlock",
@@ -13257,6 +13866,9 @@
        },
        {
         "$ref": "#/$defs/Infografia"
+       },
+       {
+        "$ref": "#/$defs/Lienzo"
        }
       ]
      },
@@ -15978,6 +16590,7 @@
         "heading": "#/$defs/Heading",
         "html": "#/$defs/HtmlBlock",
         "infografia": "#/$defs/Infografia",
+        "lienzo": "#/$defs/Lienzo",
         "link": "#/$defs/LinkBlock",
         "link_cards": "#/$defs/LinkCards",
         "media": "#/$defs/MediaBlock",
@@ -16098,6 +16711,9 @@
        },
        {
         "$ref": "#/$defs/Infografia"
+       },
+       {
+        "$ref": "#/$defs/Lienzo"
        }
       ]
      },
@@ -16143,6 +16759,7 @@
         "heading": "#/$defs/Heading",
         "html": "#/$defs/HtmlBlock",
         "infografia": "#/$defs/Infografia",
+        "lienzo": "#/$defs/Lienzo",
         "link": "#/$defs/LinkBlock",
         "link_cards": "#/$defs/LinkCards",
         "media": "#/$defs/MediaBlock",
@@ -16263,6 +16880,9 @@
        },
        {
         "$ref": "#/$defs/Infografia"
+       },
+       {
+        "$ref": "#/$defs/Lienzo"
        }
       ]
      },

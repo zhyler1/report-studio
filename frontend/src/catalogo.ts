@@ -6,9 +6,28 @@ export type Elem = { id: string; cat: string; name: string; block: Json }
 
 const S = (t: string): Json => ({ type: t, ...STARTERS[t] })
 
-export const CATEGORIAS = ['Infografías', 'Cifras importantes', 'Destacados y títulos', 'Listas y pasos', 'Datos', 'Multimedia e interacción', 'Diseño', 'Gestión y Bienestar'] as const
+export const CATEGORIAS = ['Lienzo', 'Infografías', 'Cifras importantes', 'Destacados y títulos', 'Listas y pasos', 'Datos', 'Multimedia e interacción', 'Diseño', 'Gestión y Bienestar'] as const
 
 export const CATALOGO: Elem[] = [
+  // ── Lienzo libre (se mueve y redimensiona con el ratón en la vista previa)
+  { id: 'lz-vacio', cat: 'Lienzo', name: 'Lienzo en blanco', block: { type: 'lienzo', ratio: '16:9', items: [{ kind: 'texto', x: 30, y: 42, w: 40, h: 14, text: 'Haz clic en la casilla y luego en este texto para editarlo', size: 110 }] } },
+  { id: 'lz-flujo', cat: 'Lienzo', name: 'Diagrama de flujo', block: { type: 'lienzo', ratio: '16:9', items: [
+    { kind: 'forma', shape: 'pastilla', x: 4, y: 38, w: 16, h: 22, text: 'Inicio', color: 'green' },
+    { kind: 'forma', shape: 'redondeado', x: 30, y: 38, w: 18, h: 22, text: 'Proceso', color: 'blue' },
+    { kind: 'forma', shape: 'rombo', x: 58, y: 34, w: 18, h: 30, text: '¿Aprobado?', color: 'orange' },
+    { kind: 'forma', shape: 'pastilla', x: 84, y: 38, w: 13, h: 22, text: 'Fin', color: 'red' },
+    { kind: 'flecha', x: 20, y: 49, x2: 30, y2: 49, color: 'navy' }, { kind: 'flecha', x: 48, y: 49, x2: 58, y2: 49, color: 'navy' },
+    { kind: 'flecha', x: 76, y: 49, x2: 84, y2: 49, color: 'navy', text: 'Sí' }] } },
+  { id: 'lz-red', cat: 'Lienzo', name: 'Mapa de relaciones', block: { type: 'lienzo', ratio: '16:9', items: [
+    { kind: 'forma', shape: 'circulo', x: 40, y: 34, w: 20, h: 32, text: 'Oficina TH', color: 'navy' },
+    { kind: 'icono', icon: 'users-three', x: 8, y: 8, w: 12, h: 22, text: 'Bienestar', color: 'blue' },
+    { kind: 'icono', icon: 'coins', x: 80, y: 8, w: 12, h: 22, text: 'Nómina', color: 'green' },
+    { kind: 'icono', icon: 'folder-open', x: 8, y: 68, w: 12, h: 22, text: 'Historias', color: 'orange' },
+    { kind: 'icono', icon: 'shield-check', x: 80, y: 68, w: 12, h: 22, text: 'SST', color: 'red' },
+    { kind: 'flecha', x: 20, y: 22, x2: 41, y2: 40, curve: 'curva', head: 'ambos' }, { kind: 'flecha', x: 80, y: 22, x2: 59, y2: 40, curve: 'curva', head: 'ambos' },
+    { kind: 'flecha', x: 20, y: 76, x2: 41, y2: 60, curve: 'curva', head: 'ambos' }, { kind: 'flecha', x: 80, y: 76, x2: 59, y2: 60, curve: 'curva', head: 'ambos' }] } },
+  { id: 'lz-forma', cat: 'Lienzo', name: 'Forma suelta', block: { type: 'lienzo', ratio: '16:9', items: [{ kind: 'forma', shape: 'hexagono', x: 38, y: 30, w: 24, h: 40, text: 'Escribe aquí', color: 'blue' }] } },
+  { id: 'lz-web', cat: 'Lienzo', name: 'Elemento web (enlace)', block: { type: 'lienzo', ratio: '21:9', items: [{ kind: 'web', x: 30, y: 30, w: 40, h: 40, src: 'https://www.presidencia.gov.co', text: 'Portal de la Presidencia', color: 'blue' }] } },
   // ── Infografías (íconos propios de dos tonos)
   { id: 'ig-poster', cat: 'Infografías', name: 'Cifras tipo póster', block: { type: 'infografia', kind: 'poster', items: [{ label: 'Funcionarios', value: 869, icon: 'users-three', color: 'blue', extra: 'Planta', text: 'Servidores vinculados' }, { label: 'Posesiones', value: 60, icon: 'user-check', color: 'green', total: 100, text: 'Avance del plan' }, { label: 'Ejecución', value: 65, icon: 'chart-line-up', color: 'orange', total: 100, suffix: ' %' }, { label: 'Alertas', value: 2, icon: 'bell-ringing', color: 'red', extra: 'Urgente' }] } },
   { id: 'ig-medalla', cat: 'Infografías', name: 'Medallas con anillo', block: { type: 'infografia', kind: 'medalla', items: [{ label: 'Cumplimiento', value: 78, icon: 'target', color: 'green', suffix: '%' }, { label: 'Satisfacción', value: 92, icon: 'smiley', color: 'yellow', suffix: '%' }, { label: 'Capacitación', value: 54, icon: 'student', color: 'blue', suffix: '%' }] } },

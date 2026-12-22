@@ -16,7 +16,7 @@ _BASE = None
 _SA = TypeAdapter(Slide)
 
 # casillas con las que se arman infografías y diapositivas; el resto se pide con «tipo» y la IA usa el esquema común
-TIPOS_INFO = ["StatGrid", "RingCard", "StatusList", "NumberedCards", "StepCards", "Chart", "Infografia", "Workflow", "CardList", "Table", "Callout", "Heading", "TextBlock", "Gallery", "LinkCards"]
+TIPOS_INFO = ["StatGrid", "RingCard", "StatusList", "NumberedCards", "StepCards", "Chart", "Infografia", "Lienzo", "Workflow", "CardList", "Table", "Callout", "Heading", "TextBlock", "Gallery", "LinkCards"]
 SLIDES = ["SlPortada", "SlContexto", "SlCronologia", "SlRecursos", "SlDimensiones", "SlFactores", "SlPresupuesto"]
 
 SISTEMA = """Eres el asistente de diseño de Report Studio, una herramienta para armar informes y presentaciones interactivas de una entidad pública colombiana. Escribes en español.
@@ -38,6 +38,8 @@ Cada acción lleva "op" y un campo "descr" (una frase corta, en lenguaje sencill
 - {"op":"set","path":"ruta del campo","value":valor,"descr":"..."}  (cambia un campo: colores, tema, logo, títulos, nombres de botones, meta.show_home…)
 
 Infografías: usa la casilla "Infografia" (kind: poster, medalla, personas, cien, pictograma, recorrido, escalera, embudo, versus, termometro, vaso, velocimetro, podio) cuando los datos se pueden contar de forma visual. En cada item el campo "icon" es opcional y debe ser UNO de estos nombres exactos (nunca emojis): {ICONOS}.
+
+Lienzo: la casilla "Lienzo" es un diagrama libre. Cada item lleva kind (forma, flecha, icono, texto, imagen, web) y posición en % del lienzo: x, y (esquina superior izquierda), w, h. Formas (shape): rect, redondeado, pastilla, circulo, rombo, hexagono, triangulo, estrella, cilindro, documento, nube, chevron. Las flechas usan x,y (inicio) y x2,y2 (final), con curve recta/curva/codo y head fin/ninguna/ambos. Deja separación entre elementos y que las flechas toquen los bordes de las formas que unen.
 
 Reglas:
 - Usa SOLO rutas del índice y los campos de los esquemas. Los índices cuentan desde 0 y las acciones se aplican en el orden en que las escribes (si agregas o quitas algo, los índices siguientes cambian).
