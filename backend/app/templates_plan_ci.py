@@ -74,10 +74,9 @@ PLAN_CI = {
                                 _it("Entérate útil", 95, suffix="%", icon="newspaper", color="orange"), _it("Formato atractivo", 97, suffix="%", icon="sparkle", color="purple")]),
                 {"type": "callout", "heading": "Ojo:", "text": "la medición de 2025 solo cubre los canales de ese año. Falta saber qué piensan los funcionarios de **Bitácora, la emisora, el bot y los productos de 2026**."},
                 {"type": "heading", "title": "Producción de enero a noviembre de 2026", "size": "mediano"},
-                _ig("poster", [_it("Boletines", 166, icon="newspaper", color="blue"), _it("Carrusel Intranet", 221, icon="browser", color="orange"), _it("Contenidos Bitácora", 86, icon="note-pencil", color="green"),
-                               _it("Cubrimientos audiovisuales", 85, icon="video-camera", color="purple"), _it("Videos editados", 152, icon="monitor-play", color="red"), _it("Piezas de capacitación", 112, icon="student", color="blue"),
-                               _it("Piezas gráficas", 77, icon="pen-nib", color="orange"), _it("Adaptaciones Intranet", 38, icon="desktop", color="green"), _it("Portadas Bitácora", 73, icon="folders", color="purple")]),
-                {"type": "callout", "heading": "Lectura:", "text": "el equipo **sí tiene capacidad de producir**. Lo que falta es planear, coordinar y distribuir mejor."}]},
+                _ig("poster", [_it("Boletines", 166, icon="newspaper", color="blue"), _it("Boletines digitales Entérate (estimado)", 129, icon="envelope-open", color="blue"), _it("Carrusel Intranet", 221, icon="browser", color="orange"), _it("Contenidos Bitácora", 86, icon="note-pencil", color="green"),
+                               _it("Ediciones de Bitácora", 9, icon="newspaper", color="orange"), _it("Cubrimientos audiovisuales", 85, icon="video-camera", color="purple"), _it("Videos editados", 152, icon="monitor-play", color="red"), _it("Piezas de capacitación", 112, icon="student", color="blue"),
+                               _it("Piezas gráficas", 77, icon="pen-nib", color="orange"), _it("Adaptaciones Intranet", 38, icon="desktop", color="green"), _it("Portadas Bitácora", 73, icon="folders", color="purple")])]},
             {"id": "ci-retos", "label": "Retos y líneas", "blocks": [
                 {"type": "heading", "title": "Cinco problemas", "kicker": "Retos 2027", "size": "mediano"},
                 {"type": "numbered_cards", "min_width": 220, "items": [
