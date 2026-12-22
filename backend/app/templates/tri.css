@@ -1,0 +1,42 @@
+/* Casillas interactivas «mapa_nodos» y «acordeon» (look Tricolor, sirven con cualquier identidad) */
+.mn{display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:900px){.mn{grid-template-columns:1fr}}
+.mn-mapa svg{width:100%;height:auto;display:block}
+.mn-ln{stroke:var(--c);stroke-width:2.4;opacity:.6;fill:none}
+.mn-nd{cursor:pointer;outline:none}
+.mn-nd .mn-b{fill:var(--card,#fff);stroke:var(--c);stroke-width:4;transition:fill .2s}
+.mn-nd .mn-ico{color:var(--ic);fill:var(--ic)}
+.mn-nd text{font:700 17px var(--sans,system-ui);fill:var(--head,#0C1633);text-anchor:middle;paint-order:stroke;stroke:var(--panel,#fff);stroke-width:6px;stroke-linejoin:round}
+.mn-nd:hover .mn-b,.mn-nd:focus-visible .mn-b,.mn-nd.on .mn-b{fill:var(--c)}
+.mn-nd:hover .mn-ico,.mn-nd:focus-visible .mn-ico,.mn-nd.on .mn-ico{fill:var(--ich);color:var(--ich)}
+.mn-halo{fill:var(--c);opacity:0;transition:opacity .2s}
+.mn-nd.on .mn-halo{opacity:.22}.mn-nd:focus-visible .mn-halo{opacity:.4}
+.mn-hub circle{fill:var(--head,#0C1633)}
+.mn-hub text{fill:var(--panel,#fff);font:800 16px var(--sans,system-ui);text-anchor:middle}
+.mn-pulse{fill:none!important;stroke:var(--head,#0C1633);stroke-width:2;opacity:.25;animation:mnpu 3.2s ease-out infinite}
+@keyframes mnpu{from{r:66;opacity:.35}to{r:118;opacity:0}}
+.mn-leg{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:8px;font-size:14px;color:var(--muted)}
+.mn-leg span{display:inline-flex;align-items:center;gap:8px}.mn-leg i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.mn-det{position:sticky;top:84px}
+.mn-d{display:none;background:var(--card,#fff);padding:26px 26px 30px;border-top:8px solid var(--c)}
+.mn-d.on{display:block}
+.mn-chip{display:inline-block;font:700 13px/1 var(--sans,system-ui);padding:7px 12px;border-radius:3px;background:var(--c);color:#fff}
+.mn-chip.y{color:#0C1633}
+.mn-d h3{font-size:clamp(26px,3vw,40px);margin:16px 0 10px;line-height:1.04}
+.mn-d p{color:var(--muted);font-size:17px}
+.mn-vacio{color:var(--muted);font-style:italic}
+.ac{border-top:2px solid var(--head)}
+.ac-it{border-bottom:1px solid var(--border)}
+.ac-it summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr 32px;gap:12px;align-items:center;padding:20px 0}
+.ac-num .ac-it summary{grid-template-columns:clamp(34px,5vw,64px) 1fr 32px}
+.ac-it summary::-webkit-details-marker{display:none}
+.ac-it summary:hover h3{color:var(--blue)}
+.ac-no{font:800 clamp(20px,2.6vw,32px)/1 var(--disp,var(--sans));color:var(--muted)}
+.ac-it[open] .ac-no{color:var(--red)}
+.ac-it h3{font-size:clamp(18px,2.3vw,28px);line-height:1.1;transition:color .2s;margin:0}
+.ac-pm{width:26px;height:26px;position:relative;justify-self:end}
+.ac-pm:before,.ac-pm:after{content:"";position:absolute;left:3px;right:3px;top:12px;height:3px;background:var(--head);transition:transform .25s}
+.ac-pm:after{transform:rotate(90deg)}.ac-it[open] .ac-pm:after{transform:rotate(0)}
+.ac-tx{padding:0 0 24px;max-width:70ch;color:var(--muted);font-size:17px}
+.ac-num .ac-tx{padding-left:clamp(34px,5vw,64px)}
+.ac-tx b{color:var(--head)}

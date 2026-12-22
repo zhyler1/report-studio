@@ -28,7 +28,7 @@ def col(c: str) -> str:
 
 
 def num(v: float, it=None) -> str:
-    n = int(v) if float(v).is_integer() else round(v, 1)
+    n = int(v) if float(v).is_integer() else round(v, 2)
     s = f"{n:,}".replace(",", "X").replace(".", ",").replace("X", ".") if isinstance(n, int) else str(n).replace(".", ",")
     return (it.prefix if it else "") + s + (it.suffix if it else "")
 
@@ -55,7 +55,7 @@ def r_poster(b) -> str:
         barra = (f'<div class="ig-bar"><i style="width:{pct(it):.1f}%"></i></div>' if it.total else "")
         cinta = f'<span class="ig-rib">{esc(it.extra)}</span>' if it.extra else ""
         cards += (f'<div class="ig-pos" data-r style="--c:{c};--i:{k + 1}"><div class="ig-top">{cinta}<span class="ig-ico">{ic(b, it, k, 54)}</span></div>'
-                  f'<div class="ig-body"><span class="ig-num">{esc(num(it.value, it))}</span><b class="ig-lb">{esc(it.label)}</b>'
+                  f'<div class="ig-body">{"" if (it.value == 0 and not it.total) else '<span class="ig-num">' + esc(num(it.value, it)) + '</span>'}<b class="ig-lb">{esc(it.label)}</b>'
                   f'{"<p>" + rich(it.text) + "</p>" if it.text else ""}{barra}</div></div>')
     return f'<div class="ig ig-poster">{cards}</div>{_cap(b)}'
 

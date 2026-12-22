@@ -36,6 +36,9 @@ FICHAS: dict[str, dict] = {
     "celeste": dict(n="Celeste limpio", d="Celeste suave, letra fina y filetes grises", fuentes=("montserrat", "publicsans"), acc="#7FBFD3", acc_t="#3A93AE", c2="#8CC8DB", c3="#5A6672",
                     ink="#5A6672", bg="#FFFFFF", panel="#FFFFFF", card="#F5F9FB", line="#DFE7EB", bgd="#33414B", paneld="#3C4C58", cardd="#455764", textd="#E9F1F5",
                     mayus=True, peso=300, espacio=".03em", banda="ambas", regla="fina", forma="plano", decor="", tam=1.0),
+    "tricolor": dict(n="Tricolor", d="Amarillo, azul y rojo de la bandera · letra ancha y pesada · título en franjas 2:1:1", fuentes=("anybody", "publicsans"), acc="#FCD116", acc_t="#7D6300", c2="#003893", c3="#CE1126",
+                     ink="#0C1633", bg="#F6F7F9", panel="#FFFFFF", card="#FFFFFF", line="#D8DDE8", bgd="#0C1633", paneld="#15224A", cardd="#1B2B5C", textd="#EEF1F8",
+                     mayus=False, peso=800, espacio="-.01em", banda="", regla="", forma="plano", decor="tricolor", tam=1.0),
 }
 
 
@@ -63,6 +66,12 @@ def _decor_mono(f: dict) -> str:
 
 
 HERO = {'arena': ('#6D6E71', '#FDB515'), 'monocromo': ('#0B0B0D', '#FFFFFF'), 'trio': ('#5C6370', '#7FD08A'), 'turquesa': ('#4A4F57', '#C5D93D'), 'violeta': ('#4B5679', '#72D1C5'), 'lila': ('#5B6474', '#E3B7EC'), 'petroleo': ('#053F55', '#8DD3F2'), 'corporativo': ('#0A6F9C', '#FFFFFF'), 'cian': ('#4E5560', '#7FE3F0'), 'celeste': ('#5A6672', '#BFE6F2')}   # id → (fondo de la tarjeta principal, color de resalte sobre fondos oscuros)
+
+HERO['tricolor'] = ('#003893', '#FCD116')
+
+
+def _decor_tricolor(f: dict) -> str:
+    return TRICOLOR_CSS
 
 
 def css(i: str) -> str:
@@ -188,4 +197,35 @@ def css(i: str) -> str:
         o.append(_decor_arena(f))
     elif f["decor"] == "mono":
         o.append(_decor_mono(f))
+    elif f["decor"] == "tricolor":
+        o.append(_decor_tricolor(f))
     return "\n".join(o) + "\n"
+
+
+# Tricolor: el título de cada sección es la bandera en franjas (amarillo el título, azul el subtítulo, rojo las cifras clave).
+TRICOLOR_CSS = """
+html[data-id=tricolor]{--blue:#003893;--red:#CE1126}
+html[data-id=tricolor] .ptitle{border:0;padding:0;margin:0 0 clamp(20px,3vw,34px);max-width:none}
+html[data-id=tricolor] .ptitle>div{display:grid;grid-template-columns:1fr;gap:0;max-width:none;width:100%}
+html[data-id=tricolor] .ptitle h2{background:#FCD116;color:#0C1633;margin:0;padding:clamp(22px,3.4vw,46px) clamp(18px,3vw,44px) clamp(18px,2.4vw,30px);font-stretch:118%;font-weight:800;line-height:.98;letter-spacing:-.015em;font-size:clamp(30px,4.6vw,68px);text-transform:none;text-wrap:balance}
+html[data-id=tricolor] .ptitle p{background:#003893;color:#fff;margin:0;padding:clamp(14px,1.8vw,22px) clamp(18px,3vw,44px);font-size:clamp(15px,1.5vw,19px);line-height:1.45;max-width:none}
+html[data-id=tricolor] .ptitle p:empty{display:none}
+html[data-id=tricolor] .ptitle .ptk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px clamp(20px,4vw,64px);background:#CE1126;color:#fff;padding:clamp(14px,1.8vw,22px) clamp(18px,3vw,44px);margin:0}
+html[data-id=tricolor] .ptitle .ptk .stat{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;color:#fff}
+html[data-id=tricolor] .ptitle .ptk .num{color:#fff!important;font-stretch:125%;font-size:clamp(28px,3.6vw,52px);line-height:1}
+html[data-id=tricolor] .ptitle .ptk .lbl{color:#fff!important;font-size:13px;text-transform:none;letter-spacing:0;font-weight:500;opacity:.95}
+html[data-id=tricolor] .ptitle>div:not(:has(.ptk)):after{content:"";display:block;height:10px;background:#CE1126}
+html[data-id=tricolor] .ptitle .ptico{display:none}
+html[data-id=tricolor] h1 span{color:#003893!important}
+html[data-id=tricolor][data-theme=dark] h1 span{color:#FCD116!important}
+html[data-id=tricolor] h1,html[data-id=tricolor] h2,html[data-id=tricolor] h3,html[data-id=tricolor] .num{font-stretch:118%}
+html[data-id=tricolor] .sec>h3.st{font-size:clamp(20px,2.2vw,28px);padding-top:12px;border-top:2px solid var(--head);margin-top:28px}
+html[data-id=tricolor] .card,html[data-id=tricolor] .step,html[data-id=tricolor] .tw{border-radius:3px}
+html[data-id=tricolor][data-theme=light] .card{border:0;border-top:5px solid #003893;box-shadow:none}
+html[data-id=tricolor][data-theme=light] .card:nth-child(3n+2){border-top-color:#FCD116}
+html[data-id=tricolor][data-theme=light] .card:nth-child(3n){border-top-color:#CE1126}
+html[data-id=tricolor] .tab.active{box-shadow:inset 0 -4px 0 var(--ia)}
+html[data-id=tricolor] .navbar:after{content:"";display:block;height:5px;background:linear-gradient(90deg,#FCD116 0 50%,#003893 50% 75%,#CE1126 75%)}
+html[data-id=tricolor] .bar i{background:#003893} html[data-id=tricolor] .bar{height:8px}
+html[data-id=tricolor] th{background:#0C1633;color:#fff}
+"""

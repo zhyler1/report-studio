@@ -10,13 +10,13 @@ import re
 from pydantic import TypeAdapter
 
 from . import ai_edit, iconos, ingest, llm
-from .schema import Block, Report, Slide, SlidesBlock, Theme
+from .schema import Block, Report, Section, Slide, SlidesBlock, Tab, Theme
 
 _BASE = None
 _SA = TypeAdapter(Slide)
 
 # casillas con las que se arman infografías y diapositivas; el resto se pide con «tipo» y la IA usa el esquema común
-TIPOS_INFO = ["StatGrid", "RingCard", "StatusList", "NumberedCards", "StepCards", "Chart", "Infografia", "Lienzo", "Workflow", "CardList", "Table", "Callout", "Heading", "TextBlock", "Gallery", "LinkCards"]
+TIPOS_INFO = ["StatGrid", "RingCard", "StatusList", "NumberedCards", "StepCards", "Chart", "Infografia", "Lienzo", "MapaNodos", "Acordeon", "Workflow", "CardList", "Table", "Callout", "Heading", "TextBlock", "Gallery", "LinkCards"]
 SLIDES = ["SlPortada", "SlContexto", "SlCronologia", "SlRecursos", "SlDimensiones", "SlFactores", "SlPresupuesto"]
 
 SISTEMA = """Eres el asistente de diseño de Report Studio, una herramienta para armar informes y presentaciones interactivas de una entidad pública colombiana. Escribes en español.
@@ -34,12 +34,19 @@ Cada acción lleva "op" y un campo "descr" (una frase corta, en lenguaje sencill
 - {"op":"replace_block","path":"ruta de la casilla","block":{...completa...},"descr":"..."}
 - {"op":"delete_block","path":"ruta de la casilla","descr":"..."}
 - {"op":"move_block","path":"ruta de la casilla","to":m,"descr":"..."}  (mueve dentro de su misma lista)
+- {"op":"add_section","at":número o null,"section":{"label":"texto de la pestaña","title":"...","subtitle":"...","intro_figura":"nombre de ícono","blocks":[...casillas...]},"descr":"..."}  (crea una sección nueva con sus casillas; el id se genera solo; at null = al final)
+- {"op":"add_tab","container":"sections.N.tabs","at":número o null,"tab":{"label":"...","blocks":[...casillas...]},"descr":"..."}  (agrega un botón dentro de una sección; esa sección no puede tener casillas sueltas a la vez: si las tiene, primero pásalas a un botón con replace/move o crea otra sección)
+- {"op":"move_nav","path":"sections.N","to":m,"descr":"..."}  (cambia el orden de las secciones)
 - {"op":"delete_nav","path":"ruta de la sección o pestaña (sections.1 o sections.1.tabs.0)","descr":"..."}  (quita ese botón con todo lo que tiene adentro)
 - {"op":"set","path":"ruta del campo","value":valor,"descr":"..."}  (cambia un campo: colores, tema, logo, títulos, nombres de botones, meta.show_home…)
 
 Infografías: usa la casilla "Infografia" (kind: poster, medalla, personas, cien, pictograma, recorrido, escalera, embudo, versus, termometro, vaso, velocimetro, podio) cuando los datos se pueden contar de forma visual. En cada item el campo "icon" es opcional y debe ser UNO de estos nombres exactos (nunca emojis): {ICONOS}.
 
+MapaNodos: {"type":"mapa_nodos","centro":"texto del centro","leyenda_azul":"...","leyenda_amarillo":"...","leyenda_rojo":"...","items":[{"nombre":"...","icono":"nombre de ícono","color":"blue|yellow|red","etiqueta":"Existe","texto":"detalle que se ve al tocar","punteada":false}]}. Va bien con 4 a 12 nodos. Acordeon: {"type":"acordeon","numerar":true,"abierto":0,"unico":true,"items":[{"titulo":"...","texto":"**Resultado esperado.** ..."}]}.
+
 Lienzo: la casilla "Lienzo" es un diagrama libre. Cada item lleva kind (forma, flecha, icono, texto, imagen, web) y posición en % del lienzo: x, y (esquina superior izquierda), w, h. Formas (shape): rect, redondeado, pastilla, circulo, rombo, hexagono, triangulo, estrella, cilindro, documento, nube, chevron. Las flechas usan x,y (inicio) y x2,y2 (final), con curve recta/curva/codo y head fin/ninguna/ambos. Deja separación entre elementos y que las flechas toquen los bordes de las formas que unen.
+
+Look Tricolor (la bandera en franjas): si piden «Tricolor», «con la bandera», «look de comunicaciones» o «como la landing», haz un "set" de meta.theme.identidad = "tricolor" (con meta.theme.layout = "clasico"). Con esa identidad el título de cada sección sale en franjas amarillo (título), azul (subtítulo) y rojo (las cifras de home.stats, si la sección las tiene), y la intro de cada sección es una red de puntos amarillos, azules y rojos que arma una figura. La figura sale sola según el grupo; para cambiarla pon sections.N.intro_figura con UN nombre exacto de ícono de la lista, y sections.N.intro_estilo = "foto" para volver a la intro de foto. Para armar una sección completa en este look: add_section con subtítulo corto, y casillas: "StatGrid" o "Infografia" para cifras, "Acordeon" para listas de ítems con su resultado o detalle, "MapaNodos" cuando hay un centro con varios canales, frentes o coordinaciones alrededor (cada nodo: nombre, icono, color blue=existe, yellow=se refuerza, red=nuevo, etiqueta y texto corto), "Workflow" o "StepCards" para plazos, "Table" para indicadores y su fuente. Texto corto: una idea por línea y nada de párrafos largos.
 
 Reglas:
 - Usa SOLO rutas del índice y los campos de los esquemas. Los índices cuentan desde 0 y las acciones se aplican en el orden en que las escribes (si agregas o quitas algo, los índices siguientes cambian).
@@ -104,10 +111,11 @@ def _tabs_lines(tabs: list, p: str, ind: str, out: list[str]):
 def indice(rep: dict) -> str:
     out = []
     th = (rep.get("meta") or {}).get("theme") or {}
-    out.append("Tema general: " + ", ".join(f"{k}={th.get(k)}" for k in ("look", "palette", "font", "layout", "cover") if k in th))
+    out.append("Tema general: " + ", ".join(f"{k}={th.get(k)}" for k in ("look", "palette", "font", "layout", "cover", "identidad", "intros_seccion") if k in th))
     out.append(f"Botón Inicio visible: {(rep.get('meta') or {}).get('show_home', True)}")
     for i, s in enumerate(rep.get("sections") or []):
-        out.append(f"sections.{i}  sección «{s.get('label')}» · {s.get('title')}  (casillas en sections.{i}.blocks)")
+        ex = "".join(f" {k}={s.get(k)}" for k in ("intro_estilo", "intro_figura") if s.get(k))
+        out.append(f"sections.{i}  sección «{s.get('label')}» · {s.get('title')} [id={s.get('id')}{ex}]  (casillas en sections.{i}.blocks)")
         _blocks_lines(s.get("blocks"), f"sections.{i}.blocks", "   ", out)
         _tabs_lines(s.get("tabs"), f"sections.{i}.tabs", "   ", out)
     return "\n".join(out)
@@ -147,6 +155,26 @@ def _bloque(b: dict) -> dict:
     if not ok:
         raise ValueError(iss[0] if iss else "casilla no válida")
     return ok[0]
+
+
+def _id_unico(base: str, usados: set) -> str:
+    import unicodedata
+    b = unicodedata.normalize("NFKD", str(base)).encode("ascii", "ignore").decode().lower()
+    b = re.sub(r"[^a-z0-9]+", "-", b).strip("-")[:30] or "seccion"
+    i, n = b, 2
+    while i in usados:
+        i, n = f"{b}-{n}", n + 1
+    return i
+
+
+def _tab_ok(t: dict, usados: set | None = None) -> dict:
+    """Valida un botón de sección (con sus casillas) y le da un id propio."""
+    t = dict(t)
+    if not t.get("label"):
+        raise ValueError("el botón necesita nombre")
+    t["id"] = _id_unico(t.get("id") or t["label"], usados or set())
+    t["blocks"] = [_bloque(b) for b in t.get("blocks") or []]
+    return Tab.model_validate(t).model_dump(mode="json", exclude_none=True)
 
 
 def _una(rep: dict, op: dict) -> None:
@@ -192,6 +220,34 @@ def _una(rep: dict, op: dict) -> None:
             del lst[i]
         else:
             b = lst.pop(i); lst.insert(max(0, min(int(op["to"]), len(lst))), b)
+    elif k == "add_section":
+        sec = dict(op.get("section") or {})
+        if not (sec.get("title") or sec.get("label")):
+            raise ValueError("la sección necesita título")
+        sec.setdefault("title", sec.get("label"))
+        sec.setdefault("label", str(sec.get("title"))[:40])
+        usados = {x.get("id") for x in rep.get("sections", [])}
+        sec["id"] = _id_unico(sec.get("id") or sec["label"], usados)
+        sec["blocks"] = [_bloque(b) for b in sec.get("blocks") or []]
+        sec["tabs"] = [_tab_ok(t) for t in sec.get("tabs") or []]
+        sec = Section.model_validate(sec).model_dump(mode="json", exclude_none=True)
+        lst = rep.setdefault("sections", [])
+        at = op.get("at")
+        lst.insert(len(lst) if at is None else max(0, min(int(at), len(lst))), sec)
+    elif k == "add_tab":
+        c = op.get("container", "")
+        if _bloqueada(rep, c):
+            raise ValueError("esa sección está bloqueada")
+        lst = _lista(rep, c)
+        t = _tab_ok(dict(op.get("tab") or {}), {x.get("id") for x in lst})
+        at = op.get("at")
+        lst.insert(len(lst) if at is None else max(0, min(int(at), len(lst))), t)
+    elif k == "move_nav":
+        p = op.get("path", ""); ps = p.split(".")
+        if ps[0] != "sections" or len(ps) != 2 or _bloqueada(rep, p):
+            raise ValueError("ese botón no se puede mover")
+        lst, i = _lista(rep, "sections"), int(ps[1])
+        x = lst.pop(i); lst.insert(max(0, min(int(op["to"]), len(lst))), x)
     elif k == "delete_nav":
         p = op.get("path", ""); ps = p.split(".")
         if ps[0] != "sections" or _bloqueada(rep, p):

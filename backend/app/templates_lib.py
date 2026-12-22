@@ -156,3 +156,5 @@ from .templates_modernas import MODERNAS  # noqa: E402
 BUILTIN += MODERNAS
 from .templates_slides import SLIDES_TPL  # noqa: E402
 BUILTIN += SLIDES_TPL
+from .templates_plan_ci import PLAN_CI  # noqa: E402
+BUILTIN.append(PLAN_CI)

@@ -17,11 +17,12 @@ from pathlib import Path
 from . import identidades_extra
 from .infografias import r_infografia
 from .lienzo import r_lienzo
+from .bloques_tri import r_acordeon, r_mapa_nodos
 from .identidades_extra import FICHAS as IDENT_EXTRA
 from .looks import FAM
 from .fotos import resolver as foto
 from .schema import (Activities, Agreement, Budget, CalendarBlock, CardList, Chart, Gallery, Grid, Group, PopupBlock, LinkCards, Media, MediaBlock,
-                     NoteList, NumberedCards, PlantCard, Plants, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, HtmlBlock, BannerBlock, SlidesBlock, Proposals, Report, Infografia, Lienzo, RingCard, RowList, Section, StatGrid, StatusList,
+                     NoteList, NumberedCards, PlantCard, Plants, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, HtmlBlock, BannerBlock, SlidesBlock, Proposals, Report, Infografia, Lienzo, MapaNodos, Acordeon, RingCard, RowList, Section, StatGrid, StatusList,
                      StepCards, Table, Workflow)
 
 SHELL = Path(__file__).parent / "templates" / "shell.html"
@@ -741,7 +742,7 @@ def r_grid(b: Grid, ctx: Ctx) -> str:
 R = {StatGrid: r_stat_grid, RowList: r_row_list, NoteList: r_note_list, CardList: r_card_list, RingCard: r_ring, StatusList: r_status_list,
      NumberedCards: r_numbered, StepCards: r_step_cards, LinkCards: r_link_cards, Gallery: r_gallery, Table: r_table, Plants: r_plants, PlantCard: r_plant_card, Callout: r_callout, Heading: r_heading, TextBlock: r_text, LinkBlock: r_link, AgendaBlock: r_agenda, HtmlBlock: r_html, BannerBlock: r_banner, SlidesBlock: r_slides,
      Workflow: r_workflow, Agreement: r_agreement, Activities: r_activities, Budget: r_budget, CalendarBlock: r_calendar,
-     Proposals: r_proposals, Chart: r_chart, Infografia: r_infografia, Lienzo: r_lienzo, MediaBlock: r_media, Grid: r_grid, Group: r_group, PopupBlock: r_popup}
+     Proposals: r_proposals, Chart: r_chart, Infografia: r_infografia, Lienzo: r_lienzo, MapaNodos: r_mapa_nodos, Acordeon: r_acordeon, MediaBlock: r_media, Grid: r_grid, Group: r_group, PopupBlock: r_popup}
 
 
 SPAN_W = {"1/2": "calc(50% - 10px)", "1/3": "calc(33.333% - 14px)", "2/3": "calc(66.666% - 7px)", "1/4": "calc(25% - 15px)", "3/4": "calc(75% - 5px)"}
@@ -900,6 +901,22 @@ def fondo_html(f) -> str:
 _FA = {"personal": "neuronal", "nomina": "malla", "bienestar": "ondas", "comunicacion": "pulsos", "historias": "lineas", "sst": "hexagonos"}   # animación de fondo propia de cada sección
 
 
+_FIGURA = {"personal": "identification-card", "nomina": "money", "bienestar": "heart", "comunicacion": "chat-circle-text", "historias": "folders", "sst": "shield-check"}   # figura de la intro de puntos de cada grupo
+
+
+def sint_puntos(s: Section, th, si_t: str) -> str:
+    """Atributos de la intro de puntos: estilo y figura (el ícono que arman los puntos)."""
+    if not si_t:
+        return ""
+    estilo = s.intro_estilo or ("puntos" if th.identidad == "tricolor" else "foto")
+    if estilo != "puntos":
+        return ""
+    nombre = s.intro_figura or _FIGURA.get(s.id, "sparkle")
+    from . import iconos
+    it = iconos.catalogo().get(nombre) or iconos.catalogo()["star"]
+    return f' data-sest="puntos" data-sfig="{attr(it["d"])}"'
+
+
 def r_section(s: Section, ctx: Ctx, si: int = 0) -> str:
     th = ctx.rep.meta.theme
     por_defecto = es_sup(th) and not s.fondo and (th.titulo_foto != "ninguna" or th.layout in _SKINS)   # foto de portada de revista en la página del título
@@ -908,7 +925,7 @@ def r_section(s: Section, ctx: Ctx, si: int = 0) -> str:
     sfoto = ""
     if si_t and s.intro_foto:
         sfoto = ' data-sfoto="none"' if s.intro_foto == "ninguna" else (f' data-sfoto="{attr(foto(s.intro_foto))}"' if foto(s.intro_foto) else "")
-    h = (f'<section class="panel{" has-bg" if (s.fondo or por_defecto) else ""}" id="p-{s.id}"{f" data-sint=" + chr(34) + si_t + chr(34) if si_t else ""}{sfoto} data-fa="{s.fondo_anim or _FA.get(s.id, "red")}">{fondo}'
+    h = (f'<section class="panel{" has-bg" if (s.fondo or por_defecto) else ""}" id="p-{s.id}"{f" data-sint=" + chr(34) + si_t + chr(34) if si_t else ""}{sfoto}{sint_puntos(s, th, si_t)} data-fa="{s.fondo_anim or _FA.get(s.id, "red")}">{fondo}'
          f'<div class="ptitle" data-r><div><h2 data-fp="sections.{si}.title">{esc(s.title)}</h2><p data-fp="sections.{si}.subtitle">{esc(s.subtitle)}</p>{ptk_html(s, ctx)}{izq_html(s, ctx, si)}</div></div>')
     if s.tabs:
         h += f'<div class="subnav" id="sn-{s.id}">' + "".join(
@@ -1159,7 +1176,8 @@ def _identidad_css(ident: str) -> str:
     ff = ""
     for fam, f in zip(("RS Display", "RS Cuerpo"), _FUENTES[ident]):
         b64 = base64.b64encode((fonts / f"{f}.woff2").read_bytes()).decode()
-        ff += f"@font-face{{font-family:'{fam}';src:url(data:font/woff2;base64,{b64}) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}}"
+        ancho = "font-stretch:50% 150%;" if f == "anybody" else ""   # Anybody tiene eje de ancho
+        ff += f"@font-face{{font-family:'{fam}';src:url(data:font/woff2;base64,{b64}) format('woff2');font-weight:100 900;{ancho}font-style:normal;font-display:swap}}"
     if ident in IDENT_EXTRA:
         return ff + identidades_extra.css(ident)
     return ff + (base / "identidad.css").read_text(encoding="utf-8")
@@ -1171,6 +1189,10 @@ def _has_banner(rep: Report) -> bool:
 
 def _has_info(rep: Report) -> bool:
     return any(not b.hidden and isinstance(b, Infografia) for s in rep.sections for b in _blocks(s))
+
+
+def _has_tri(rep: Report) -> bool:
+    return any(not b.hidden and isinstance(b, (MapaNodos, Acordeon)) for s in rep.sections for b in _blocks(s))
 
 
 def _has_lienzo(rep: Report) -> bool:
@@ -1360,6 +1382,9 @@ def render(rep: Report, edit: bool = False) -> str:
         out = out.replace("</head>", "<style>" + (SHELL.parent / "infografia.css").read_text(encoding="utf-8") + "</style></head>", 1)
     if _has_lienzo(rep):
         out = out.replace("</head>", "<style>" + (SHELL.parent / "lienzo.css").read_text(encoding="utf-8") + "</style></head>", 1)
+    if _has_tri(rep):
+        out = out.replace("</head>", "<style>" + (SHELL.parent / "tri.css").read_text(encoding="utf-8") + "</style></head>", 1)
+        out = out.replace("</body>", "<script>" + (SHELL.parent / "tri.js").read_text(encoding="utf-8").replace("</", "<\\/") + "</script></body>", 1)
     if _has_banner(rep):
         tpl = SHELL.parent
         out = out.replace("</head>", "<style>" + (tpl / "banner.css").read_text(encoding="utf-8") + "</style></head>", 1)

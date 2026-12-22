@@ -752,6 +752,40 @@ class Lienzo(BlockBase):
     caption: str = ""
 
 
+class NodoItem(BaseModel):
+    """Un nodo del mapa: un canal, un frente, una coordinación… que se conecta con el centro."""
+    nombre: str
+    icono: str = Field("", json_schema_extra={"x-iconos": True})
+    color: Literal["blue", "yellow", "red"] = "blue"   # azul, amarillo o rojo (la leyenda dice qué significa cada uno)
+    etiqueta: str = ""                  # chip del detalle (por ejemplo «Existe», «Nuevo»)
+    texto: Rich = ""                    # detalle que se ve al tocar el nodo
+    punteada: bool = False              # línea punteada hacia el centro (algo nuevo o pendiente)
+
+
+class MapaNodos(BlockBase):
+    """Mapa interactivo: un centro y nodos alrededor; al tocar un nodo se ve su detalle."""
+    type: Literal["mapa_nodos"] = "mapa_nodos"
+    centro: str = "Centro"
+    items: list[NodoItem] = []
+    leyenda_azul: str = ""
+    leyenda_amarillo: str = ""
+    leyenda_rojo: str = ""
+
+
+class AcordeonItem(BaseModel):
+    titulo: str
+    texto: Rich = ""
+
+
+class Acordeon(BlockBase):
+    """Lista de títulos que se abren para mostrar su detalle (por ejemplo líneas de acción con su resultado esperado)."""
+    type: Literal["acordeon"] = "acordeon"
+    items: list[AcordeonItem] = []
+    numerar: bool = True
+    abierto: int = Field(0, ge=-1)      # cuál viene abierto (0 = el primero, -1 = ninguno)
+    unico: bool = True                  # al abrir uno se cierra el anterior
+
+
 class SlidesBlock(BlockBase):
     """Presentación de diapositivas 16:9 con flechas, puntos y animaciones (la apariencia del «Modelo efr»). Cada diapositiva es de un tipo
     (portada, contexto, cronología, recursos, dimensiones, factores o presupuesto) y se edita por campos; se abre dentro de la página y también al imprimir/exportar."""
@@ -766,7 +800,7 @@ Block = Annotated[
     Union[
         StatGrid, RowList, NoteList, CardList, RingCard, StatusList, NumberedCards, StepCards,
         LinkCards, Gallery, Table, Plants, Workflow, Agreement, Activities, Budget,
-        CalendarBlock, Proposals, Chart, MediaBlock, Grid, Group, PlantCard, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, PopupBlock, HtmlBlock, BannerBlock, SlidesBlock, Infografia, Lienzo,
+        CalendarBlock, Proposals, Chart, MediaBlock, Grid, Group, PlantCard, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, PopupBlock, HtmlBlock, BannerBlock, SlidesBlock, Infografia, Lienzo, MapaNodos, Acordeon,
     ],
     Field(discriminator="type"),
 ]
@@ -840,6 +874,8 @@ class Section(Base):
     fondo: Optional[Fondo] = None   # foto y degradado de fondo de esta página
     intro_corta: Optional[bool] = None   # vacío = sí; animación corta de esta sección antes de mostrar la información
     fondo_anim: Optional[Literal["red", "neuronal", "malla", "ondas", "pulsos", "lineas", "hexagonos", "ninguna"]] = None   # animación de fondo de esta sección (vacío = la propia de la sección)
+    intro_estilo: Optional[Literal["foto", "puntos"]] = None   # estilo de la intro corta: «foto» (la de siempre) o «puntos» (red de puntos tricolor que arma una figura); vacío = «puntos» con la identidad Tricolor y «foto» en las demás
+    intro_figura: Optional[str] = None   # figura que arman los puntos: nombre de un ícono de la biblioteca (por ejemplo «heart», «coins», «shield-check»); vacío = la propia del grupo
     intro_foto: Optional[str] = None   # foto de la intro: enlace, archivo o «@palacio:clave»; «ninguna» = sin foto; vacío = la foto automática de la sección
     cifras_titulo: Optional[bool] = None   # Super ejecutivo: mostrar (o no, con false) las cifras clave de la sección bajo el título; vacío = mostrarlas
     home: Optional[HomeCard] = None
@@ -858,7 +894,7 @@ class Theme(Base):
     layout: Literal["clasico", "lateral", "editorial", "tablero", "continuo", "ejecutivo", "libro", "cartilla", "resumen", "trend", "superejecutivo", "superejecutivo2", "superejecutivo3", "superejecutivo4"] = "clasico"   # diseño completo: menú, disposición y densidad
     look: Literal["institucional", "aire", "vidrio", "audaz", "suave", "revista"] = "institucional"   # estilo de las casillas, títulos y fondo
     cover: Literal["foto", "clasica", "aurora", "ondas", "malla", "palacio", "pixeles"] = "foto"   # animación de portada; "foto" = la original
-    identidad: Literal["", "piedra", "moderno", "arena", "monocromo", "trio", "turquesa", "violeta", "lila", "petroleo", "corporativo", "cian", "celeste"] = ""   # identidad visual: forma, tipografía y adornos propios; vacío = la de siempre
+    identidad: Literal["", "piedra", "moderno", "arena", "monocromo", "trio", "turquesa", "violeta", "lila", "petroleo", "corporativo", "cian", "celeste", "tricolor"] = ""   # identidad visual: forma, tipografía y adornos propios; vacío = la de siempre
     palace_url: str = ""
     ancho: Literal["estandar", "amplio", "extra", "completo"] = "estandar"   # ancho del contenedor de la página
     intros_seccion: bool = True   # intros cortas (≈2 s) al abrir cada sección

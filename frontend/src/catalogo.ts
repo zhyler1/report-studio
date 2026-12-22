@@ -6,9 +6,21 @@ export type Elem = { id: string; cat: string; name: string; block: Json }
 
 const S = (t: string): Json => ({ type: t, ...STARTERS[t] })
 
-export const CATEGORIAS = ['Lienzo', 'Infografías', 'Cifras importantes', 'Destacados y títulos', 'Listas y pasos', 'Datos', 'Multimedia e interacción', 'Diseño', 'Gestión y Bienestar'] as const
+export const CATEGORIAS = ['Interactivos', 'Lienzo', 'Infografías', 'Cifras importantes', 'Destacados y títulos', 'Listas y pasos', 'Datos', 'Multimedia e interacción', 'Diseño', 'Gestión y Bienestar'] as const
 
 export const CATALOGO: Elem[] = [
+  // ── Interactivos (se tocan o se abren; se ven con cualquier identidad y mejor con Tricolor)
+  { id: 'mn-canales', cat: 'Interactivos', name: 'Mapa de nodos (centro y canales)', block: { type: 'mapa_nodos', centro: 'Información institucional', leyenda_azul: 'Existe', leyenda_amarillo: 'Se refuerza', leyenda_rojo: 'Nuevo', items: [
+    { nombre: 'Correo institucional', icono: 'envelope', color: 'blue', etiqueta: 'Existe', texto: 'Comunicaciones formales y mensajes con trazabilidad.' },
+    { nombre: 'Intranet', icono: 'browser', color: 'yellow', etiqueta: 'Se refuerza', texto: 'Principal espacio de consulta.' },
+    { nombre: 'Bitácora', icono: 'newspaper', color: 'yellow', etiqueta: 'Se refuerza', texto: 'Periódico digital con historias y entrevistas.' },
+    { nombre: 'Microsoft Teams', icono: 'video-camera', color: 'blue', etiqueta: 'Existe', texto: 'Reuniones y transmisiones en vivo.' },
+    { nombre: 'WhatsApp', icono: 'chat-circle-text', color: 'red', etiqueta: 'Nuevo', texto: 'Alertas y mensajes breves.', punteada: true },
+    { nombre: 'Pantallas', icono: 'monitor-play', color: 'red', etiqueta: 'Nuevo', texto: 'Contenido visual en puntos de circulación.', punteada: true }] } },
+  { id: 'ac-lineas', cat: 'Interactivos', name: 'Acordeón (título y resultado)', block: { type: 'acordeon', numerar: true, abierto: 0, unico: true, items: [
+    { titulo: 'Primera línea de acción', texto: '**Resultado esperado.** Escribe aquí el resultado.' },
+    { titulo: 'Segunda línea de acción', texto: '**Resultado esperado.** Escribe aquí el resultado.' },
+    { titulo: 'Tercera línea de acción', texto: '**Resultado esperado.** Escribe aquí el resultado.' }] } },
   // ── Lienzo libre (se mueve y redimensiona con el ratón en la vista previa)
   { id: 'lz-vacio', cat: 'Lienzo', name: 'Lienzo en blanco', block: { type: 'lienzo', ratio: '16:9', items: [{ kind: 'texto', x: 30, y: 42, w: 40, h: 14, text: 'Haz clic en la casilla y luego en este texto para editarlo', size: 110 }] } },
   { id: 'lz-flujo', cat: 'Lienzo', name: 'Diagrama de flujo', block: { type: 'lienzo', ratio: '16:9', items: [

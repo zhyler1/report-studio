@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, type Json } from './api'
 import { setAt } from './editLayer'
+import IconPicker from './IconPicker'
 
 const ANIMS: [string, string][] = [['', 'La propia de la sección'], ['red', 'Red de puntos'], ['neuronal', 'Red neuronal'], ['malla', 'Malla'], ['ondas', 'Ondas'], ['pulsos', 'Pulsos'], ['lineas', 'Líneas'], ['hexagonos', 'Hexágonos'], ['ninguna', 'Ninguna']]
 const FOTOS: [string, string][] = [['', 'Automática'], ['@palacio:fachada', 'Casa de Nariño · Fachada'], ['@palacio:costado', 'Costado'], ['@palacio:fronton', 'Frontón'], ['@palacio:columnas', 'Columnas'], ['@palacio:escalinata', 'Escalinata'], ['ninguna', 'Sin foto']]
@@ -13,7 +14,7 @@ export default function IntroPreview({ d, setD, si, onClose }: { d: Json; setD: 
   const sec = secs[idx] || conIntro[0]?.[0]; const k = secs.indexOf(sec)
   const th = d.meta.theme
   const [html, setHtml] = useState(''); const [n, setN] = useState(0); const [err, setErr] = useState('')
-  const firma = JSON.stringify([th.intros_seccion, sec?.intro_corta, sec?.intro_foto, sec?.fondo_anim, sec?.id, sec?.title, sec?.label, th.palette, th.primary])
+  const firma = JSON.stringify([th.intros_seccion, sec?.intro_corta, sec?.intro_foto, sec?.intro_estilo, sec?.intro_figura, th.identidad, sec?.fondo_anim, sec?.id, sec?.title, sec?.label, th.palette, th.primary])
   useEffect(() => {
     if (!sec) return
     let vivo = true; setErr('')
@@ -42,6 +43,8 @@ export default function IntroPreview({ d, setD, si, onClose }: { d: Json; setD: 
           <label>Sección<select value={k} onChange={e => setIdx(+e.target.value)}>{conIntro.map(([s, i]) => <option key={s.id} value={i}>{s.label}</option>)}</select></label>
           <label className="ip-chk"><input type="checkbox" checked={th.intros_seccion !== false} onChange={e => setD(setAt(d, 'meta.theme.intros_seccion', e.target.checked))} /> Mostrar intros en todo el informe</label>
           <label className="ip-chk"><input type="checkbox" checked={sec.intro_corta !== false} onChange={e => put('intro_corta', e.target.checked ? '' : false)} /> Intro en «{sec.label}»</label>
+          <label>Estilo de la intro<select value={sec.intro_estilo || ''} onChange={e => put('intro_estilo', e.target.value)}><option value="">Automático (puntos con Tricolor, foto en las demás)</option><option value="puntos">Red de puntos tricolor</option><option value="foto">Foto</option></select></label>
+          <label>Figura que arman los puntos<IconPicker value={sec.intro_figura || ''} set={v => put('intro_figura', v)} /></label>
           <label>Foto de la intro<select value={fotoLibre ? '__otra' : (sec.intro_foto || '')} onChange={e => put('intro_foto', e.target.value === '__otra' ? sec.intro_foto : e.target.value)}>{FOTOS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}{fotoLibre && <option value="__otra">Otra (enlace o foto subida)</option>}</select></label>
           <label>O pega un enlace<input type="text" placeholder="https://…" value={fotoLibre ? sec.intro_foto : ''} onChange={e => put('intro_foto', e.target.value.trim())} /></label>
           <label className="btn" style={{ textAlign: 'center', cursor: 'pointer' }}>📷 Subir foto del computador<input type="file" accept="image/*" hidden onChange={e => { sube(e.target.files?.[0]); e.target.value = '' }} /></label>
