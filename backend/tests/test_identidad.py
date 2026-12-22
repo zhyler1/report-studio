@@ -79,3 +79,8 @@ def test_identidades_de_plantilla(ident, modo):
     h = render(load(con(identidad=ident, default=modo))[0])
     assert f'data-id="{ident}"' in h and 'id="rs-identidad"' in h and f"html[data-id={ident}]" in h
     assert h.count("data:font/woff2;base64,") == 2
+
+
+def test_portada_pixeles():
+    h = render(load(con(cover="pixeles"))[0])
+    assert 'data-bg="pixeles"' in h and "var PXM=[" in h and 'class="pxcasa"' in h and "function pxDraw" in h

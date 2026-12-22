@@ -791,7 +791,7 @@ class Theme(Base):
     default: Literal["light", "dark"] = "light"
     layout: Literal["clasico", "lateral", "editorial", "tablero", "continuo", "ejecutivo", "libro", "cartilla", "resumen", "trend", "superejecutivo", "superejecutivo2", "superejecutivo3", "superejecutivo4"] = "clasico"   # diseño completo: menú, disposición y densidad
     look: Literal["institucional", "aire", "vidrio", "audaz", "suave", "revista"] = "institucional"   # estilo de las casillas, títulos y fondo
-    cover: Literal["foto", "clasica", "aurora", "ondas", "malla", "palacio"] = "foto"   # animación de portada; "foto" = la original
+    cover: Literal["foto", "clasica", "aurora", "ondas", "malla", "palacio", "pixeles"] = "foto"   # animación de portada; "foto" = la original
     identidad: Literal["", "piedra", "moderno", "arena", "monocromo", "trio", "turquesa", "violeta", "lila", "petroleo", "corporativo", "cian", "celeste"] = ""   # identidad visual: forma, tipografía y adornos propios; vacío = la de siempre
     palace_url: str = ""
     ancho: Literal["estandar", "amplio", "extra", "completo"] = "estandar"   # ancho del contenedor de la página
