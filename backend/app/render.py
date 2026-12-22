@@ -15,11 +15,12 @@ import re
 from pathlib import Path
 
 from . import identidades_extra
+from .infografias import r_infografia
 from .identidades_extra import FICHAS as IDENT_EXTRA
 from .looks import FAM
 from .fotos import resolver as foto
 from .schema import (Activities, Agreement, Budget, CalendarBlock, CardList, Chart, Gallery, Grid, Group, PopupBlock, LinkCards, Media, MediaBlock,
-                     NoteList, NumberedCards, PlantCard, Plants, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, HtmlBlock, BannerBlock, SlidesBlock, Proposals, Report, RingCard, RowList, Section, StatGrid, StatusList,
+                     NoteList, NumberedCards, PlantCard, Plants, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, HtmlBlock, BannerBlock, SlidesBlock, Proposals, Report, Infografia, RingCard, RowList, Section, StatGrid, StatusList,
                      StepCards, Table, Workflow)
 
 SHELL = Path(__file__).parent / "templates" / "shell.html"
@@ -739,7 +740,7 @@ def r_grid(b: Grid, ctx: Ctx) -> str:
 R = {StatGrid: r_stat_grid, RowList: r_row_list, NoteList: r_note_list, CardList: r_card_list, RingCard: r_ring, StatusList: r_status_list,
      NumberedCards: r_numbered, StepCards: r_step_cards, LinkCards: r_link_cards, Gallery: r_gallery, Table: r_table, Plants: r_plants, PlantCard: r_plant_card, Callout: r_callout, Heading: r_heading, TextBlock: r_text, LinkBlock: r_link, AgendaBlock: r_agenda, HtmlBlock: r_html, BannerBlock: r_banner, SlidesBlock: r_slides,
      Workflow: r_workflow, Agreement: r_agreement, Activities: r_activities, Budget: r_budget, CalendarBlock: r_calendar,
-     Proposals: r_proposals, Chart: r_chart, MediaBlock: r_media, Grid: r_grid, Group: r_group, PopupBlock: r_popup}
+     Proposals: r_proposals, Chart: r_chart, Infografia: r_infografia, MediaBlock: r_media, Grid: r_grid, Group: r_group, PopupBlock: r_popup}
 
 
 SPAN_W = {"1/2": "calc(50% - 10px)", "1/3": "calc(33.333% - 14px)", "2/3": "calc(66.666% - 7px)", "1/4": "calc(25% - 15px)", "3/4": "calc(75% - 5px)"}
@@ -1167,6 +1168,10 @@ def _has_banner(rep: Report) -> bool:
     return any(not b.hidden and isinstance(b, BannerBlock) for s in rep.sections for b in _blocks(s))
 
 
+def _has_info(rep: Report) -> bool:
+    return any(not b.hidden and isinstance(b, Infografia) for s in rep.sections for b in _blocks(s))
+
+
 def _has_chart(rep: Report) -> bool:
     return any(not b.hidden and (isinstance(b, Chart) or (isinstance(b, (RingCard, Agreement)) and b.viz != "ring")
                                  or (isinstance(b, (Plants, PlantCard)) and b.viz != "bars") or (isinstance(b, Budget) and b.viz != "donut"))
@@ -1346,6 +1351,8 @@ def render(rep: Report, edit: bool = False) -> str:
         tpl = SHELL.parent
         out = out.replace("</head>", "<style>" + (tpl / "popup.css").read_text(encoding="utf-8") + "</style></head>", 1)
         out = out.replace("</body>", "<script>" + (tpl / "popup.js").read_text(encoding="utf-8").replace("</", "<\\/") + "</script></body>", 1)
+    if _has_info(rep):
+        out = out.replace("</head>", "<style>" + (SHELL.parent / "infografia.css").read_text(encoding="utf-8") + "</style></head>", 1)
     if _has_banner(rep):
         tpl = SHELL.parent
         out = out.replace("</head>", "<style>" + (tpl / "banner.css").read_text(encoding="utf-8") + "</style></head>", 1)

@@ -1,3 +1,4 @@
+import IconPicker from './IconPicker'
 import { STARTERS } from './starters'
 import { ask } from './dialogs'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
@@ -114,6 +115,7 @@ export function Field({ k, schema, value, set, parent }: { k: string; schema: S;
 function Inner({ k, s, value, set, parent }: { k: string; s: S; value: any; set: (v: any) => void; parent?: any }) {
   if (s.enum) return <select value={value ?? s.enum[0]} onChange={e => set(e.target.value)}>{s.enum.map((o: string) => <option key={o} value={o}>{OPT[o] || o}</option>)}</select>
   if (s.anyOf) return <Text k={k} v={value} set={set} num />
+  if (s.type === 'string' && s['x-iconos']) return <IconPicker value={value ?? ''} set={set} />
   if (s.type === 'string') return (k === 'image' || k === 'palace_url') ? <FotoPalacio v={value} set={set} /> : (k === 'src' || k === 'poster') ? <Media v={value} set={set} /> : <Text k={k} v={value} set={set} />
   if (s.type === 'integer' || s.type === 'number') return <input type="number" step={s.type === 'integer' ? 1 : 'any'} value={value ?? 0} onChange={e => set(e.target.value === '' ? 0 : Number(e.target.value))} />
   if (s.type === 'array') return <ArrayField k={k} s={s} value={value ?? []} set={set} parent={parent} />

@@ -17,6 +17,7 @@ async function req(url: string, init?: RequestInit) {
 const J = (body: unknown): RequestInit => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
 
 export const api = {
+  iconos: (): Promise<Record<string, { c: string; k: string; d: string }>> => req('/api/iconos').then(r => r.json()),
   list: (): Promise<ReportRow[]> => req('/api/reports').then(r => r.json()),
   get: (id: number): Promise<{ id: number; title: string; version: number; data: Json }> => req(`/api/reports/${id}`).then(r => r.json()),
   fromStarter: (id: string) => req('/api/reports/from-starter/' + id, { method: 'POST' }).then(r => r.json()),

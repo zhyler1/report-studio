@@ -9,14 +9,14 @@ import re
 
 from pydantic import TypeAdapter
 
-from . import ai_edit, ingest, llm
+from . import ai_edit, iconos, ingest, llm
 from .schema import Block, Report, Slide, SlidesBlock, Theme
 
 _BASE = None
 _SA = TypeAdapter(Slide)
 
 # casillas con las que se arman infografías y diapositivas; el resto se pide con «tipo» y la IA usa el esquema común
-TIPOS_INFO = ["StatGrid", "RingCard", "StatusList", "NumberedCards", "StepCards", "Chart", "Workflow", "CardList", "Table", "Callout", "Heading", "TextBlock", "Gallery", "LinkCards"]
+TIPOS_INFO = ["StatGrid", "RingCard", "StatusList", "NumberedCards", "StepCards", "Chart", "Infografia", "Workflow", "CardList", "Table", "Callout", "Heading", "TextBlock", "Gallery", "LinkCards"]
 SLIDES = ["SlPortada", "SlContexto", "SlCronologia", "SlRecursos", "SlDimensiones", "SlFactores", "SlPresupuesto"]
 
 SISTEMA = """Eres el asistente de diseño de Report Studio, una herramienta para armar informes y presentaciones interactivas de una entidad pública colombiana. Escribes en español.
@@ -36,6 +36,8 @@ Cada acción lleva "op" y un campo "descr" (una frase corta, en lenguaje sencill
 - {"op":"move_block","path":"ruta de la casilla","to":m,"descr":"..."}  (mueve dentro de su misma lista)
 - {"op":"delete_nav","path":"ruta de la sección o pestaña (sections.1 o sections.1.tabs.0)","descr":"..."}  (quita ese botón con todo lo que tiene adentro)
 - {"op":"set","path":"ruta del campo","value":valor,"descr":"..."}  (cambia un campo: colores, tema, logo, títulos, nombres de botones, meta.show_home…)
+
+Infografías: usa la casilla "Infografia" (kind: poster, medalla, personas, cien, pictograma, recorrido, escalera, embudo, versus, termometro, vaso, velocimetro, podio) cuando los datos se pueden contar de forma visual. En cada item el campo "icon" es opcional y debe ser UNO de estos nombres exactos (nunca emojis): {ICONOS}.
 
 Reglas:
 - Usa SOLO rutas del índice y los campos de los esquemas. Los índices cuentan desde 0 y las acciones se aplican en el orden en que las escribes (si agregas o quitas algo, los índices siguientes cambian).
@@ -249,7 +251,7 @@ def componer(instruccion: str, report: dict, material: str = "", history: list[d
             + (f"\n\nConversación reciente:\n{previo}" if previo else "")
             + f"\n\nINSTRUCCIÓN: {instruccion.strip()[:3000]}")
     try:
-        data = ingest._json_from(llm.complete(SISTEMA, user, max_tokens=16000))
+        data = ingest._json_from(llm.complete(SISTEMA.replace("{ICONOS}", ", ".join(iconos.nombres())), user, max_tokens=16000))
     except ValueError:
         return {"engine": eng, "acciones": [], "resumen": "", "issues": ["La IA no devolvió un JSON válido; intenta de nuevo con otras palabras."]}
     crudas = data.get("acciones") if isinstance(data, dict) else None

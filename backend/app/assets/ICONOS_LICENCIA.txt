@@ -1,0 +1,2 @@
+Los íconos de assets/iconos.json provienen de Phosphor Icons (https://phosphoricons.com), © Phosphor Icons, licencia MIT.
+Se incluye una selección (224 íconos, variante «duotone») con palabras clave en español para la búsqueda.

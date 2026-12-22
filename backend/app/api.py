@@ -126,6 +126,15 @@ def _tpl_section(sec: dict) -> dict:
     return m.model_dump(mode="json", exclude_none=True, exclude={"id", "home"})
 
 
+@router.get("/iconos")
+def iconos_lista(q: str = ""):
+    """Librería de íconos de dos tonos: con `q` busca por nombre o palabras clave; sin `q` devuelve todo (nombre, categoría, palabras y dibujo)."""
+    from . import iconos
+    if q.strip():
+        return iconos.buscar(q, 60)
+    return iconos.catalogo()
+
+
 @router.get("/templates")
 def templates(user=Depends(guard), s: Store = Depends(get_store)):
     from .templates_lib import BUILTIN

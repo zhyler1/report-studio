@@ -686,6 +686,32 @@ class SlPresupuesto(Base):
 Slide = Annotated[Union[SlPortada, SlContexto, SlCronologia, SlRecursos, SlDimensiones, SlFactores, SlPresupuesto], Field(discriminator="type")]
 
 
+class InfoItem(Base):
+    label: str = ""
+    value: float = 0                 # cifra principal (porcentaje, conteo o cantidad, según el tipo)
+    total: float = 0                 # tope (0 = el propio del tipo: 100 en porcentajes) o, en pictogramas, cuánto vale cada ícono
+    text: Rich = ""
+    icon: str = Field("", json_schema_extra={"x-iconos": True})   # nombre de la librería de íconos (ver /api/iconos); vacío = el predeterminado del tipo
+    color: Color = "blue"
+    extra: str = ""                  # cinta, fecha, nombre o dato corto según el tipo
+    prefix: str = ""
+    suffix: str = ""
+
+
+InfoKind = Literal["poster", "medalla", "personas", "cien", "pictograma", "recorrido", "escalera", "embudo", "versus", "termometro", "vaso", "velocimetro", "podio"]
+
+
+class Infografia(BlockBase):
+    """Piezas visuales y lúdicas para cifras: tarjetas tipo póster, personas y proporciones, recorridos y comparativos."""
+    type: Literal["infografia"] = "infografia"
+    kind: InfoKind = "poster"
+    items: list[InfoItem] = []
+    icon: str = Field("", json_schema_extra={"x-iconos": True})   # ícono por defecto de todos los elementos
+    unit: str = ""
+    caption: str = ""
+    lower_is_better: bool = False    # «versus»: que baje es bueno (verde)
+
+
 class SlidesBlock(BlockBase):
     """Presentación de diapositivas 16:9 con flechas, puntos y animaciones (la apariencia del «Modelo efr»). Cada diapositiva es de un tipo
     (portada, contexto, cronología, recursos, dimensiones, factores o presupuesto) y se edita por campos; se abre dentro de la página y también al imprimir/exportar."""
@@ -700,7 +726,7 @@ Block = Annotated[
     Union[
         StatGrid, RowList, NoteList, CardList, RingCard, StatusList, NumberedCards, StepCards,
         LinkCards, Gallery, Table, Plants, Workflow, Agreement, Activities, Budget,
-        CalendarBlock, Proposals, Chart, MediaBlock, Grid, Group, PlantCard, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, PopupBlock, HtmlBlock, BannerBlock, SlidesBlock,
+        CalendarBlock, Proposals, Chart, MediaBlock, Grid, Group, PlantCard, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, PopupBlock, HtmlBlock, BannerBlock, SlidesBlock, Infografia,
     ],
     Field(discriminator="type"),
 ]
