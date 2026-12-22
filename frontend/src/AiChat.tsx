@@ -6,6 +6,8 @@ import { AiSeccion, AiInforme, Material } from './AiCrear'
 
 type Msg = { id: number; role: 'user' | 'ai'; text: string; block?: Json; path?: string; estado?: 'pendiente' | 'aplicada' | 'descartada'; aviso?: string[] }
 let N = 0
+const VOZ_CASILLA = 'Redáctala con la voz de la landing: primero el hecho o el resultado, frases cortas, títulos que nombran el contenido. No cambies cifras, fechas ni nombres.'
+const VOZ_DISENAR = 'Reescribe los textos de la sección «…» con la voz de la landing: primero el hecho o el resultado, frases cortas, títulos que nombran el contenido, cada ítem dice qué resulta. No cambies cifras, fechas, nombres ni la estructura.'
 const IDEAS = ['Hazla más corta y clara', 'Ponle un fondo suave del color del tema', 'Pasa el texto a un tono más formal', 'Resalta en rojo las cifras importantes']
 
 /** Chat de IA: propone el cambio de la casilla elegida; se ve en una miniatura y se acepta o se descarta. Nada cambia sin tu «Aplicar». */
@@ -46,6 +48,7 @@ function EditaCasilla({ d, sel, apply, goAjustes, w = 250 }: { d: Json; sel: str
     <div className="aic-ctx">{b ? <>Casilla elegida: <b>{quien}</b></> : 'Haz clic en una casilla de la página para pedirle un cambio.'}</div>
     <div className="aic-log">
       {!msgs.length && <div className="aic-ideas"><p className="mut">Dile a la IA qué cambiar de la casilla. Te muestra la propuesta y tú decides.</p>
+        {b && <button className="aic-voz" onClick={() => enviar(VOZ_CASILLA)}>Redactar con la voz de la landing</button>}
         {b && IDEAS.map(i => <button key={i} onClick={() => enviar(i)}>{i}</button>)}
         <button className="aic-cfg" onClick={goAjustes}>Elegir el motor de IA…</button></div>}
       {msgs.map(m => <div key={m.id} className={'aic-m ' + m.role}>
@@ -161,7 +164,7 @@ function Disena({ d, replaceAll, goAjustes }: { d: Json; replaceAll?: (rep: Json
     </div>
     {refs.length > 0 && <div className="mut">La IA imita la estructura y el orden de la imagen; los textos salen de lo que escribas o pegues.</div>}
     <Material text={mat} setText={setMat} nota="Datos o texto de apoyo (opcional): pega una tabla aquí…" />
-    {!acc && !hecho && <div className="aic-ideas">{IDEAS_D.map(i => <button key={i} disabled={!!busy} onClick={() => { setTxt(i) }}>{i}</button>)}</div>}
+    {!acc && !hecho && <div className="aic-ideas"><button className="aic-voz" disabled={!!busy} onClick={() => setTxt(VOZ_DISENAR)}>Redactar con la voz de la landing</button>{IDEAS_D.map(i => <button key={i} disabled={!!busy} onClick={() => { setTxt(i) }}>{i}</button>)}</div>}
     <div className="aic-act"><button className="pri" disabled={!!busy || !txt.trim()} onClick={() => pedir()}>{busy || 'Proponer cambios'}</button><button onClick={goAjustes}>Motor de IA…</button></div>
     {hecho && <div className="mut">{hecho}</div>}
     {resumen && acc && acc.length > 0 && <div>{resumen}</div>}

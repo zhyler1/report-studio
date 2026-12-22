@@ -406,3 +406,4 @@ input,select,textarea,.els-q{background:var(--t-soft);color:var(--t-ink);border-
 .aic-ref button{position:absolute;top:2px;right:2px;width:22px;height:22px;padding:0;border-radius:50%;line-height:1;font-size:14px}
 .aic-refadd{display:inline-flex;align-items:center;padding:7px 10px;border:1px dashed var(--t-acc,#003893);color:var(--t-acc,#003893);border-radius:10px;font-size:12.5px;cursor:pointer}
 .aic-refadd:focus-within,.aic-refadd:hover{background:var(--t-acc-soft,#eef2fb)}
+.aic-ideas .aic-voz{border-color:var(--t-acc,#003893);color:var(--t-acc,#003893);font-weight:600}
