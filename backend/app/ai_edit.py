@@ -6,6 +6,8 @@ import re
 
 from . import ingest, llm
 
+from .voz import VOZ
+
 SISTEMA = """Eres el asistente de edición de Report Studio, una herramienta para armar informes interactivos de una entidad pública colombiana. Escribes en español.
 Recibes UNA casilla en JSON y una instrucción del usuario. Devuelves la casilla ya cambiada.
 
@@ -74,7 +76,7 @@ def edit_block(instruction: str, block: dict, history: list[dict] | None = None)
     user = (f"Esquema de esta casilla (JSON Schema resumido):\n{compact_schema(cls)}\n\n"
             + (f"Conversación reciente:\n{previo}\n" if previo else "")
             + f"CASILLA ACTUAL:\n{json.dumps(block, ensure_ascii=False)}\n\nINSTRUCCIÓN: {instruction.strip()[:2000]}")
-    raw = llm.complete(SISTEMA, user, max_tokens=8000)
+    raw = llm.complete(SISTEMA + "\n\n" + VOZ, user, max_tokens=8000)
     try:
         data = ingest._json_from(raw)
     except ValueError:

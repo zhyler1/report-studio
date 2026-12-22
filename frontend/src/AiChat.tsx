@@ -107,6 +107,18 @@ function Corrige({ d, applyMany, goAjustes }: { d: Json; applyMany: (e: { path: 
 }
 
 type Accion = { op: Json; descr: string; lugar: string }
+type Ref = { media_type: string; data: string; url: string }
+/** Reduce la imagen en el navegador (lado mayor 1568 px, JPEG) para que pese poco al enviarla a la IA. */
+async function reducir(f: File): Promise<Ref> {
+  const url = URL.createObjectURL(f)
+  const img = await new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('No pude abrir esa imagen')); i.src = url })
+  const k = Math.min(1, 1568 / Math.max(img.width, img.height))
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k)
+  const g = c.getContext('2d')!; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height)
+  const data = c.toDataURL('image/jpeg', 0.85).split(',')[1]
+  return { media_type: 'image/jpeg', data, url }
+}
+
 const IDEAS_D = ['Crea una diapositiva con esta tabla', 'Arma una infografía con estas cifras', 'Cambia el tema de la presentación a claro', 'Quita la diapositiva 4', 'Agrega una cronología con estas fechas']
 
 /** Diseñar con IA: crea, cambia, mueve o quita diapositivas y casillas de TODO el informe (infografías incluidas) y cambia el diseño. Ves cada acción y eliges cuáles aplicar; un solo «Deshacer» las revierte. */
@@ -115,11 +127,17 @@ function Disena({ d, replaceAll, goAjustes }: { d: Json; replaceAll?: (rep: Json
   const [acc, setAcc] = useState<Accion[] | null>(null); const [marca, setMarca] = useState<boolean[]>([])
   const [resumen, setResumen] = useState(''); const [avisos, setAvisos] = useState<string[]>([]); const [hecho, setHecho] = useState('')
   const [hist, setHist] = useState<{ role: string; text: string }[]>([])
+  const [refs, setRefs] = useState<Ref[]>([])
+  const agregar = async (fs: FileList | File[] | null) => {
+    const l = Array.from(fs || []).filter(f => f.type.startsWith('image/')).slice(0, 3 - refs.length)
+    if (!l.length) return
+    try { const n = await Promise.all(l.map(reducir)); setRefs(r => [...r, ...n].slice(0, 3)) } catch (e: any) { setAvisos(['⚠ ' + (e?.message || 'No pude leer la imagen')]) }
+  }
   const pedir = async (t0?: string) => {
     const t = (t0 ?? txt).trim(); if (!t || busy) return
     setBusy('Pensando…'); setAcc(null); setAvisos([]); setHecho('')
     try {
-      const r = await api.aiCompose(t, d, mat, hist)
+      const r = await api.aiCompose(t, d, mat, hist, refs.map(({ media_type, data }) => ({ media_type, data })))
       setAcc(r.acciones); setMarca(r.acciones.map(() => true)); setResumen(r.resumen); setAvisos(r.issues)
       setHist(h => [...h, { role: 'user', text: t }, { role: 'assistant', text: r.resumen || r.acciones.map(a => a.descr).join('; ') }].slice(-8))
     } catch (e: any) { setAvisos(['⚠ ' + (e?.message || 'No hubo respuesta de la IA')]) } finally { setBusy('') }
@@ -135,7 +153,13 @@ function Disena({ d, replaceAll, goAjustes }: { d: Json; replaceAll?: (rep: Json
   }
   return <div className="aic-fix">
     <p className="mut">Dile qué crear o cambiar en cualquier parte del informe: diapositivas, cifras, cronologías, gráficos, tarjetas, el tema o el logo. Si hay datos, pégalos o sube el documento.</p>
-    <textarea rows={4} value={txt} disabled={!!busy} placeholder="Ej.: «Con esta tabla crea una diapositiva de presupuesto después de la de factores»" onChange={e => setTxt(e.target.value)} />
+    <textarea rows={4} value={txt} disabled={!!busy} placeholder="Ej.: «Con esta tabla crea una diapositiva de presupuesto después de la de factores»" onChange={e => setTxt(e.target.value)}
+      onPaste={e => { const fs = Array.from(e.clipboardData.files).filter(f => f.type.startsWith('image/')); if (fs.length) { e.preventDefault(); agregar(fs) } }} />
+    <div className="aic-refs">
+      {refs.map((r, i) => <span key={i} className="aic-ref"><img src={r.url} alt={'Imagen de referencia ' + (i + 1)} /><button title="Quitar" aria-label="Quitar imagen" onClick={() => setRefs(x => x.filter((_, j) => j !== i))}>×</button></span>)}
+      {refs.length < 3 && <label className="aic-refadd"><input type="file" accept="image/*" multiple hidden disabled={!!busy} onChange={e => { agregar(e.target.files); e.target.value = '' }} />+ Imagen de referencia</label>}
+    </div>
+    {refs.length > 0 && <div className="mut">La IA imita la estructura y el orden de la imagen; los textos salen de lo que escribas o pegues.</div>}
     <Material text={mat} setText={setMat} nota="Datos o texto de apoyo (opcional): pega una tabla aquí…" />
     {!acc && !hecho && <div className="aic-ideas">{IDEAS_D.map(i => <button key={i} disabled={!!busy} onClick={() => { setTxt(i) }}>{i}</button>)}</div>}
     <div className="aic-act"><button className="pri" disabled={!!busy || !txt.trim()} onClick={() => pedir()}>{busy || 'Proponer cambios'}</button><button onClick={goAjustes}>Motor de IA…</button></div>

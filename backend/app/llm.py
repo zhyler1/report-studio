@@ -102,14 +102,17 @@ def engine() -> str | None:
     return None
 
 
-def complete(system: str, user: str, max_tokens: int = 16000) -> str:   # holgado: un documento completo en casillas es largo y, si se corta, el JSON queda inválido
+def complete(system: str, user: str, max_tokens: int = 16000, images: list[dict] | None = None) -> str:   # holgado: un documento completo en casillas es largo y, si se corta, el JSON queda inválido
     e = engine()
+    imgs = [i for i in (images or []) if i.get("data")][:3]   # {media_type, data(base64)}
     if e == "anthropic":
+        contenido = ([{"type": "image", "source": {"type": "base64", "media_type": i.get("media_type") or "image/jpeg", "data": i["data"]}} for i in imgs]
+                     + [{"type": "text", "text": user}]) if imgs else user
         r = httpx.post(
             "https://api.anthropic.com/v1/messages",
             headers={"x-api-key": api_key()[0], "anthropic-version": "2023-06-01", "content-type": "application/json"},
             json={"model": model_name(), "max_tokens": max_tokens, "system": system,
-                  "messages": [{"role": "user", "content": user}]},
+                  "messages": [{"role": "user", "content": contenido}]},
             timeout=600)
         r.raise_for_status()
         j = r.json()
@@ -121,7 +124,7 @@ def complete(system: str, user: str, max_tokens: int = 16000) -> str:   # holgad
         url = c["url"] or "http://localhost:11434"
         r = httpx.post(f"{url}/api/chat", json={
             "model": c["model"], "stream": False, "format": "json",
-            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user, **({"images": [i["data"] for i in imgs]} if imgs else {})}],
             "options": {"num_ctx": 32768, "temperature": 0.1}}, timeout=600)
         r.raise_for_status()
         return r.json()["message"]["content"]
@@ -130,7 +133,8 @@ def complete(system: str, user: str, max_tokens: int = 16000) -> str:   # holgad
         r = httpx.post(f"{c['url']}/chat/completions",
                        headers={"Authorization": f"Bearer {c['key']}", "content-type": "application/json"},
                        json={"model": c["model"], "max_tokens": max_tokens,
-                             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
+                             "messages": [{"role": "system", "content": system}, {"role": "user", "content": (
+                                 [{"type": "text", "text": user}] + [{"type": "image_url", "image_url": {"url": f"data:{i.get('media_type') or 'image/jpeg'};base64,{i['data']}"}} for i in imgs]) if imgs else user}]},
                        timeout=600)
         r.raise_for_status()
         j = r.json()["choices"][0]

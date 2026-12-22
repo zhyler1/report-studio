@@ -682,6 +682,7 @@ class AiComposeBody(BaseModel):
     report: dict
     material: str = ""
     history: list[dict] = []
+    imagenes: list[dict] = []   # [{media_type, data(base64)}], hasta 3; el navegador las reduce antes de enviar
 
 
 @router.post("/ai/compose")
@@ -690,8 +691,14 @@ def ai_compose(body: AiComposeBody, user=Depends(guard)):
     if not body.instruction.strip():
         raise HTTPException(422, "Escribe qué quieres crear o cambiar")
     from . import ai_compose as ac
+    imgs = []
+    for i in body.imagenes[:3]:
+        mt, dt = str(i.get("media_type") or ""), str(i.get("data") or "")
+        if mt not in ("image/jpeg", "image/png", "image/webp", "image/gif") or not dt or len(dt) > 7_000_000:
+            raise HTTPException(422, "La imagen de referencia debe ser JPG, PNG, WebP o GIF y pesar menos de 5 MB")
+        imgs.append({"media_type": mt, "data": dt})
     try:
-        return ac.componer(body.instruction, body.report, body.material, body.history)
+        return ac.componer(body.instruction, body.report, body.material, body.history, imgs)
     except Exception as e:
         msg = str(e)
         for sec in (llm.api_key()[0], llm.openai_cfg()["key"]):

@@ -10,6 +10,8 @@ import re
 from pydantic import TypeAdapter
 
 from . import ai_edit, iconos, ingest, llm
+from . import skills as _skills
+from .voz import VOZ
 from .schema import Block, Report, Section, Slide, SlidesBlock, Tab, Theme
 
 _BASE = None
@@ -295,7 +297,11 @@ def _lugar(rep: dict, op: dict) -> str:
         return ""
 
 
-def componer(instruccion: str, report: dict, material: str = "", history: list[dict] | None = None) -> dict:
+REF_IMG = """IMAGEN DE REFERENCIA: el usuario adjuntó una o más imágenes (un diseño, una lámina, una captura). Úsalas como guía de forma: cuántas secciones o bloques tiene, cómo se jerarquiza (título, cifras, listas, mapa, cronología), qué tipo de casilla encaja en cada zona (StatGrid, Acordeon, MapaNodos, Workflow, Table, Infografia, Lienzo…), el orden de lectura, el ritmo de color y el peso visual. Con eso arma las acciones con las casillas que existen.
+No copies textos, logos, marcas ni personas de la imagen, y no inventes datos a partir de ella: el contenido sale del material y de la instrucción. Si algo de la imagen no se puede hacer con las casillas disponibles, dilo en «dudas»."""
+
+
+def componer(instruccion: str, report: dict, material: str = "", history: list[dict] | None = None, imagenes: list[dict] | None = None) -> dict:
     eng = llm.engine()
     if not eng:
         return {"engine": None, "acciones": [], "resumen": "", "issues": ["No hay un motor de IA configurado: en Publicar → Motor de IA elige uno."]}
@@ -308,8 +314,12 @@ def componer(instruccion: str, report: dict, material: str = "", history: list[d
             + (f"\n\nMATERIAL DEL USUARIO:\n{material.strip()[:60000]}" if material.strip() else "")
             + (f"\n\nConversación reciente:\n{previo}" if previo else "")
             + f"\n\nINSTRUCCIÓN: {instruccion.strip()[:3000]}")
+    extra, usadas = _skills.prompt(instruccion, material)
+    imgs = [i for i in (imagenes or []) if isinstance(i, dict) and i.get("data")][:3]
+    if imgs:
+        extra = (extra + "\n\n" if extra else "") + REF_IMG
     try:
-        data = ingest._json_from(llm.complete(SISTEMA.replace("{ICONOS}", ", ".join(iconos.nombres())), user, max_tokens=16000))
+        data = ingest._json_from(llm.complete((SISTEMA + "\n\n" + VOZ + ("\n\n" + extra if extra else "")).replace("{ICONOS}", ", ".join(iconos.nombres())), user, max_tokens=16000, **({"images": imgs} if imgs else {})))
     except ValueError:
         return {"engine": eng, "acciones": [], "resumen": "", "issues": ["La IA no devolvió un JSON válido; intenta de nuevo con otras palabras."]}
     crudas = data.get("acciones") if isinstance(data, dict) else None
@@ -329,4 +339,4 @@ def componer(instruccion: str, report: dict, material: str = "", history: list[d
             iss.append(x.strip()[:240])
     if not acc and not iss:
         iss.append("La IA no encontró nada que hacer con esa instrucción.")
-    return {"engine": eng, "acciones": acc, "resumen": re.sub(r"\s+", " ", str(data.get("resumen") or "")).strip()[:300], "issues": iss}
+    return {"engine": eng, "acciones": acc, "resumen": re.sub(r"\s+", " ", str(data.get("resumen") or "")).strip()[:300], "issues": iss, "skills": usadas}
