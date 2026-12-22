@@ -13,8 +13,8 @@ def _ig(kind, items, **k):
 
 
 def _mapa() -> dict:
-    """Los 11 canales alrededor de un centro; el color dice si el canal existe, se refuerza o es nuevo."""
-    canales = [("Correo", "envelope", "azul"), ("Intranet", "browser", "naranja"), ("Bitácora", "newspaper", "naranja"), ("Emisora digital", "microphone", "naranja"),
+    """Los 12 canales alrededor de un centro; el color dice si el canal existe, se refuerza o es nuevo."""
+    canales = [("Correo", "envelope", "azul"), ("Intranet", "browser", "naranja"), ("Bitácora", "newspaper", "naranja"), ("Boletín digital Entérate", "envelope-open", "azul"), ("Emisora digital", "microphone", "naranja"),
                ("Bot interno", "robot", "naranja"), ("Teams", "video-camera", "azul"), ("Carteleras físicas", "push-pin", "azul"), ("Recorridos", "person-simple-walk", "naranja"),
                ("WhatsApp", "chat-circle-text", "verde"), ("Red social interna", "chats-circle", "verde"), ("Carteleras digitales y pantallas", "monitor-play", "verde")]
     col = {"azul": "blue", "naranja": "orange", "verde": "green"}
