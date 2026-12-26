@@ -73,7 +73,22 @@ def edit_block(instruction: str, block: dict, history: list[dict] | None = None)
         t = str(h.get("text") or "")[:400]
         if t:
             previo += ("Usuario: " if h.get("role") == "user" else "Asistente: ") + t + "\n"
-    user = (f"Esquema de esta casilla (JSON Schema resumido):\n{compact_schema(cls)}\n\n"
+    extra = ""
+    if block.get("type") == "slides":   # las diapositivas hijas no se repiten en el esquema de la casilla: se agrega el de cada tipo que usa
+        vistos: list[str] = []
+        for sl in block.get("slides") or []:
+            t = sl.get("type") if isinstance(sl, dict) else None
+            if t and t not in vistos and len(vistos) < 4:
+                vistos.append(t)
+                try:
+                    from pydantic import TypeAdapter
+                    from .schema import Slide
+                    extra += f"\nEsquema de las diapositivas de tipo «{t}»:\n{compact_schema(type(TypeAdapter(Slide).validate_python(sl)), 6000)}\n"
+                except Exception:
+                    pass
+        if block.get("solo"):
+            extra += "\nEsta casilla es UNA pieza suelta dentro de una página (solo=true, una sola diapositiva): cambia el contenido dentro de «slides[0]»; no agregues diapositivas. En un tipo «diseno», las «zonas» se llenan en orden según la «disposicion» y cada zona elige su «tipo» (texto, cifra, lista, tarjeta, cita, imagen, barras, pasos, grafico, semaforo).\n"
+    user = (f"Esquema de esta casilla (JSON Schema resumido):\n{compact_schema(cls)}\n{extra}\n"
             + (f"Conversación reciente:\n{previo}\n" if previo else "")
             + f"CASILLA ACTUAL:\n{json.dumps(block, ensure_ascii=False)}\n\nINSTRUCCIÓN: {instruction.strip()[:2000]}")
     raw = llm.complete(SISTEMA + "\n\n" + VOZ, user, max_tokens=8000)
@@ -247,3 +262,69 @@ def fix_report(instruction: str, report: dict) -> dict:
     if not ok and not iss:
         iss.append("La IA no encontró nada que cambiar con esa instrucción.")
     return {"engine": eng, "cambios": ok, "resumen": re.sub(r"\s+", " ", str(data.get("resumen") or "")).strip()[:300], "issues": iss}
+
+
+# ── Organizar texto plano en piezas Tricolor: varias propuestas para comparar ──
+SISTEMA_PROP = """Eres el asistente de Report Studio (informes de una entidad pública colombiana). Escribes en español.
+Recibes un texto plano con información de un área y devuelves VARIAS propuestas de cómo organizarlo en piezas visuales Tricolor. El usuario las comparará con un desplegable, así que cada propuesta debe ser una organización realmente distinta (otra cantidad de piezas, otra disposición, otros tipos de zona), no un cambio de palabras.
+
+Responde SOLO con JSON: {"propuestas":[{"nombre":"2 a 4 palabras que describan el enfoque","piezas":[{"title":"título de la pieza","kicker":"rótulo corto opcional","disposicion":"una de las disposiciones","zonas":[{"tipo":"texto|cifra|lista|tarjeta|cita|barras|pasos","fondo":"tarjeta|plano|azul|amarillo|rojo|tinta","titulo":"...","texto":"...","valor":0,"sufijo":"%","items":["..."],"icon":"nombre de icono"}]}]}]}
+Reglas:
+- Cada pieza es una diapositiva de tipo «diseno». Las zonas se llenan en orden z1..zN de la disposición elegida; no pongas más zonas de las que tiene la disposición y llena todas.
+- Usa SOLO datos del texto. No inventes cifras, nombres, fechas ni porcentajes. Lo que no esté en el texto no se escribe. Si un dato numérico no está, usa otro tipo de zona.
+- «cifra» lleva «valor» (número) y «sufijo» (%, días, etc.) solo si el texto los trae; «lista» y «pasos» llevan «items»; «tarjeta» y «texto» llevan «texto»; «barras» lleva «puntos» [{"label":"...","valor":n}] solo con números del texto.
+- Textos cortos: títulos de máximo 8 palabras, zonas de máximo 25 palabras. Cada propuesta cubre toda la información importante del texto.
+- Varía entre propuestas: por ejemplo una con una sola pieza resumen, otra con cifras destacadas y detalle, otra en varias piezas por tema."""
+
+
+def proponer(texto: str, titulo: str = "", n: int = 3) -> dict:
+    """Devuelve `propuestas`: [{nombre, bloques}] con casillas «slides» Tricolor sueltas ya validadas, para que el editor las compare con un desplegable."""
+    from .slides import DISENOS
+    eng = llm.engine()
+    if not eng:
+        return {"engine": None, "propuestas": [], "issues": ["No hay un motor de IA configurado: en Publicar → Motor de IA elige uno."]}
+    n = max(2, min(4, int(n or 3)))
+    try:
+        from .schema import SlDiseno
+        esq = compact_schema(SlDiseno, 7000)
+    except Exception:
+        esq = ""
+    disp = "\n".join(f"- {k}: {v[3]} zonas · {v[5]}" for k, v in DISENOS.items())
+    user = (f"Disposiciones disponibles (clave: zonas · descripción):\n{disp}\n\nEsquema de la pieza (diapositiva «diseno»):\n{esq}\n\n"
+            f"Entrega exactamente {n} propuestas.\n" + (f"Tema o sección: {titulo.strip()[:120]}\n" if titulo.strip() else "")
+            + "\nTEXTO PLANO:\n" + texto[:30000])
+    try:
+        data = ingest._json_from(llm.complete(SISTEMA_PROP + "\n\n" + VOZ, user, max_tokens=12000))
+    except ValueError:
+        return {"engine": eng, "propuestas": [], "issues": ["La IA no devolvió un JSON válido; intenta de nuevo."]}
+    out, iss = [], []
+    for i, pr in enumerate((data.get("propuestas") if isinstance(data, dict) else None) or []):
+        if not isinstance(pr, dict):
+            continue
+        bloques = []
+        for pz in (pr.get("piezas") or [])[:8]:
+            if not isinstance(pz, dict):
+                continue
+            disp_k = pz.get("disposicion") if pz.get("disposicion") in DISENOS else "dos-columnas"
+            maxz = DISENOS[disp_k][3]
+            zonas = []
+            for z in [z for z in (pz.get("zonas") or []) if isinstance(z, dict)][:maxz]:
+                z = dict(z)
+                for a, b in (("title", "titulo"), ("text", "texto")):   # la IA a veces escribe los campos en inglés
+                    if a in z and b not in z:
+                        z[b] = z.pop(a)
+                    else:
+                        z.pop(a, None)
+                zonas.append(z)
+            sl = {**{k: v for k, v in pz.items() if k in ("title", "kicker", "text", "source")}, "type": "diseno", "disposicion": disp_k, "zonas": zonas, "nombre": str(pz.get("title") or "Pieza")[:40]}
+            bl = {"type": "slides", "tema": "tricolor", "estilo": "papel", "solo": True, "slides": [sl]}
+            ok, bad = ingest._validate([bl])
+            if ok:
+                bloques.append(ok[0])
+            else:
+                iss.append(f"Propuesta {i + 1}: una pieza no era válida y se descartó.")
+        if bloques:
+            out.append({"nombre": re.sub(r"\s+", " ", str(pr.get("nombre") or f"Propuesta {len(out) + 1}")).strip()[:40], "bloques": bloques})
+    if not out:
+        iss.append("La IA no propuso nada utilizable; intenta con más texto o con otras palabras.")
+    return {"engine": eng, "propuestas": out[:n], "issues": iss[:6]}

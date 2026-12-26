@@ -4,6 +4,7 @@ import { ask } from './dialogs'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { BLOCK, CHART_FIELDS, LONG, OPT, SERIES_FIELDS, label } from './labels'
 import { api } from './api'
+import { DISENOS_TH } from './piezasTH'
 
 type S = any
 export const Defs = { current: {} as Record<string, S> }
@@ -97,6 +98,23 @@ function FotoPalacio({ v, set }: { v: any; set: (v: any) => void }) {
     {!inc && <Media v={v} set={set} />}</div>
 }
 
+/** Elegir cómo se reparten las zonas de un diseño viendo la forma de cada disposición (el contenido no cambia, solo su lugar). */
+function DisposicionPicker({ value, zonas, set }: { value: string; zonas: number; set: (v: string) => void }) {
+  const act = DISENOS_TH.find(x => x.k === value)
+  return <div>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(64px,1fr))', gap: 6 }}>
+      {DISENOS_TH.map(x => <button key={x.k} type="button" onClick={() => set(x.k)} title={x.n + ' · ' + x.d + ' · ' + x.z + ' zonas'}
+        style={{ padding: 4, border: '2px solid ' + (x.k === value ? '#003893' : '#d5d9e0'), borderRadius: 6, background: x.k === value ? '#eaf2fc' : '#fff', cursor: 'pointer' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: x.cols, gridTemplateRows: x.rows, gridTemplateAreas: x.areas.map(a => `"${a}"`).join(' '), gap: 2, height: 38 }}>
+          {Array.from({ length: x.z }, (_, i) => <i key={i} style={{ gridArea: 'z' + (i + 1), background: i < zonas ? (i === 0 ? '#003893' : '#FCD116') : '#e4e7ec', borderRadius: 2, display: 'block' }} />)}
+        </div>
+        <small style={{ display: 'block', fontSize: 10, lineHeight: 1.15, marginTop: 3 }}>{x.n}</small>
+      </button>)}
+    </div>
+    {act && <small className="mut">{act.n}: {act.d}. {zonas < act.z ? `Tiene ${act.z} zonas y llenaste ${zonas}: las otras quedan en blanco hasta que agregues zonas.` : zonas > act.z ? `Tiene ${act.z} zonas: las ${zonas - act.z} últimas de tu lista no se muestran (siguen guardadas).` : 'Se llenan todas las zonas.'}</small>}
+  </div>
+}
+
 export function Field({ k, schema, value, set, parent }: { k: string; schema: S; value: any; set: (v: any) => void; parent?: any }) {
   const { s, nullable } = norm(schema)
   if (s?.const !== undefined) return null
@@ -107,6 +125,7 @@ export function Field({ k, schema, value, set, parent }: { k: string; schema: S;
     return <div><label><input type="checkbox" style={{ width: 'auto' }} checked={on} onChange={e => set(e.target.checked ? blank(s) : null)} /> {name} <span className="mut">(opcional)</span></label>
       {on && <Inner k={k} s={s} value={value} set={set} parent={parent} />}</div>
   }
+  if (k === 'disposicion' && parent?.type === 'diseno' && Array.isArray(parent.zonas)) return <div><label>{name}</label><DisposicionPicker value={value} zonas={parent.zonas.length} set={set} /></div>
   const simple = s.type === 'boolean'
   if (simple) return <label style={{ display: 'flex', gap: 6, alignItems: 'center', textTransform: 'none' }}><input type="checkbox" style={{ width: 'auto' }} checked={!!value} onChange={e => set(e.target.checked)} /> {name}</label>
   return <div><label>{name}</label><Inner k={k} s={s} value={value} set={set} parent={parent} /></div>
@@ -206,6 +225,19 @@ function RichEditor({ value, set }: { value: any; set: (v: any) => void }) {
 const ESTILO = new Set(['locked', 'span', 'bg', 'fg', 'tints', 'embed', 'embed_pos', 'font', 'look', 'num_color', 'escala', 'text_align', 'ancho_px', 'alto_min', 'desp_x', 'desp_y', 'capa', 'relleno', 'radio', 'borde', 'borde_color', 'sombra', 'alinear'])
 export function ObjectField({ s, value, set, bare }: { s: S; value: any; set: (v: any) => void; bare?: boolean }) {
   const kind = useContext(KindCtx)
+  // pieza Tricolor suelta (una sola diapositiva dentro de la página): se edita su contenido directo, sin la lista de diapositivas ni los campos de presentación
+  if (value?.type === 'slides' && value.solo && value.slides?.length === 1) {
+    const sl = value.slides[0]
+    const sdef = Object.values(Defs.current).find((x: any) => x?.properties?.type?.const === sl.type) as S | undefined
+    if (sdef) {
+      const ajustes = Object.entries<S>(s.properties || {}).filter(([k]) => k === 'estilo' || ESTILO.has(k))
+      return <div className={bare ? '' : 'obj'}>
+        <ObjectField s={sdef} value={sl} set={v => set({ ...value, slides: [v] })} bare />
+        <details className="sty"><summary>🎨 Estilo de la pieza y de la casilla</summary>
+          {ajustes.map(([k, p]) => <Field key={k} k={k} schema={p} value={value[k]} parent={value} set={v => set({ ...value, [k]: v })} />)}</details>
+      </div>
+    }
+  }
   const isChart = s.title === 'Chart', isSeries = s.title === 'Series'
   let props = Object.entries<S>(s.properties || {}).filter(([k, p]) => (k !== 'type' || norm(p).s.const === undefined) && !(value.type === 'text' && k === 'html'))
   if (isChart) { const keep = CHART_FIELDS[value.kind]; if (keep) props = props.filter(([k]) => keep.includes(k)).sort((a, b) => keep.indexOf(a[0]) - keep.indexOf(b[0])) }

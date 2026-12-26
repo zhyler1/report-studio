@@ -1,5 +1,6 @@
 import Outline from './Outline'
 import PanelTricolor from './PanelTricolor'
+import VaciasGallery from './VaciasGallery'
 import Gallery from './Gallery'
 import ChartGallery, { demoDe } from './ChartGallery'
 import ElementGallery from './ElementGallery'
@@ -878,7 +879,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
             {rail === 'elementos' && <div className="els"><p className="mut">Arrastra una casilla a la página, o haz clic para agregarla debajo de la seleccionada o al final de la sección que ves.</p>
               <input className="els-q" type="search" placeholder="Buscar: cifra, alerta, tabla, dona…" value={qEl} onChange={e => setQEl(e.target.value)} />
               <ElementGallery d={d} w={138} q={qEl} onPick={id => insert('el:' + id)} onDelMia={quitarMia} />
-              <h4 className="gh">Gráficos con vista previa</h4><ChartGallery d={d} drag w={138} q={qEl} onPick={k => insert('chart:' + k)} /></div>}
+              <h4 className="gh">Gráficos con vista previa</h4><ChartGallery d={d} drag w={138} q={qEl} onPick={k => insert('chart:' + k)} /><VaciasGallery q={qEl} onPick={t => insert(t)} /></div>}
             {rail === 'estructura' && <Outline d={d} setD={setD} sel={sel} go={goTo} goSection={goPreview} />}
             {rail === 'ia' && <AiChat d={d} sel={sel} w={250} apply={(p, bl) => { setD(setAt(d, p, bl)); flash('Cambio aplicado') }} addBlocks={bs => { const w0 = where(); const dd = dRef.current; if (!w0 || !dd) { flash('Abre una sección para agregar las casillas'); return } let nd = dd; bs.forEach((b, i) => { nd = listOps.insert(nd, w0.list, w0.index + i, b) }); setD(nd); flash(bs.length + ' casilla(s) agregadas') }} applyMany={es => { let nd = d; es.forEach(e => { nd = setAt(nd, e.path, e.value) }); setD(nd); flash(es.length + ' cambio(s) aplicados') }} addSections={ss => addSectionsAI(ss)} replaceAll={(rep, n) => { setD(rep); flash(n + ' acción(es) de la IA aplicadas') }} goAjustes={() => { if (esAdmin) openDrawer('ia'); else flash('Pídele al administrador que elija el motor de IA (Publicar → Motor de IA)') }} />}
             {rail === 'casilla' && <div id="rs-prop" className="prop" />}

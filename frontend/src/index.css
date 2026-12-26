@@ -448,3 +448,5 @@ input,select,textarea,.els-q{background:var(--t-soft);color:var(--t-ink);border-
 .thp-rb span{font-size:12px;font-weight:600;line-height:1.25;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .thp-rb em{font-style:normal;color:#E8711A;margin-right:4px}
 .thp-r>button:not(.thp-rb){width:24px;height:24px;border-radius:6px;font-size:13px;color:#667085}
+
+.vac{display:grid;grid-template-columns:1fr 1fr;gap:5px}.vac-i{text-align:left;font-size:12px;padding:6px 8px;border:1px dashed #b8c0cc;border-radius:6px;background:#fff;cursor:grab;line-height:1.2}.vac-i:hover{border-color:#003893;background:#eaf2fc}

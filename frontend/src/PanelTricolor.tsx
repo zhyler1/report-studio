@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { type Json } from './api'
+import { api, type Json } from './api'
 import ElementGallery from './ElementGallery'
 
 /** Panel «Tricolor»: las casillas del tema (cifras que cuentan, gráficos, semáforo, tablero, diseños…) para la página, y el estilo de todo el informe. */
@@ -22,6 +22,67 @@ function todosSl(d: Json, fn?: (b: Json) => void): Json[] {
   return out
 }
 
+const PFX = 'iaprop-'
+/** Destinos posibles: cada sección sin pestañas, o cada pestaña de las que sí las tienen. */
+function destinos(d: Json): { v: string; n: string }[] {
+  const out: { v: string; n: string }[] = []
+  ;(d.sections || []).forEach((sc: Json, i: number) => {
+    const nm = sc.label || sc.title || 'Sección ' + (i + 1)
+    if (sc.tabs?.length) sc.tabs.forEach((t: Json, j: number) => out.push({ v: i + ':' + j, n: nm + ' › ' + (t.label || t.title || 'Pestaña ' + (j + 1)) }))
+    else out.push({ v: i + ':-1', n: nm })
+  })
+  return out
+}
+const listaDe = (d: Json, v: string): Json[] | null => { const [i, j] = v.split(':').map(Number); const sc = d.sections?.[i]; if (!sc) return null; return j >= 0 ? sc.tabs?.[j]?.blocks ?? null : sc.blocks ?? null }
+
+/** Texto plano → la IA propone varias organizaciones → un desplegable cambia entre ellas dentro de la sección elegida. */
+function Propuestas({ d, setD, flash }: { d: Json; setD: (d: Json) => void; flash: (m: string) => void }) {
+  const dest = destinos(d)
+  const [txt, setTxt] = useState(''); const [n, setN] = useState(3); const [busy, setBusy] = useState(false); const [err, setErr] = useState('')
+  const [run, setRun] = useState(''); const [dv, setDv] = useState(dest[0]?.v || ''); const [props, setProps] = useState<{ nombre: string; bloques: Json[] }[]>([]); const [sel, setSel] = useState(-1)
+  const destV = dest.some(x => x.v === dv) ? dv : dest[0]?.v || ''
+  const poner = (i: number, lista = props, v = destV, viejo = run, nuevo = run) => {   // solo se quitan las casillas de ESTA tanda de propuestas: lo demás de la sección no se toca
+    const nd: Json = JSON.parse(JSON.stringify(d)); const bl = listaDe(nd, v); if (!bl) { flash('Esa sección ya no existe'); return }
+    for (let k = bl.length - 1; k >= 0; k--) if (viejo && String(bl[k].id || '').startsWith(PFX + viejo + '-')) bl.splice(k, 1)
+    if (i >= 0 && lista[i]) lista[i].bloques.forEach((b: Json, k: number) => bl.push({ ...JSON.parse(JSON.stringify(b)), id: PFX + nuevo + '-' + k }))
+    setD(nd); setSel(i)
+  }
+  const generar = async () => {
+    setBusy(true); setErr('')
+    try {
+      const r = await api.aiProponer(txt, dest.find(x => x.v === destV)?.n.split(' › ').pop() || '', n)
+      if (!r.propuestas.length) { setErr(r.issues.join(' ') || 'La IA no propuso nada.'); return }
+      const nr = Date.now().toString(36); poner(0, r.propuestas, destV, run, nr); setRun(nr); setProps(r.propuestas); flash(r.propuestas.length + ' propuestas listas · cámbialas con el desplegable')
+      if (r.issues.length) setErr(r.issues.join(' '))
+    } catch (e: any) { setErr(String(e?.message || e).slice(0, 220)) } finally { setBusy(false) }
+  }
+  const hay = props.length > 0
+  return <div className="thp-todo">
+    <b>Organizar texto con IA</b>
+    <small>Pega la información en texto plano. La IA la acomoda en piezas Tricolor y te da varias formas de organizarla para que compares.</small>
+    <textarea value={txt} onChange={e => setTxt(e.target.value)} rows={5} placeholder="Pega aquí lo que quieras mostrar: cifras, logros, riesgos, compromisos…" style={{ width: '100%', marginTop: 6 }} />
+    <label style={{ marginTop: 6 }}>Dónde se pone</label>
+    <select value={destV} onChange={e => setDv(e.target.value)} disabled={hay} style={{ width: '100%' }}>{dest.map(x => <option key={x.v} value={x.v}>{x.n}</option>)}</select>
+    <div style={{ display: 'flex', gap: 6, marginTop: 6, alignItems: 'center' }}>
+      <select value={n} style={{ width: '100%' }} onChange={e => setN(+e.target.value)} disabled={busy}>{[2, 3, 4].map(k => <option key={k} value={k}>{k} propuestas</option>)}</select>
+    </div>
+    <button className="primary" style={{ marginTop: 6, width: '100%' }} disabled={busy || !txt.trim() || !destV} onClick={generar}>{busy ? 'Organizando…' : hay ? 'Generar otras propuestas' : 'Proponer organización'}</button>
+    {err && <small style={{ color: '#b3261e' }}>{err}</small>}
+    {hay && <div style={{ marginTop: 8 }}>
+      <label style={{ fontWeight: 600 }}>Propuesta en la página</label>
+      <select value={sel} onChange={e => poner(+e.target.value)} style={{ width: '100%' }}>
+        {props.map((p, i) => <option key={i} value={i}>{i + 1}. {p.nombre} ({p.bloques.length} {p.bloques.length === 1 ? 'pieza' : 'piezas'})</option>)}
+        <option value={-1}>— Quitar la propuesta —</option>
+      </select>
+      <small>Al cambiar, se reemplaza la propuesta anterior en «{dest.find(x => x.v === destV)?.n}». Lo que ya tenías en esa sección no se toca. Ctrl+Z deshace. Cuando elijas una, ya es tuya: edítala como cualquier casilla.</small>
+      <button style={{ marginTop: 4 }} onClick={() => {
+        const nd: Json = JSON.parse(JSON.stringify(d)); const bl = listaDe(nd, destV)   // las casillas elegidas pasan a ser normales (ya no las reemplaza ninguna propuesta)
+        bl?.forEach((b: Json, k: number) => { if (String(b.id || '').startsWith(PFX + run + '-')) b.id = 'ia-' + run + '-' + k })
+        setD(nd); setProps([]); setSel(-1); setRun(''); flash('Quedó la propuesta elegida como casillas normales') }}>Quedarme con esta y cerrar</button>
+    </div>}
+  </div>
+}
+
 export default function PanelTricolor({ d, setD, flash, onPick }: { d: Json; setD: (d: Json) => void; flash: (m: string) => void; onPick: (id: string) => void }) {
   const [q, setQ] = useState('')
   const todos = todosSl(d); const n = todos.length
@@ -34,6 +95,7 @@ export default function PanelTricolor({ d, setD, flash, onPick }: { d: Json; set
   }
   return <div className="thp">
     <p className="mut">Casillas del tema Tricolor para tu página. Arrástralas a la página o haz clic: funcionan como las demás casillas (moverlas, duplicarlas, cambiar fondo y texto, ponerlas a media columna).</p>
+    <Propuestas d={d} setD={setD} flash={flash} />
     {n > 0 && <div className="thp-todo">
       <b>Estilo de todas las casillas Tricolor</b>
       <small>{n} {n === 1 ? 'casilla' : 'casillas'} en este informe{noTri ? ' · ' + noTri + ' sin tema Tricolor' : ''}</small>

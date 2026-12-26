@@ -760,6 +760,28 @@ def ai_plan(body: AiPlanBody, user=Depends(guard)):
         raise HTTPException(502, f"La IA no respondió: {type(e).__name__}: {msg[:200]}")
 
 
+class AiProponerBody(BaseModel):
+    text: str
+    titulo: str = ""
+    n: int = 3
+
+
+@router.post("/ai/proponer")
+def ai_proponer(body: AiProponerBody, user=Depends(guard)):
+    """Organiza un texto plano en piezas Tricolor y devuelve varias propuestas distintas para compararlas en el editor; no guarda nada."""
+    if not body.text.strip():
+        raise HTTPException(422, "Pega el texto que quieres organizar")
+    from . import ai_edit as ae
+    try:
+        return ae.proponer(body.text, body.titulo, body.n)
+    except Exception as e:
+        msg = str(e)
+        for sec in (llm.api_key()[0], llm.openai_cfg()["key"]):
+            if sec:
+                msg = msg.replace(sec, "***")
+        raise HTTPException(502, f"La IA no respondió: {type(e).__name__}: {msg[:200]}")
+
+
 @router.get("/ingest/status")
 def ingest_status():
     return {"engine": llm.engine(), "formats": sorted(ingest.EXT)}

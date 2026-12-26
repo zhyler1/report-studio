@@ -308,3 +308,30 @@ def test_grafico_dentro_de_zona():
     for g in ("barras", "horizontal", "apilada", "dona", "waffle", "embudo", "linea", "cascada", "radar", "bullet", "medidor"):
         out = render_slides(SlidesBlock(tema="tricolor", slides=[{"type": "diseno", "zonas": [{"tipo": "grafico", "grafico": g, "puntos": P}]}]), "x")
         assert "dz-gf" in out and f'data-g=&quot;{g}&quot;' in out or f'data-g="{g}"' in out, g
+
+
+def test_proponer_varias_organizaciones(monkeypatch):
+    import json
+    from app import ai_edit, llm
+    fake = {"propuestas": [
+        {"nombre": "Resumen", "piezas": [{"title": "Gestión", "disposicion": "destacado-izquierda", "zonas": [
+            {"tipo": "cifra", "valor": 12, "title": "Vacantes"}, {"tipo": "lista", "title": "Puntos", "items": ["a", "b"]},
+            {"tipo": "tarjeta", "title": "x", "text": "y"}, {"tipo": "texto", "text": "sobra"}]}]},
+        {"nombre": "Otra", "piezas": [{"title": "t", "disposicion": "inventada", "zonas": [{"tipo": "barras", "puntos": [{"label": "a", "valor": 3}]}]}]},
+    ]}
+    monkeypatch.setattr(llm, "engine", lambda: "mock")
+    monkeypatch.setattr(llm, "complete", lambda *a, **k: json.dumps(fake))
+    r = ai_edit.proponer("texto", "Gestión de Personal", 3)
+    assert len(r["propuestas"]) == 2 and not r["issues"]
+    b = r["propuestas"][0]["bloques"][0]
+    assert b["solo"] is True and b["tema"] == "tricolor" and b["slides"][0]["type"] == "diseno"
+    assert len(b["slides"][0]["zonas"]) == 3          # las zonas de más se recortan a las de la disposición
+    assert b["slides"][0]["zonas"][0]["titulo"] == "Vacantes"   # title → titulo
+    assert r["propuestas"][1]["bloques"][0]["slides"][0]["disposicion"] == "dos-columnas"   # disposición inventada → la de por defecto
+
+
+def test_proponer_sin_motor(monkeypatch):
+    from app import ai_edit, llm
+    monkeypatch.setattr(llm, "engine", lambda: None)
+    r = ai_edit.proponer("texto")
+    assert r["propuestas"] == [] and r["issues"]
