@@ -381,11 +381,11 @@ def _colg(i: int, c: str = "auto") -> str:
     return f"var(--k-{ {'blue': 'blue', 'yellow': 'yel', 'red': 'red'}[c] })" if c != "auto" else f"var(--g{i % 8 + 1})"
 
 
-def _grafico(b, s: SlGrafico, ed, p) -> str:
+def _grafico(b, s: SlGrafico, ed, p, cuerpo: bool = False) -> str:
     its, u = s.items, s.unidad
     n = len(its)
     if not n:
-        return f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}</section>'
+        return "" if cuerpo else f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}</section>'
     vmax = max([x.valor for x in its] + ([s.meta] if s.meta is not None else []) + [1e-9])
     chart = ""
     if s.tipo == "barras":
@@ -556,6 +556,8 @@ def _grafico(b, s: SlGrafico, ed, p) -> str:
                    f'<path class="gtr2" pathLength="100" d="M20 115 A90 90 0 0 1 200 115"/><path class="gva" pathLength="100" d="M20 115 A90 90 0 0 1 200 115" style="--d:{i * .12:.2f}s"/>'
                    f'<text class="gnum" x="110" y="106"{_cu(it.valor, u)}>{_num(it.valor)}{e(u)}</text></svg><span{_sp(ed, f"{p}.items.{i}.label", it.label)}>{mk(it.label)}</span></div>')
         chart = f'<div class="gmeds" style="grid-template-columns:repeat({cols},minmax(0,1fr))">{gs}</div>'
+    if cuerpo:   # solo el gráfico, para ponerlo dentro de una zona de un diseño libre
+        return f'<div class="gf dz-gf"><div class="gwrap" data-g="{e(s.tipo)}">{chart}</div></div>'
     nota = f'<div class="kt a" style="--d:.7s"{_sp(ed, p + ".nota", s.nota)}>{mk(s.nota)}</div>' if s.nota else ""
     return (f'<section class="s gf" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}<div class="gwrap a" style="--d:.2s" data-g="{e(s.tipo)}">{chart}</div>{nota}</section>')
 
@@ -699,7 +701,7 @@ def _calor(b, s: SlCalor, ed, p) -> str:
 _SEM = {"alto": "Riesgo alto", "medio": "Riesgo medio", "bajo": "Riesgo bajo"}
 
 
-def _semaforo(b, s: SlSemaforos, ed, p) -> str:
+def _semaforo(b, s: SlSemaforos, ed, p, cuerpo: bool = False) -> str:
     cont = {k: sum(1 for x in s.items if x.nivel == k) for k in ("alto", "medio", "bajo")}
     res = "".join(f'<span class="sm-c" data-n="{k}"><i></i><b>{v}</b> {_SEM[k].split()[1]}</span>' for k, v in cont.items())
     cards = ""
@@ -710,6 +712,8 @@ def _semaforo(b, s: SlSemaforos, ed, p) -> str:
                   f'<span class="sm-l">{luces}</span><span class="sm-tx"><b{_sp(ed, ip + ".titulo", x.titulo)}>{mk(x.titulo)}</b><span class="sm-n">{_SEM[x.nivel]}</span>'
                   f'<p{_sp(ed, ip + ".situacion", x.situacion)}>{mk(x.situacion)}</p>' + (f'<p class="sm-a"><em>Apoyo:</em> <span{_sp(ed, ip + ".apoyo", x.apoyo)}>{mk(x.apoyo)}</span></p>' if x.apoyo else "") + '</span></button>')
     cols = 3 if len(s.items) > 4 else max(len(s.items), 1)
+    if cuerpo:   # solo las luces, para una zona de un diseño libre
+        return f'<div class="sm dz-sm"><div class="sm-s">{res}</div><div class="sm-g" style="grid-template-columns:repeat({min(cols, 2)},minmax(0,1fr))">{cards}</div></div>'
     return (f'<section class="s sm" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}<div class="sm-s a" style="--d:.15s">{res}<small>Toca una tarjeta para cambiar su luz</small></div>'
             f'<div class="sm-g" style="grid-template-columns:repeat({cols},minmax(0,1fr))">{cards}</div></section>')
 
@@ -791,6 +795,11 @@ def _zona(z, i: int, ed, ip: str) -> str:
         vmax = max([x.valor for x in z.puntos] + [1e-9])
         rows = "".join(f'<div class="dz-b" style="--c:{_colg(k, x.color)};--w:{x.valor * 100 / vmax:.1f}%"><span{_sp(ed, f"{ip}.puntos.{k}.label", x.label)}>{mk(x.label)}</span><span class="dz-t"><u></u></span><b{_cu(x.valor, z.unidad)}>{_num(x.valor)}{e(z.unidad)}</b></div>' for k, x in enumerate(z.puntos))
         cuerpo = f'{h}{pr}<div class="dz-bs">{rows}</div>'
+    elif t == "grafico":
+        g = _grafico(None, SlGrafico(tipo=z.grafico, items=z.puntos, unidad=z.unidad, title=""), False, "", cuerpo=True)
+        cuerpo = f'{h}{pr}{g}'
+    elif t == "semaforo":
+        cuerpo = f'{h}{pr}' + _semaforo(None, SlSemaforos(title="", items=z.luces), False, "", cuerpo=True)
     elif t == "pasos":
         li = "".join(f'<li{_sp(ed, f"{ip}.items.{k}", x)}><i>{k + 1}</i><span>{mk(x)}</span></li>' for k, x in enumerate(z.items))
         cuerpo = f'{h}{pr}<ol>{li}</ol>'
@@ -858,6 +867,13 @@ def _tema_claro(css: str, tema: str = "beige") -> str:
 """.replace("@Y@", ".14" if tema == "claro" else ".26").replace("@B@", ".18" if tema == "claro" else ".22")
 
 
+# pieza suelta (solo=True) y miniaturas: la diapositiva llena todo el cuadro, sin flechas, puntos ni sombra
+SOLO_CSS = (".efr2>.nv,.efr2 .ds{display:none!important}html,body{margin:0!important;padding:0!important;background:transparent!important;overflow:hidden}"
+            ".efr2{width:100vw!important;height:100vh!important;max-width:none!important;padding:0!important;margin:0!important;display:block!important}"
+            ".efr2 .st{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important;margin:0!important}"
+            "*{transition:none!important}")
+
+
 def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Presentación") -> str:
     secs, lb = "", ""
     for i, s in enumerate(b.slides):
@@ -920,6 +936,8 @@ def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Prese
     css += (TPL / "slides_nuevas.css").read_text(encoding="utf-8")
     if b.tema == "tricolor":
         css = _fuentes_tricolor(b.estilo) + css + (TPL / "slides_tricolor.css").read_text(encoding="utf-8") + (TPL / "slides_estilos.css").read_text(encoding="utf-8")
+    if b.solo:
+        css += SOLO_CSS
     js = (TPL / "slides.js").read_text(encoding="utf-8")
     js += (TPL / "slides_vivo.js").read_text(encoding="utf-8")
     msg = (TPL / "slides_msg.js").read_text(encoding="utf-8")
@@ -932,5 +950,8 @@ def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Prese
            f'<script>{js}</script></div><script>{msg}</script></body></html>')
     alto = max(int(b.alto_min or 0), 420)
     pe = "pointer-events:none;" if edit else ""
+    if b.solo:
+        return (f'<div class="rs-slides rs-solo" style="overflow:hidden;border-radius:12px"><iframe class="efr-if" title="{e(titulo)}" style="width:100%;max-width:100%;aspect-ratio:16/9;height:auto;border:0;display:block;border-radius:12px;background:transparent;{pe}" '
+                f'srcdoc="{e(doc)}"></iframe></div>')
     return (f'<div class="rs-slides" style="overflow:hidden;border-radius:12px"><iframe class="efr-if" title="{e(titulo)}" style="width:100%;max-width:100%;height:calc(100vh - 165px);min-height:{alto}px;border:0;display:block;border-radius:12px;background:#fff;{pe}" '
             f'allowfullscreen srcdoc="{e(doc)}"></iframe></div>')

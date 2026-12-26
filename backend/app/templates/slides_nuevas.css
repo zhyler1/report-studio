@@ -421,3 +421,10 @@
 .efr2 .s .dz-imagen figcaption h4,.efr2 .s .dz-imagen figcaption p{color:#fff}
 .efr2 .dz-b b{white-space:nowrap}
 .efr2 .dz-b{grid-template-columns:28% 1fr auto}
+.efr2 .dz-gf{flex:1;min-height:0;display:flex;width:100%}
+.efr2 .dz-gf .gwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%;position:relative;z-index:2}
+.efr2 .dz-gf .gr{max-height:100%;max-width:100%}
+.efr2 .dz-gf .gdn{flex-wrap:wrap;justify-content:center;align-content:center;gap:1.2cqw;min-width:0;width:100%}
+.efr2 .dz-gf .gdn>svg{flex:0 1 15cqw;min-width:0;max-width:100%}
+.efr2 .dz-gf .gdn .gleg{flex:1 1 14cqw;min-width:0}
+.efr2 .dz-sm .sm-g{gap:1cqw}

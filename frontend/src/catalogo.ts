@@ -1,14 +1,23 @@
 import { STARTERS } from './starters'
 import type { Json } from './api'
+import { DISENOS_TH, PIEZAS, zonaEj, conVista } from './piezasTH'
 
 /** Catálogo de casillas para arrastrar: cada una trae datos de ejemplo (se ven en la miniatura y quedan al insertarla). */
 export type Elem = { id: string; cat: string; name: string; block: Json }
 
 const S = (t: string): Json => ({ type: t, ...STARTERS[t] })
 
-export const CATEGORIAS = ['Interactivos', 'Lienzo', 'Infografías', 'Cifras importantes', 'Destacados y títulos', 'Listas y pasos', 'Datos', 'Multimedia e interacción', 'Diseño', 'Gestión y Bienestar'] as const
+export const CATEGORIAS = ['Tricolor · Estructura', 'Tricolor · Cifras y gráficos', 'Tricolor · Seguimiento y riesgos', 'Tricolor · Compromisos y datos', 'Tricolor · Diseños', 'Interactivos', 'Lienzo', 'Infografías', 'Cifras importantes', 'Destacados y títulos', 'Listas y pasos', 'Datos', 'Multimedia e interacción', 'Diseño', 'Gestión y Bienestar'] as const
+
+/** Piezas del tema Tricolor como casillas de página: una diapositiva suelta (sin flechas), con datos de ejemplo. */
+const pz = (slide: Json): Json => ({ type: 'slides', tema: 'tricolor', estilo: 'papel', solo: true, slides: [conVista(slide)] })
+const TRICOLOR: Elem[] = [
+  ...PIEZAS.flatMap(([g, ps]) => ps.map((p, i) => ({ id: 'tri-' + g.slice(0, 3).toLowerCase() + '-' + p.type + (p.type === 'grafico' ? '-' + (p.s.tipo as string) : '') + i, cat: 'Tricolor · ' + g, name: p.n, block: pz({ ...JSON.parse(JSON.stringify(p.s)), type: p.type, nombre: p.n.replace(/^Gráfico · /, 'Gráfico ') }) }))),
+  ...DISENOS_TH.map(x => ({ id: 'tri-dis-' + x.k, cat: 'Tricolor · Diseños', name: x.n, block: pz({ type: 'diseno', title: 'Título del *diseño*', disposicion: x.k, nombre: 'Diseño · ' + x.n, zonas: Array.from({ length: x.z }, (_, i) => zonaEj(i)) }) })),
+]
 
 export const CATALOGO: Elem[] = [
+  ...TRICOLOR,
   // ── Interactivos (se tocan o se abren; se ven con cualquier identidad y mejor con Tricolor)
   { id: 'mn-canales', cat: 'Interactivos', name: 'Mapa de nodos (centro y canales)', block: { type: 'mapa_nodos', centro: 'Información institucional', leyenda_azul: 'Existe', leyenda_amarillo: 'Se refuerza', leyenda_rojo: 'Nuevo', items: [
     { nombre: 'Correo institucional', icono: 'envelope', color: 'blue', etiqueta: 'Existe', texto: 'Comunicaciones formales y mensajes con trazabilidad.' },

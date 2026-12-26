@@ -992,7 +992,7 @@ DISPOSICIONES = Literal["dos-columnas", "tres-columnas", "cuatro-cuadros", "dest
 
 class SlZona(Base):
     """Un bloque de contenido dentro de un diseño. «tipo» decide qué muestra; «fondo», cómo se pinta."""
-    tipo: Literal["texto", "cifra", "lista", "tarjeta", "cita", "imagen", "barras", "pasos"] = "texto"
+    tipo: Literal["texto", "cifra", "lista", "tarjeta", "cita", "imagen", "barras", "pasos", "grafico", "semaforo"] = "texto"
     fondo: Literal["tarjeta", "plano", "azul", "amarillo", "rojo", "tinta"] = "tarjeta"
     titulo: str = ""
     texto: str = ""
@@ -1001,7 +1001,9 @@ class SlZona(Base):
     icon: str = Field("star", json_schema_extra={"x-iconos": True})               # tarjeta
     items: list[str] = []            # lista y pasos
     puntos: list[SlPunto] = []       # barras
-    unidad: str = ""                 # barras
+    grafico: Literal["barras", "horizontal", "apilada", "dona", "waffle", "embudo", "linea", "cascada", "radar", "bullet", "medidor"] = "dona"   # grafico: clase de gráfico (usa «puntos» y «unidad»)
+    luces: list[SlSemaforo] = []     # semaforo: una tarjeta por riesgo (la luz cambia al tocarla)
+    unidad: str = ""                 # barras y gráfico
     imagen: str = ""                 # imagen: enlace o «@palacio:clave»
 
 
@@ -1128,6 +1130,7 @@ class SlidesBlock(BlockBase):
     logo: str = ""                       # logo de la esquina (vacío = el de Presidencia)
     pie: str = "www.presidencia.gov.co"  # franja amarilla al pie
     estilo: Literal["papel", "noche", "amarillo", "azul", "suave", "moderno", "editorial", "afiche"] = "papel"  # solo con tema «tricolor»: papel (claro, letra ancha) · noche (tinta) · amarillo · azul (bandera) · suave (celeste, esquinas redondas) · moderno (blanco, fino) · editorial (serif) · afiche (bordes gruesos, sombra dura)
+    solo: bool = False                   # una pieza suelta dentro de una página normal: sin flechas ni puntos, ocupa el ancho de su columna en proporción 16:9 (se usa con una sola diapositiva)
     tema: Literal["oscuro", "beige", "claro", "tricolor"] = "oscuro"  # tricolor = la landing de Comunicación Interna (papel claro, tinta, franja de la bandera, letra Anybody) · oscuro = azul noche (original) · beige = beige y azul claro · claro = blanco y azul hielo; ambos claros con texto azul marino
 
 

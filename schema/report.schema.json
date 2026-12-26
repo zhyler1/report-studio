@@ -17051,7 +17051,9 @@
       "cita",
       "imagen",
       "barras",
-      "pasos"
+      "pasos",
+      "grafico",
+      "semaforo"
      ],
      "title": "Tipo",
      "type": "string"
@@ -17109,6 +17111,32 @@
       "$ref": "#/$defs/SlPunto"
      },
      "title": "Puntos",
+     "type": "array"
+    },
+    "grafico": {
+     "default": "dona",
+     "enum": [
+      "barras",
+      "horizontal",
+      "apilada",
+      "dona",
+      "waffle",
+      "embudo",
+      "linea",
+      "cascada",
+      "radar",
+      "bullet",
+      "medidor"
+     ],
+     "title": "Grafico",
+     "type": "string"
+    },
+    "luces": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlSemaforo"
+     },
+     "title": "Luces",
      "type": "array"
     },
     "unidad": {
@@ -17647,6 +17675,11 @@
      ],
      "title": "Estilo",
      "type": "string"
+    },
+    "solo": {
+     "default": false,
+     "title": "Solo",
+     "type": "boolean"
     },
     "tema": {
      "default": "oscuro",

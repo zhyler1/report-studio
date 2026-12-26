@@ -438,3 +438,13 @@ input,select,textarea,.els-q{background:var(--t-soft);color:var(--t-ink);border-
 .thp-drop{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(0,56,147,.35);border:3px dashed #FCD116;color:#fff;text-align:center;backdrop-filter:blur(1px)}
 .thp-drop b{font-size:20px}.thp-drop small{font-size:13px}.thp-drop.on{background:rgba(0,56,147,.6);border-style:solid}
 .thp-p .thp-m{align-self:center}.thp-d .thp-m{align-self:center}
+
+.thp-todo{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:10px;background:#FFF8D6;box-shadow:var(--sh1);margin-bottom:10px}
+.thp-todo small{font-size:11.5px;color:#667085}
+.thp-sl{display:flex;flex-direction:column;gap:5px}
+.thp-r{display:flex;align-items:center;gap:4px;padding:4px;border-radius:8px;background:#fff;box-shadow:var(--sh1);cursor:grab}
+.thp-r.sob{outline:2px dashed #E8711A}
+.thp-rb{flex:1;display:flex;align-items:center;gap:8px;text-align:left;min-width:0;background:none;padding:0}
+.thp-rb span{font-size:12px;font-weight:600;line-height:1.25;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.thp-rb em{font-style:normal;color:#E8711A;margin-right:4px}
+.thp-r>button:not(.thp-rb){width:24px;height:24px;border-radius:6px;font-size:13px;color:#667085}

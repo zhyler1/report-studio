@@ -280,7 +280,7 @@ def test_disenos_libres_15():
 def test_disenos_front_coinciden():
     import re, pathlib
     from app.slides import DISENOS
-    ts = (pathlib.Path(__file__).resolve().parents[2] / "frontend/src/PresentacionTH.tsx").read_text(encoding="utf-8")
+    ts = (pathlib.Path(__file__).resolve().parents[2] / "frontend/src/piezasTH.ts").read_text(encoding="utf-8")
     assert re.findall(r"\{ k: '([a-z-]+)', n:", ts) == list(DISENOS)
 
 
@@ -290,3 +290,21 @@ def test_slide_doc_miniatura():
     r = TestClient(app).post("/api/slide-doc", json={"estilo": "noche", "slide": {"type": "diseno", "disposicion": "dos-columnas", "title": "Hola", "zonas": [{"tipo": "cifra", "valor": 5}]}})
     assert r.status_code == 200 and "dz-cifra" in r.text and "animation:none" in r.text
     assert TestClient(app).post("/api/slide-doc", json={"slide": {"type": "nada"}}).status_code == 422
+
+
+def test_pieza_suelta_en_pagina():
+    from app.schema import SlidesBlock
+    from app.slides import render_slides
+    b = SlidesBlock(tema="tricolor", solo=True, slides=[{"type": "grafico", "tipo": "dona", "title": "H", "items": [{"label": "A", "valor": 60}]}])
+    out = render_slides(b, "x")
+    assert "rs-solo" in out and "aspect-ratio:16/9" in out
+    assert "rs-solo" not in render_slides(SlidesBlock(tema="tricolor", slides=b.slides), "x")
+
+
+def test_grafico_dentro_de_zona():
+    from app.schema import SlidesBlock
+    from app.slides import render_slides
+    P = [{"label": "A", "valor": 60}, {"label": "B", "valor": 40}]
+    for g in ("barras", "horizontal", "apilada", "dona", "waffle", "embudo", "linea", "cascada", "radar", "bullet", "medidor"):
+        out = render_slides(SlidesBlock(tema="tricolor", slides=[{"type": "diseno", "zonas": [{"tipo": "grafico", "grafico": g, "puntos": P}]}]), "x")
+        assert "dz-gf" in out and f'data-g=&quot;{g}&quot;' in out or f'data-g="{g}"' in out, g
