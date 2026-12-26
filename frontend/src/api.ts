@@ -44,5 +44,6 @@ export const api = {
   aiComposeApply: (report: Json, ops: Json[]): Promise<{ report: Json; aplicadas: number; issues: string[] }> => req('/api/ai/compose/apply', J({ report, ops })).then(r => r.json()),
   aiFix: (instruction: string, report: Json): Promise<{ engine: string | null; cambios: { path: string; antes: string | number; despues: string | number; motivo: string; lugar: string }[]; resumen: string; issues: string[] }> => req('/api/ai/fix', J({ instruction, report })).then(r => r.json()),
   aiPlan: (text: string, answers: Record<string, string>): Promise<{ engine: string | null; sections: { label: string; title: string; purpose: string }[]; issues: string[] }> => req('/api/ai/plan', J({ text, answers })).then(r => r.json()),
+  slideDoc: (estilo: string, slide: Json): Promise<string> => req('/api/slide-doc', J({ estilo, slide })).then(r => r.text()),
   render: (data: Json, edit = false): Promise<string> => req('/api/render' + (edit ? '?edit=1' : ''), J(data)).then(r => r.text()),
 }

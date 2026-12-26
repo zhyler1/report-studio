@@ -520,6 +520,25 @@ def preview(rid: int, s: Store = Depends(get_store)):
     return HTMLResponse(_html(s, rid))
 
 
+@router.post("/slide-doc", response_class=HTMLResponse)
+def slide_doc(body: dict[str, Any] = Body(...)):
+    """Una sola diapositiva del tema Tricolor como documento suelto (para las miniaturas del panel «Present. TH»)."""
+    import html as _h, re as _re
+    from .schema import SlidesBlock
+    from .slides import render_slides
+    try:
+        b = SlidesBlock.model_validate({"type": "slides", "tema": "tricolor", "estilo": body.get("estilo") or "papel", "slides": [body.get("slide") or {}]})
+    except Exception as e:
+        raise HTTPException(422, {"message": str(e)[:300]})
+    out = render_slides(b, "x")
+    m = _re.search(r'srcdoc="([^"]*)"', out)
+    if not m:
+        raise HTTPException(422, {"message": "Sin vista previa"})
+    doc = _h.unescape(m.group(1))
+    quieto = "<style>*{animation:none!important;transition:none!important}.a{opacity:1!important;transform:none!important}.efr2>.nv,.efr2 .ds{display:none!important}html,body{margin:0!important;padding:0!important;background:#fff!important;overflow:hidden}.efr2{width:100vw!important;height:100vh!important;max-width:none!important;padding:0!important;margin:0!important;display:block!important}.efr2 .st{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important;margin:0!important}</style>"
+    return HTMLResponse(doc.replace("</head>", quieto + "</head>", 1) if "</head>" in doc else quieto + doc)
+
+
 @router.post("/render", response_class=HTMLResponse)
 def render_draft(body: dict[str, Any] = Body(...), edit: bool = False):
     """Vista previa de un borrador sin guardarlo. edit=1 marca las casillas para edición directa."""

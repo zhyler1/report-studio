@@ -15173,7 +15173,8 @@
     "icon": {
      "default": "star",
      "title": "Icon",
-     "type": "string"
+     "type": "string",
+     "x-iconos": true
     },
     "title": {
      "default": "",
@@ -15266,7 +15267,8 @@
     "icon": {
      "default": "star",
      "title": "Icon",
-     "type": "string"
+     "type": "string",
+     "x-iconos": true
     },
     "color": {
      "default": "blue",
@@ -15448,7 +15450,8 @@
     "icon": {
      "default": "",
      "title": "Icon",
-     "type": "string"
+     "type": "string",
+     "x-iconos": true
     },
     "color": {
      "default": "blue",
@@ -16298,7 +16301,8 @@
     "icon": {
      "default": "star",
      "title": "Icon",
-     "type": "string"
+     "type": "string",
+     "x-iconos": true
     },
     "etiqueta": {
      "default": "",
@@ -16455,7 +16459,8 @@
     "icon": {
      "default": "star",
      "title": "Icon",
-     "type": "string"
+     "type": "string",
+     "x-iconos": true
     },
     "texto": {
      "default": "",
@@ -17087,7 +17092,8 @@
     "icon": {
      "default": "star",
      "title": "Icon",
-     "type": "string"
+     "type": "string",
+     "x-iconos": true
     },
     "items": {
      "default": [],

@@ -688,7 +688,7 @@ class SlCifra(Base):
     valor: float = 0
     sufijo: str = ""                 # « %», «+»…
     label: str = ""
-    icon: str = ""                   # nombre de un ícono del catálogo (vacío = sin ícono)
+    icon: str = Field("", json_schema_extra={"x-iconos": True})                   # nombre de un ícono del catálogo (vacío = sin ícono)
     color: Literal["blue", "yellow", "red"] = "blue"
     barra: Optional[float] = None    # 0-100; vacío = proporcional a la cifra más alta
 
@@ -706,7 +706,7 @@ class SlCifras(Base):
 
 class SlCanal(Base):
     nombre: str = ""
-    icon: str = "star"
+    icon: str = Field("star", json_schema_extra={"x-iconos": True})
     color: Literal["blue", "yellow", "red"] = "blue"
     etiqueta: str = ""               # vacío = «Existe», «Se refuerza» o «Nuevo» según el color
     texto: str = ""
@@ -728,7 +728,7 @@ class SlCanales(Base):
 
 class SlCambio(Base):
     n: str = ""
-    icon: str = "star"
+    icon: str = Field("star", json_schema_extra={"x-iconos": True})
     title: str = ""
     text: str = ""
     resultado: str = ""              # «Resultado esperado»: se muestra aparte, en pequeño
@@ -747,7 +747,7 @@ class SlCambios(Base):
 
 
 class SlNecesidad(Base):
-    icon: str = "star"
+    icon: str = Field("star", json_schema_extra={"x-iconos": True})
     etiqueta: str = ""               # quién o qué (OTSI, Dependencias…)
     title: str = ""
     text: str = ""
@@ -855,7 +855,7 @@ class SlTablero(Base):
 
 class SlPestana(Base):
     titulo: str = ""
-    icon: str = "star"
+    icon: str = Field("star", json_schema_extra={"x-iconos": True})
     texto: str = ""
     puntos: list[str] = []
 
@@ -998,7 +998,7 @@ class SlZona(Base):
     texto: str = ""
     valor: float = 0                 # cifra
     sufijo: str = ""                 # cifra: « %», « días»…
-    icon: str = "star"               # tarjeta
+    icon: str = Field("star", json_schema_extra={"x-iconos": True})               # tarjeta
     items: list[str] = []            # lista y pasos
     puntos: list[SlPunto] = []       # barras
     unidad: str = ""                 # barras

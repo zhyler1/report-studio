@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { api, type Json } from './api'
 import { Defs, blank } from './SchemaForm'
 import { strip } from './Templates'
@@ -80,6 +81,39 @@ const PIEZAS: [string, Pieza[]][] = [
   ]],
 ]
 
+
+/** Miniatura real de una diapositiva: la dibuja el mismo motor de la presentación. Se pide solo al entrar en pantalla y se guarda. */
+const cacheT = new Map<string, Promise<string>>()
+let vivos = 0
+const fila: (() => void)[] = []
+const turnoT = (f: () => Promise<string>): Promise<string> => new Promise((ok, no) => {
+  const run = () => { vivos++; f().then(ok, no).finally(() => { vivos--; fila.shift()?.() }) }
+  vivos < 2 ? run() : fila.push(run)
+})
+/** Las cifras de ejemplo valen 0 (para que el usuario ponga las suyas); en la miniatura se ven con valores para que se entienda el gráfico. */
+const conVista = (x: Json): Json => {
+  let n = 0
+  const rec = (v: Json): Json => Array.isArray(v) ? v.map(rec) : v && typeof v === 'object'
+    ? Object.fromEntries(Object.entries(v).map(([k, w]) => [k, (k === 'valor' || k === 'valor_despues') && w === 0 ? [64, 38, 82, 51, 27, 90][n++ % 6] : k === 'valor_antes' && w === 0 ? 40 : rec(w as Json)])) : v
+  return rec(x)
+}
+function MiniSlide({ id, estilo, slide, w = 124 }: { id: string; estilo: string; slide: Json; w?: number }) {
+  const box = useRef<HTMLSpanElement>(null)
+  const [vis, setVis] = useState(false); const [html, setHtml] = useState<string | null>(null); const [fail, setFail] = useState(false)
+  useEffect(() => { const el = box.current; if (!el) return; const io = new IntersectionObserver(([e]) => setVis(e.isIntersecting), { rootMargin: '160px' }); io.observe(el); return () => io.disconnect() }, [])
+  useEffect(() => {
+    if (!vis || html || fail) return
+    let vivo = true; const key = estilo + '|' + id
+    let pr = cacheT.get(key); if (!pr) { pr = turnoT(() => api.slideDoc(estilo, conVista(slide))); cacheT.set(key, pr) }
+    pr.then(h => vivo && setHtml(h)).catch(() => { cacheT.delete(key); vivo && setFail(true) })
+    return () => { vivo = false }
+  }, [vis, estilo, id])  // eslint-disable-line react-hooks/exhaustive-deps
+  const VW = 1280, VH = 720, k = w / VW
+  return <span ref={box} className="thp-m" style={{ width: w, height: Math.round(VH * k) }}>
+    {html ? <iframe title={id} srcDoc={html} sandbox="allow-scripts allow-same-origin" tabIndex={-1} style={{ width: VW, height: VH, transform: `scale(${k})` }} /> : <i>{fail ? 'Sin vista previa' : '…'}</i>}
+  </span>
+}
+
 /** Primera casilla de diapositivas con tema Tricolor del informe (y la sección que la contiene). */
 function hallar(d: Json): { sid: string; si: number } | null {
   const rec = (bl: Json[] | undefined): boolean => (bl || []).some((b: Json) => (b.type === 'slides' && b.tema === 'tricolor') || rec(b.blocks))
@@ -110,19 +144,40 @@ export default function PresentacionTH({ d, setD, newSection, flash, goPreview }
   const nSl = (bloque?.slides || []).length
   const crear = () => { if (!plantilla) { flash('La plantilla aún no carga; intenta de nuevo'); return } newSection(strip(JSON.parse(JSON.stringify(plantilla.section))), 'Presentación TH') }
   const poner = (e: string) => { setD(tocar(d, b => { b.estilo = e })); flash('Estilo «' + (ESTILOS_TH.find(x => x[0] === e)?.[1] || e) + '» aplicado · Ctrl+Z para deshacer') }
-  const agregar = (p: Pieza) => {
-    const base = Defs.current[p.def]; if (!base) { flash('El esquema aún no carga; intenta de nuevo'); return }
-    const nueva = { ...blank(base), ...JSON.parse(JSON.stringify(p.s)), type: p.type, nombre: p.n.replace(/^Gráfico · /, 'Gráfico ') }
-    setD(tocar(d, b => { b.slides = [...(b.slides || []), nueva] })); flash('«' + p.n + '» agregada al final de la presentación')
+  const piezaDe = (p: Pieza): Json => ({ ...JSON.parse(JSON.stringify(p.s)), type: p.type, nombre: p.n.replace(/^Gráfico · /, 'Gráfico ') })
+  const disenoDe = (k: string): Json => { const x = DISENOS_TH.find(v => v.k === k)!; return { type: 'diseno', title: 'Título del *diseño*', disposicion: k, nombre: 'Diseño · ' + x.n, zonas: Array.from({ length: x.z }, (_, i) => zonaEj(i)) } }
+  /** Diapositiva que se está viendo en la vista previa (para poner la nueva justo después). */
+  const actual = (): number => {
+    try {
+      for (const f of Array.from(document.querySelectorAll('.prev iframe')) as HTMLIFrameElement[]) {
+        if (f.style.visibility === 'hidden') continue
+        const w = Array.from(f.contentDocument?.querySelectorAll('iframe') || []).map(i => (i.contentWindow as Window & { __sl?: { get: () => number } }).__sl).find(Boolean)
+        if (w) return w.get()
+      }
+    } catch { /* sin acceso: va al final */ }
+    return -1
+  }
+  const meter = (base: Json, quien: string, pos?: number) => {
+    const sl = Defs.current[base.type === 'diseno' ? 'SlDiseno' : (PIEZAS.flatMap(g => g[1]).find(p => p.type === base.type)?.def || '')]
+    if (!sl) { flash('El esquema aún no carga; intenta de nuevo'); return }
+    const nueva = { ...blank(sl), ...base }
+    let donde = 0
+    setD(tocar(d, b => { const l = b.slides || []; donde = pos == null || pos < 0 || pos >= l.length ? l.length : pos + 1; b.slides = [...l.slice(0, donde), nueva, ...l.slice(donde)] }))
+    flash('«' + quien + '» agregada ' + (donde >= nSl ? 'al final' : 'después de la diapositiva ' + donde) + ' · Ctrl+Z para deshacer')
     if (h) setTimeout(() => goPreview(h.sid), 300)
   }
-  const agregarDiseno = (k: string) => {
-    const x = DISENOS_TH.find(v => v.k === k)!
-    const nueva = { ...blank(Defs.current['SlDiseno'] || {}), type: 'diseno', title: 'Título del *diseño*', disposicion: k, nombre: 'Diseño · ' + x.n, zonas: Array.from({ length: x.z }, (_, i) => zonaEj(i)) }
-    if (!Defs.current['SlDiseno']) { flash('El esquema aún no carga; intenta de nuevo'); return }
-    setD(tocar(d, b => { b.slides = [...(b.slides || []), nueva] })); flash('Diseño «' + x.n + '» agregado al final de la presentación')
-    if (h) setTimeout(() => goPreview(h.sid), 300)
+  const agregar = (p: Pieza) => meter(piezaDe(p), p.n, actual())
+  const agregarDiseno = (k: string) => meter(disenoDe(k), 'Diseño · ' + DISENOS_TH.find(v => v.k === k)!.n, actual())
+  // arrastrar al lienzo: mientras se arrastra, la vista previa se cubre con una zona de suelta
+  const [arr, setArr] = useState<string | null>(null)
+  const [sobre, setSobre] = useState(false)
+  const arrastra = (id: string, nombre: string) => ({ draggable: true as const, onDragStart: (e: React.DragEvent) => { e.dataTransfer.setData('application/x-rs-th', id); e.dataTransfer.setData('text/plain', nombre); e.dataTransfer.effectAllowed = 'copy'; setTimeout(() => setArr(nombre), 0) }, onDragEnd: () => { setArr(null); setSobre(false) } })
+  const soltar = (e: React.DragEvent) => {
+    e.preventDefault(); const id = e.dataTransfer.getData('application/x-rs-th'); setArr(null); setSobre(false)
+    if (id.startsWith('d:')) agregarDiseno(id.slice(2))
+    else { const p = PIEZAS.flatMap(g => g[1]).find(x => x.n === id.slice(2)); if (p) agregar(p) }
   }
+  const lienzo = typeof document !== 'undefined' ? document.querySelector('.prev') : null
   const f = q.trim().toLowerCase()
   return <div className="thp">
     {!h ? <div className="thp-vacio">
@@ -135,14 +190,14 @@ export default function PresentacionTH({ d, setD, newSection, flash, goPreview }
       <div className="thp-est">{ESTILOS_TH.map(([k, n, c]) => <button key={k} className={'thp-e' + (estilo === k ? ' on' : '')} onClick={() => poner(k)} title={n} aria-pressed={estilo === k}>
         <span style={{ background: c[0], color: c[1] }}><i style={{ background: c[2] }} />Aa</span><small>{n}</small></button>)}</div>
       <h4 className="gh">Diseños (15 disposiciones)</h4>
-      <p className="mut">Elige cómo se reparte la diapositiva. Luego cambia el contenido de cada zona, o la disposición, en Propiedades.</p>
-      <div className="thp-dg">{DISENOS_TH.map(x => <button key={x.k} className="thp-d" onClick={() => agregarDiseno(x.k)} title={x.d}>
-        <span className="thp-w" style={{ gridTemplateColumns: x.cols, gridTemplateRows: x.rows, gridTemplateAreas: x.areas.map(a => `'${a}'`).join(' ') }}>
-          {Array.from({ length: x.z }, (_, i) => <i key={i} style={{ gridArea: 'z' + (i + 1) }}>{i + 1}</i>)}</span><small>{x.n}</small></button>)}</div>
+      <p className="mut">Haz clic o arrastra al lienzo. Luego cambia el contenido de cada zona, o la disposición, en Propiedades.</p>
+      <div className="thp-dg">{DISENOS_TH.map(x => <button key={x.k} className="thp-d" onClick={() => agregarDiseno(x.k)} title={x.d + ' · clic o arrastra al lienzo'} {...arrastra('d:' + x.k, x.n)}>
+        <MiniSlide id={'d:' + x.k} estilo={estilo} slide={disenoDe(x.k)} w={124} /><small>{x.n}</small></button>)}</div>
       <h4 className="gh">Agregar diapositiva</h4>
       <input className="els-q" type="search" placeholder="Buscar: tabla, semáforo, radar…" value={q} onChange={e => setQ(e.target.value)} />
       {PIEZAS.map(([g, ps]) => { const r = ps.filter(p => !f || (p.n + ' ' + p.d).toLowerCase().includes(f)); return r.length ? <div key={g} className="gg"><h4>{g}</h4>
-        <div className="thp-l">{r.map(p => <button key={p.n} className="thp-p" onClick={() => agregar(p)}><b>{p.n}</b><small>{p.d}</small></button>)}</div></div> : null })}
+        <div className="thp-l">{r.map(p => <button key={p.n} className="thp-p" onClick={() => agregar(p)} title="Clic o arrastra al lienzo" {...arrastra('p:' + p.n, p.n)}><MiniSlide id={'p:' + p.n} estilo={estilo} slide={piezaDe(p)} w={252} /><b>{p.n}</b><small>{p.d}</small></button>)}</div></div> : null })}
     </>}
+    {arr && lienzo && createPortal(<div className={'thp-drop' + (sobre ? ' on' : '')} onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setSobre(true) }} onDragLeave={() => setSobre(false)} onDrop={soltar}><b>Suelta aquí para agregar «{arr}»</b><small>Queda después de la diapositiva que estás viendo</small></div>, lienzo)}
   </div>
 }

@@ -282,3 +282,11 @@ def test_disenos_front_coinciden():
     from app.slides import DISENOS
     ts = (pathlib.Path(__file__).resolve().parents[2] / "frontend/src/PresentacionTH.tsx").read_text(encoding="utf-8")
     assert re.findall(r"\{ k: '([a-z-]+)', n:", ts) == list(DISENOS)
+
+
+def test_slide_doc_miniatura():
+    from fastapi.testclient import TestClient
+    from app.api import app
+    r = TestClient(app).post("/api/slide-doc", json={"estilo": "noche", "slide": {"type": "diseno", "disposicion": "dos-columnas", "title": "Hola", "zonas": [{"tipo": "cifra", "valor": 5}]}})
+    assert r.status_code == 200 and "dz-cifra" in r.text and "animation:none" in r.text
+    assert TestClient(app).post("/api/slide-doc", json={"slide": {"type": "nada"}}).status_code == 422
