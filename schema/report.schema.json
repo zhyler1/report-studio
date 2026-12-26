@@ -5900,6 +5900,72 @@
      },
      "title": "Columns",
      "type": "array"
+    },
+    "disposicion": {
+     "anyOf": [
+      {
+       "enum": [
+        "dos-columnas",
+        "tres-columnas",
+        "cuatro-cuadros",
+        "destacado-izquierda",
+        "destacado-derecha",
+        "barra-lateral",
+        "banda-superior",
+        "banda-inferior",
+        "cabecera-y-tres",
+        "seis-mosaico",
+        "mosaico-asimetrico",
+        "centro-y-lados",
+        "enfoque-y-franja",
+        "esquinas",
+        "escalera"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Disposicion"
+    },
+    "fondos": {
+     "anyOf": [
+      {
+       "items": {
+        "enum": [
+         "tarjeta",
+         "plano",
+         "azul",
+         "amarillo",
+         "rojo",
+         "tinta"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Fondos"
+    },
+    "espacio": {
+     "anyOf": [
+      {
+       "maximum": 48,
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Espacio"
     }
    },
    "required": [

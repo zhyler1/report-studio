@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal, Optional, Union
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 SCHEMA_VERSION = "1.0"
 
@@ -477,11 +477,30 @@ class MediaBlock(BlockBase):
     media: Media
 
 
+DISPOSICIONES = Literal["dos-columnas", "tres-columnas", "cuatro-cuadros", "destacado-izquierda", "destacado-derecha", "barra-lateral", "banda-superior", "banda-inferior",
+                        "cabecera-y-tres", "seis-mosaico", "mosaico-asimetrico", "centro-y-lados", "enfoque-y-franja", "esquinas", "escalera"]
+
+
+FONDOS_MOSAICO = Literal["tarjeta", "plano", "azul", "amarillo", "rojo", "tinta"]
+
+
 class Grid(BlockBase):
     """Reparte bloques en columnas."""
     type: Literal["grid"] = "grid"
     ratio: list[float] = [1, 1]
     columns: list[list["Block"]]
+    disposicion: Optional[DISPOSICIONES] = None   # si se elige una, las columnas pasan a ser las zonas de ese diseño (mosaico Tricolor): cada zona lleva casillas de cualquier tipo
+    fondos: Optional[list[FONDOS_MOSAICO]] = None # fondo de cada zona del mosaico, en orden (las que falten quedan en «tarjeta»)
+    espacio: Optional[int] = Field(None, ge=0, le=48)  # (14 si no se indica) separación entre zonas, en px
+
+    @model_validator(mode="after")
+    def _zonas(self):
+        if self.disposicion:   # el mosaico siempre tiene una lista de casillas por cada zona del diseño
+            from .slides import DISENOS
+            n = DISENOS[self.disposicion][3]
+            while len(self.columns) < n:
+                self.columns.append([])
+        return self
 
 
 class Group(BlockBase):
@@ -986,8 +1005,6 @@ class SlHitos(Base):
     nombre: str = "Hitos"
 
 
-DISPOSICIONES = Literal["dos-columnas", "tres-columnas", "cuatro-cuadros", "destacado-izquierda", "destacado-derecha", "barra-lateral", "banda-superior", "banda-inferior",
-                        "cabecera-y-tres", "seis-mosaico", "mosaico-asimetrico", "centro-y-lados", "enfoque-y-franja", "esquinas", "escalera"]
 
 
 class SlZona(Base):

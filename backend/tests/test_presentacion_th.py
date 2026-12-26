@@ -345,3 +345,15 @@ def test_zona_vacia_cuadros_solo_en_editor():
     ed = html.unescape(render_slides(b, None, edit=True)); pub = html.unescape(render_slides(b, None, edit=False))
     assert 'class="ph"' in ed and 'data-set=' in ed and 'items.0' in ed
     assert 'class="ph"' not in pub and 'data-set=' not in pub and 'Escribe' not in pub   # lo publicado no lleva los cuadros
+
+
+def test_mosaico_de_casillas_en_zonas():
+    from app import ingest
+    bl = {"type": "grid", "disposicion": "cabecera-y-tres", "fondos": ["azul", "tarjeta", "amarillo"],
+          "columns": [[{"type": "text", "text": "Hola mosaico"}], [{"type": "stat_grid", "items": [{"value": "4", "label": "x"}]}]]}
+    ok, bad = ingest._validate([bl])
+    assert not bad and len(ok[0]["columns"]) == 4          # se completan las zonas que faltan
+    assert ok[0]["fondos"] == ["azul", "tarjeta", "amarillo"]
+    # un grid normal no cambia (sin disposición no se agregan campos)
+    ok2, _ = ingest._validate([{"type": "grid", "columns": [[], []]}])
+    assert not ok2[0].get("disposicion") and not ok2[0].get("fondos") and ok2[0].get("espacio") is None

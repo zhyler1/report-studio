@@ -99,7 +99,7 @@ function FotoPalacio({ v, set }: { v: any; set: (v: any) => void }) {
 }
 
 /** Elegir cómo se reparten las zonas de un diseño viendo la forma de cada disposición (el contenido no cambia, solo su lugar). */
-function DisposicionPicker({ value, zonas, set }: { value: string; zonas: number; set: (v: string) => void }) {
+function DisposicionPicker({ value, zonas, set }: { value: string | null | undefined; zonas: number; set: (v: string) => void }) {
   const act = DISENOS_TH.find(x => x.k === value)
   return <div>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(64px,1fr))', gap: 6 }}>
@@ -111,7 +111,7 @@ function DisposicionPicker({ value, zonas, set }: { value: string; zonas: number
         <small style={{ display: 'block', fontSize: 10, lineHeight: 1.15, marginTop: 3 }}>{x.n}</small>
       </button>)}
     </div>
-    {act && <small className="mut">{act.n}: {act.d}. {zonas < act.z ? `Tiene ${act.z} zonas y llenaste ${zonas}: las otras quedan en blanco hasta que agregues zonas.` : zonas > act.z ? `Tiene ${act.z} zonas: las ${zonas - act.z} últimas de tu lista no se muestran (siguen guardadas).` : 'Se llenan todas las zonas.'}</small>}
+    {act && <small className="mut">{act.n}: {act.d}. {`Tiene ${act.z} zonas.`}</small>}
   </div>
 }
 
@@ -125,7 +125,6 @@ export function Field({ k, schema, value, set, parent }: { k: string; schema: S;
     return <div><label><input type="checkbox" style={{ width: 'auto' }} checked={on} onChange={e => set(e.target.checked ? blank(s) : null)} /> {name} <span className="mut">(opcional)</span></label>
       {on && <Inner k={k} s={s} value={value} set={set} parent={parent} />}</div>
   }
-  if (k === 'disposicion' && parent?.type === 'diseno' && Array.isArray(parent.zonas)) return <div><label>{name}</label><DisposicionPicker value={value} zonas={parent.zonas.length} set={set} /></div>
   const simple = s.type === 'boolean'
   if (simple) return <label style={{ display: 'flex', gap: 6, alignItems: 'center', textTransform: 'none' }}><input type="checkbox" style={{ width: 'auto' }} checked={!!value} onChange={e => set(e.target.checked)} /> {name}</label>
   return <div><label>{name}</label><Inner k={k} s={s} value={value} set={set} parent={parent} /></div>
@@ -248,7 +247,34 @@ export function ObjectField({ s, value, set, bare }: { s: S; value: any; set: (v
   const estilo = esBloque ? props.filter(([k]) => ESTILO.has(k)) : []   // en una casilla, lo de formato va plegado al final y el contenido queda arriba
   const rest = esBloque ? props.filter(([k]) => !ESTILO.has(k)) : props
   const sorted = [...rest.filter(([k]) => !ORDER_LAST.has(k)), ...rest.filter(([k]) => ORDER_LAST.has(k))]
-  const mk = ([k, p]: [string, S]) => (value.type === 'text' && k === 'text') ? <div key={k}><label>Texto</label><RichEditor value={value} set={set} /></div> : <Field key={k} k={k} schema={p} value={value[k]} parent={value} set={v => set({ ...value, [k]: v })} />
+  const zonaVacia = (i: number): any => ({ tipo: 'texto', fondo: i === 0 ? 'azul' : i === 2 ? 'amarillo' : 'tarjeta', titulo: '', texto: '' })
+  const esMos = value.type === 'grid'
+  const mk = ([k, p]: [string, S]) => {
+    if (value.type === 'diseno' && k === 'disposicion') {   // cambiar la disposición: las zonas se ajustan solas (se agregan vacías las que falten; las que sobran se conservan)
+      const zs: any[] = value.zonas || []
+      return <div key={k}><label>Disposición (cómo se reparten las zonas)</label><DisposicionPicker value={value.disposicion} zonas={zs.length}
+        set={v => { const z = DISENOS_TH.find(x => x.k === v)!.z; const n = [...zs]; while (n.length < z) n.push(zonaVacia(n.length)); set({ ...value, disposicion: v, zonas: n }) }} /></div>
+    }
+    if (esMos && k === 'disposicion') {   // casilla de columnas: con una disposición pasa a ser un mosaico donde cada zona recibe casillas de cualquier tipo
+      const cs: any[][] = value.columns || []
+      return <div key={k}><label>Disposición del mosaico</label>
+        <small className="mut">Cada zona recibe casillas de cualquier tipo con «+ Agregar casilla» en la página. Al cambiar de disposición, las casillas se acomodan solas.</small>
+        <DisposicionPicker value={value.disposicion} zonas={cs.length}
+          set={v => { const z = DISENOS_TH.find(x => x.k === v)!.z; const n = cs.map(c => [...c]); while (n.length < z) n.push([]); while (n.length > z) { const ex = n.pop()!; n[z - 1] = [...n[z - 1], ...ex] }; set({ ...value, disposicion: v, columns: n }) }} />
+        {value.disposicion && <div style={{ marginTop: 6 }}>
+          <label>Fondo de cada zona</label>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(110px,1fr))', gap: 4 }}>
+            {Array.from({ length: DISENOS_TH.find(x => x.k === value.disposicion)?.z || 0 }, (_, i) => <label key={i} style={{ fontSize: 12 }}>Zona {i + 1}
+              <select value={(value.fondos || [])[i] || 'tarjeta'} onChange={e => { const f = [...(value.fondos || [])]; while (f.length <= i) f.push('tarjeta'); f[i] = e.target.value; set({ ...value, fondos: f }) }}>
+                {['tarjeta', 'plano', 'azul', 'amarillo', 'rojo', 'tinta'].map(x => <option key={x} value={x}>{x}</option>)}</select></label>)}
+          </div>
+          <button type="button" style={{ marginTop: 6 }} onClick={() => set({ ...value, disposicion: null, fondos: null })}>Volver a columnas normales</button></div>}
+      </div>
+    }
+    if (esMos && value.disposicion && (k === 'fondos' || k === 'columns' || k === 'ratio')) return null
+    return mk0([k, p])
+  }
+  const mk0 = ([k, p]: [string, S]) => (value.type === 'text' && k === 'text') ? <div key={k}><label>Texto</label><RichEditor value={value} set={set} /></div> : <Field key={k} k={k} schema={p} value={value[k]} parent={value} set={v => set({ ...value, [k]: v })} />
   const fields = sorted.map(mk)
   if (estilo.length) fields.push(<details key="__estilo" className="sty"><summary>🎨 Estilo y formato de la casilla</summary>{estilo.map(mk)}</details>)
   const fix = mixed ? <div className="issues" style={{ background: '#fff8e6', borderColor: '#e8c36a', color: '#6b4e00' }}>

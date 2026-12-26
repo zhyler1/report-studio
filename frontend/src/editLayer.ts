@@ -256,6 +256,7 @@ export const COLORS = ['#C62828', '#E8711A', '#FDC800', '#2E9E5B', '#1F5FAF', '#
 
 const CSS = `
 .rs-add{margin:14px 0;padding:18px;border:2px dashed #9db4d8;border-radius:14px;text-align:center;color:#2160b0;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;background:rgba(33,96,176,.04)}
+.mos>.mc{min-height:90px}.mos>.mc>.rs-add{margin:0}.mos>.mf-azul>.rs-add,.mos>.mf-rojo>.rs-add,.mos>.mf-tinta>.rs-add{color:#fff;border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.1)}.mos>.mf-amarillo>.rs-add{color:#0B1E45;border-color:#0B1E45;background:rgba(11,30,69,.06)}
 .rs-ctr{display:flex;align-items:center;gap:10px;margin:8px 0 4px;font:600 12px Inter,system-ui,sans-serif;color:#5a6785}.rs-cdel{font:700 12px Inter,system-ui,sans-serif;border:1px solid #e3b3b3;background:#fff4f4;color:#b02121;border-radius:8px;padding:4px 10px;cursor:pointer}.rs-cdel:hover{background:#fde4e4}
 .rs-dropNew?: (list: string, index: number, type: string, side: boolean) => void
   add:hover{background:rgba(33,96,176,.12)}

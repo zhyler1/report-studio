@@ -729,7 +729,29 @@ def r_popup(b: PopupBlock, ctx: Ctx) -> str:
     return f'<div class="rs-pp">{t}{trig}{src}</div>'
 
 
+def r_mosaico(b: Grid, ctx: Ctx) -> str:
+    """Grid con disposición: las 15 disposiciones del diseño Tricolor, cada zona con sus casillas y su «+ Agregar casilla»."""
+    from .slides import DISENOS
+    cols, rows, areas, n, _, _ = DISENOS[b.disposicion]
+    zonas = [list(c) for c in b.columns]
+    while len(zonas) < n:
+        zonas.append([])
+    for extra in zonas[n:]:   # si el diseño tiene menos zonas que columnas guardadas, lo que sobra se muestra al final de la última zona (nada se pierde)
+        zonas[n - 1] += extra
+    celdas = ""
+    for i in range(n):
+        base = f"{ctx.path}.columns.{i}"
+        fondo = (b.fondos or [])[i] if i < len(b.fondos or []) else "tarjeta"
+        inner = render_list(zonas[i], ctx, base) + add_slot(ctx, base) if i < len(b.columns) else (add_slot(ctx, base) if ctx.edit else "")
+        celdas += f'<div class="mc mf-{fondo}" style="grid-area:z{i + 1}">{inner}</div>'
+    t = f'<h3 class="st" data-r>{esc(b.title)}</h3>' if b.title else ""
+    stl = f"grid-template-columns:{cols};grid-template-rows:{rows};grid-template-areas:{' '.join(chr(39) + a + chr(39) for a in areas)};gap:{14 if b.espacio is None else b.espacio}px"
+    return f'{t}{ctr_chip(ctx, "Mosaico", not any(b.columns))}<div class="mos" style="{stl}">{celdas}</div>'
+
+
 def r_grid(b: Grid, ctx: Ctx) -> str:
+    if b.disposicion:
+        return r_mosaico(b, ctx)
     t = f'<h3 class="st" data-r>{esc(b.title)}</h3>' if b.title else ""
     cols = ""
     for ci, col in enumerate(b.columns):
