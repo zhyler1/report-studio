@@ -683,7 +683,95 @@ class SlPresupuesto(Base):
     nombre: str = "Presupuesto"
 
 
-Slide = Annotated[Union[SlPortada, SlContexto, SlCronologia, SlRecursos, SlDimensiones, SlFactores, SlPresupuesto], Field(discriminator="type")]
+# ── diapositivas del tema Tricolor (la apariencia de la landing de Comunicación Interna) ──
+class SlCifra(Base):
+    valor: float = 0
+    sufijo: str = ""                 # « %», «+»…
+    label: str = ""
+    icon: str = ""                   # nombre de un ícono del catálogo (vacío = sin ícono)
+    color: Literal["blue", "yellow", "red"] = "blue"
+    barra: Optional[float] = None    # 0-100; vacío = proporcional a la cifra más alta
+
+
+class SlCifras(Base):
+    type: Literal["cifras"] = "cifras"
+    kicker: str = ""
+    title: str = "Cifras clave"
+    text: str = ""
+    items: list[SlCifra] = []
+    nota: str = ""                   # recuadro con borde amarillo al pie
+    source: str = ""
+    nombre: str = "Cifras"
+
+
+class SlCanal(Base):
+    nombre: str = ""
+    icon: str = "star"
+    color: Literal["blue", "yellow", "red"] = "blue"
+    etiqueta: str = ""               # vacío = «Existe», «Se refuerza» o «Nuevo» según el color
+    texto: str = ""
+
+
+class SlCanales(Base):
+    type: Literal["canales"] = "canales"
+    kicker: str = ""
+    title: str = "Cada canal tiene su papel"
+    text: str = ""
+    centro: str = "Información institucional"
+    items: list[SlCanal] = []
+    leyenda_azul: str = "Existe"
+    leyenda_amarillo: str = "Se refuerza o se incorpora"
+    leyenda_rojo: str = "Nuevo"
+    source: str = ""
+    nombre: str = "Canales"
+
+
+class SlCambio(Base):
+    n: str = ""
+    icon: str = "star"
+    title: str = ""
+    text: str = ""
+    resultado: str = ""              # «Resultado esperado»: se muestra aparte, en pequeño
+    color: Literal["blue", "yellow", "red"] = "blue"
+
+
+class SlCambios(Base):
+    type: Literal["cambios"] = "cambios"
+    kicker: str = ""
+    title: str = "Cuatro cambios"
+    text: str = ""
+    items: list[SlCambio] = []
+    resultado_label: str = "Resultado esperado"
+    source: str = ""
+    nombre: str = "Cambios"
+
+
+class SlNecesidad(Base):
+    icon: str = "star"
+    etiqueta: str = ""               # quién o qué (OTSI, Dependencias…)
+    title: str = ""
+    text: str = ""
+    color: Literal["blue", "yellow", "red"] = "blue"
+
+
+class SlPendiente(Base):
+    title: str = ""
+    text: str = ""
+
+
+class SlNecesidades(Base):
+    type: Literal["necesidades"] = "necesidades"
+    kicker: str = ""
+    title: str = "Lo que el plan necesita"
+    text: str = ""
+    items: list[SlNecesidad] = []
+    pendientes_titulo: str = ""
+    pendientes: list[SlPendiente] = []
+    source: str = ""
+    nombre: str = "Necesidades"
+
+
+Slide = Annotated[Union[SlPortada, SlContexto, SlCronologia, SlRecursos, SlDimensiones, SlFactores, SlPresupuesto, SlCifras, SlCanales, SlCambios, SlNecesidades], Field(discriminator="type")]
 
 
 class InfoItem(Base):
@@ -793,7 +881,7 @@ class SlidesBlock(BlockBase):
     slides: list[Slide] = []
     logo: str = ""                       # logo de la esquina (vacío = el de Presidencia)
     pie: str = "www.presidencia.gov.co"  # franja amarilla al pie
-    tema: Literal["oscuro", "beige", "claro"] = "oscuro"  # oscuro = azul noche (original) · beige = beige y azul claro · claro = blanco y azul hielo; ambos claros con texto azul marino
+    tema: Literal["oscuro", "beige", "claro", "tricolor"] = "oscuro"  # tricolor = la landing de Comunicación Interna (papel claro, tinta, franja de la bandera, letra Anybody) · oscuro = azul noche (original) · beige = beige y azul claro · claro = blanco y azul hielo; ambos claros con texto azul marino
 
 
 Block = Annotated[

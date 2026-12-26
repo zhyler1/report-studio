@@ -14931,6 +14931,302 @@
    "title": "Series",
    "type": "object"
   },
+  "SlCambio": {
+   "additionalProperties": false,
+   "properties": {
+    "n": {
+     "default": "",
+     "title": "N",
+     "type": "string"
+    },
+    "icon": {
+     "default": "star",
+     "title": "Icon",
+     "type": "string"
+    },
+    "title": {
+     "default": "",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "resultado": {
+     "default": "",
+     "title": "Resultado",
+     "type": "string"
+    },
+    "color": {
+     "default": "blue",
+     "enum": [
+      "blue",
+      "yellow",
+      "red"
+     ],
+     "title": "Color",
+     "type": "string"
+    }
+   },
+   "title": "SlCambio",
+   "type": "object"
+  },
+  "SlCambios": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "cambios",
+     "default": "cambios",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "Cuatro cambios",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlCambio"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "resultado_label": {
+     "default": "Resultado esperado",
+     "title": "Resultado Label",
+     "type": "string"
+    },
+    "source": {
+     "default": "",
+     "title": "Source",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Cambios",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlCambios",
+   "type": "object"
+  },
+  "SlCanal": {
+   "additionalProperties": false,
+   "properties": {
+    "nombre": {
+     "default": "",
+     "title": "Nombre",
+     "type": "string"
+    },
+    "icon": {
+     "default": "star",
+     "title": "Icon",
+     "type": "string"
+    },
+    "color": {
+     "default": "blue",
+     "enum": [
+      "blue",
+      "yellow",
+      "red"
+     ],
+     "title": "Color",
+     "type": "string"
+    },
+    "etiqueta": {
+     "default": "",
+     "title": "Etiqueta",
+     "type": "string"
+    },
+    "texto": {
+     "default": "",
+     "title": "Texto",
+     "type": "string"
+    }
+   },
+   "title": "SlCanal",
+   "type": "object"
+  },
+  "SlCanales": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "canales",
+     "default": "canales",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "Cada canal tiene su papel",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "centro": {
+     "default": "Información institucional",
+     "title": "Centro",
+     "type": "string"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlCanal"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "leyenda_azul": {
+     "default": "Existe",
+     "title": "Leyenda Azul",
+     "type": "string"
+    },
+    "leyenda_amarillo": {
+     "default": "Se refuerza o se incorpora",
+     "title": "Leyenda Amarillo",
+     "type": "string"
+    },
+    "leyenda_rojo": {
+     "default": "Nuevo",
+     "title": "Leyenda Rojo",
+     "type": "string"
+    },
+    "source": {
+     "default": "",
+     "title": "Source",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Canales",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlCanales",
+   "type": "object"
+  },
+  "SlCifra": {
+   "additionalProperties": false,
+   "properties": {
+    "valor": {
+     "default": 0,
+     "title": "Valor",
+     "type": "number"
+    },
+    "sufijo": {
+     "default": "",
+     "title": "Sufijo",
+     "type": "string"
+    },
+    "label": {
+     "default": "",
+     "title": "Label",
+     "type": "string"
+    },
+    "icon": {
+     "default": "",
+     "title": "Icon",
+     "type": "string"
+    },
+    "color": {
+     "default": "blue",
+     "enum": [
+      "blue",
+      "yellow",
+      "red"
+     ],
+     "title": "Color",
+     "type": "string"
+    },
+    "barra": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Barra"
+    }
+   },
+   "title": "SlCifra",
+   "type": "object"
+  },
+  "SlCifras": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "cifras",
+     "default": "cifras",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "Cifras clave",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlCifra"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "nota": {
+     "default": "",
+     "title": "Nota",
+     "type": "string"
+    },
+    "source": {
+     "default": "",
+     "title": "Source",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Cifras",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlCifras",
+   "type": "object"
+  },
   "SlContexto": {
    "additionalProperties": false,
    "properties": {
@@ -15359,6 +15655,102 @@
    "title": "SlHito",
    "type": "object"
   },
+  "SlNecesidad": {
+   "additionalProperties": false,
+   "properties": {
+    "icon": {
+     "default": "star",
+     "title": "Icon",
+     "type": "string"
+    },
+    "etiqueta": {
+     "default": "",
+     "title": "Etiqueta",
+     "type": "string"
+    },
+    "title": {
+     "default": "",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "color": {
+     "default": "blue",
+     "enum": [
+      "blue",
+      "yellow",
+      "red"
+     ],
+     "title": "Color",
+     "type": "string"
+    }
+   },
+   "title": "SlNecesidad",
+   "type": "object"
+  },
+  "SlNecesidades": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "necesidades",
+     "default": "necesidades",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "Lo que el plan necesita",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlNecesidad"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "pendientes_titulo": {
+     "default": "",
+     "title": "Pendientes Titulo",
+     "type": "string"
+    },
+    "pendientes": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlPendiente"
+     },
+     "title": "Pendientes",
+     "type": "array"
+    },
+    "source": {
+     "default": "",
+     "title": "Source",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Necesidades",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlNecesidades",
+   "type": "object"
+  },
   "SlPar": {
    "additionalProperties": false,
    "properties": {
@@ -15396,6 +15788,23 @@
     }
    },
    "title": "SlPaso",
+   "type": "object"
+  },
+  "SlPendiente": {
+   "additionalProperties": false,
+   "properties": {
+    "title": {
+     "default": "",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    }
+   },
+   "title": "SlPendiente",
    "type": "object"
   },
   "SlPortada": {
@@ -16051,10 +16460,14 @@
      "items": {
       "discriminator": {
        "mapping": {
+        "cambios": "#/$defs/SlCambios",
+        "canales": "#/$defs/SlCanales",
+        "cifras": "#/$defs/SlCifras",
         "contexto": "#/$defs/SlContexto",
         "cronologia": "#/$defs/SlCronologia",
         "dimensiones": "#/$defs/SlDimensiones",
         "factores": "#/$defs/SlFactores",
+        "necesidades": "#/$defs/SlNecesidades",
         "portada": "#/$defs/SlPortada",
         "presupuesto": "#/$defs/SlPresupuesto",
         "recursos": "#/$defs/SlRecursos"
@@ -16082,6 +16495,18 @@
        },
        {
         "$ref": "#/$defs/SlPresupuesto"
+       },
+       {
+        "$ref": "#/$defs/SlCifras"
+       },
+       {
+        "$ref": "#/$defs/SlCanales"
+       },
+       {
+        "$ref": "#/$defs/SlCambios"
+       },
+       {
+        "$ref": "#/$defs/SlNecesidades"
        }
       ]
      },
@@ -16103,7 +16528,8 @@
      "enum": [
       "oscuro",
       "beige",
-      "claro"
+      "claro",
+      "tricolor"
      ],
      "title": "Tema",
      "type": "string"

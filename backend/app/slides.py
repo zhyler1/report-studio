@@ -2,11 +2,14 @@
 
 En el editor (`edit=True`) cada texto editable lleva `data-sp` (ruta dentro del bloque) y `data-raw` (el texto tal como se escribe),
 para poder cambiarlo con doble clic sobre la vista previa."""
+import base64
 import html as _html
 import re
+from functools import lru_cache
 from pathlib import Path
 
-from .schema import (SlidesBlock, SlPortada, SlContexto, SlCronologia, SlRecursos, SlDimensiones, SlFactores, SlPresupuesto)
+from . import iconos
+from .schema import (SlidesBlock, SlPortada, SlContexto, SlCronologia, SlRecursos, SlDimensiones, SlFactores, SlPresupuesto, SlCifras, SlCanales, SlCambios, SlNecesidades)
 
 TPL = Path(__file__).parent / "templates"
 LOGO = "https://media.presidencia.gov.co/Intranet/th/NOVIEMBRE2026/LOGO%20BLANCO.png"
@@ -229,9 +232,135 @@ def _presupuesto(b, s: SlPresupuesto, ed, p, si) -> str:
     return (f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, "")}{_intro(s, ed, p)}<div class="fcs b3">{cards}</div>{total}{modals}</section>')
 
 
+# ───────── diapositivas del tema Tricolor ─────────
+_COL3 = {"blue": "var(--k-blue)", "yellow": "var(--k-yel)", "red": "var(--k-red)"}
+_ICO3 = {"blue": "var(--k-blue)", "yellow": "var(--k-gold)", "red": "var(--k-red)"}
+_ICO3_ON = {"blue": "#fff", "yellow": "#0C1633", "red": "#fff"}
+_ETIQ3 = {"blue": "Existe", "yellow": "Se refuerza", "red": "Nuevo"}
+
+
+def _ico(nombre: str, cls: str = "ti") -> str:
+    cat = iconos.catalogo()
+    d = (cat.get(nombre) or cat["star"])["d"]
+    return f'<svg class="{cls}" viewBox="0 0 256 256" aria-hidden="true">{d}</svg>'
+
+
+def _num(v: float) -> str:
+    if float(v).is_integer():
+        return f"{int(v):,}".replace(",", ".")
+    return f"{v:,.2f}".rstrip("0").rstrip(".").replace(",", "§").replace(".", ",").replace("§", ".")
+
+
+def _lineas3(txt: str, ancho: int = 14) -> list[str]:
+    out = [""]
+    for w in txt.split():
+        if out[-1] and len(out[-1]) + 1 + len(w) > ancho:
+            out.append(w)
+        else:
+            out[-1] = (out[-1] + " " + w).strip()
+    return out
+
+
+def _cifras(b, s: SlCifras, ed, p) -> str:
+    n = len(s.items)
+    mx = max([c.valor for c in s.items] or [1]) or 1
+    rows = ""
+    for i, c in enumerate(s.items):
+        w = c.barra if c.barra is not None else c.valor * 100 / mx
+        ico = _ico(c.icon) if c.icon else ""
+        rows += (f'<div class="kc a" style="--c:{_COL3[c.color]};--d:{.15 + i * .06:.2f}s"><b class="kn">{_num(c.valor)}{e(c.sufijo)}</b>'
+                 f'<div class="kl"><span{_sp(ed, f"{p}.items.{i}.label", c.label)}>{ico}{mk(c.label)}</span><i class="kb"><u style="width:{max(0, min(100, w)):.1f}%"></u></i></div></div>')
+    cls = "big" if n <= 3 else ("dos" if n > 5 else "uno m")
+    nota = f'<div class="kt a" style="--d:.6s"{_sp(ed, p + ".nota", s.nota)}>{mk(s.nota)}</div>' if s.nota else ""
+    return (f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}<div class="kcs {cls}">{rows}</div>{nota}</section>')
+
+
+def _canales(b, s: SlCanales, ed, p) -> str:
+    n = len(s.items)
+    if not n:
+        return f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}</section>'
+    import math
+    cx, cy, rx, ry = 450, 320, 262, 212
+    lin, nod = "", ""
+    for i, c in enumerate(s.items):
+        a = -math.pi / 2 + 2 * math.pi * i / n
+        co, si = math.cos(a), math.sin(a)
+        x, y = cx + rx * co, cy + ry * si
+        lin += f'<line class="hn-ln" x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" style="--c:{_COL3[c.color]}"' + (' stroke-dasharray="7 7"' if c.color == "red" else "") + "/>"
+        d = (iconos.catalogo().get(c.icon) or iconos.catalogo()["star"])["d"]
+        ls = _lineas3(c.nombre, 14)
+        # el rótulo va al lado del nodo (a la derecha o a la izquierda) y solo arriba o abajo si el nodo está sobre el eje vertical
+        if co > .3:
+            ax, tx0, ty0 = "start", x + 52, y - (len(ls) - 1) * 12 + 7
+        elif co < -.3:
+            ax, tx0, ty0 = "end", x - 52, y - (len(ls) - 1) * 12 + 7
+        elif si < 0:
+            ax, tx0, ty0 = "middle", x, y - 54 - (len(ls) - 1) * 24
+        else:
+            ax, tx0, ty0 = "middle", x, y + 68
+        tx = "".join(f'<tspan x="{tx0:.1f}" dy="{0 if j == 0 else 24}">{e(l)}</tspan>' for j, l in enumerate(ls))
+        nod += (f'<g class="hn{" on" if i == 0 else ""}" tabindex="0" role="button" data-i="{i}" aria-label="{e(c.nombre)}" style="--c:{_COL3[c.color]};--ic:{_ICO3[c.color]};--ich:{_ICO3_ON[c.color]}">'
+                f'<circle class="hn-halo" cx="{x:.1f}" cy="{y:.1f}" r="58"/><circle class="hn-b" cx="{x:.1f}" cy="{y:.1f}" r="42"/>'
+                f'<svg x="{x - 22:.1f}" y="{y - 22:.1f}" width="44" height="44" viewBox="0 0 256 256" class="hn-i">{d}</svg>'
+                f'<text x="{tx0:.1f}" y="{ty0:.1f}" text-anchor="{ax}">{tx}</text></g>')
+    cl = _lineas3(s.centro, 11)
+    y0 = cy + 6 - (len(cl) - 1) * 11
+    ct = "".join(f'<tspan x="{cx}" dy="{0 if j == 0 else 23}">{e(l)}</tspan>' for j, l in enumerate(cl))
+    hub = f'<g class="hn-hub"><circle cx="{cx}" cy="{cy}" r="84"/><text x="{cx}" y="{y0}">{ct}</text></g>'
+    det = ""
+    for i, c in enumerate(s.items):
+        ip = f"{p}.items.{i}"
+        det += (f'<div class="cn-d{" on" if i == 0 else ""}" data-i="{i}" style="--c:{_COL3[c.color]}"><span class="chip{" y" if c.color == "yellow" else ""}"{_sp(ed, ip + ".etiqueta", c.etiqueta)}>{e(c.etiqueta or _ETIQ3[c.color])}</span>'
+                f'<h3{_sp(ed, ip + ".nombre", c.nombre)}>{mk(c.nombre)}</h3><p{_sp(ed, ip + ".texto", c.texto)}>{mk(c.texto)}</p></div>')
+    leg = "".join(f'<span style="--c:{_COL3[k]}"><i></i>{e(t)}</span>' for k, t in (("blue", s.leyenda_azul), ("yellow", s.leyenda_amarillo), ("red", s.leyenda_rojo)) if t)
+    return (f'<section class="s cn" data-t="{e(s.nombre)}">{_foot(b, s.source)}<div class="cn-l">{_intro(s, ed, p)}<div class="cn-det a" style="--d:.3s" aria-live="polite">{det}</div></div>'
+            f'<div class="cn-r a" style="--d:.2s"><svg viewBox="0 0 900 640" role="group" aria-label="Mapa: {e(s.centro)}">{lin}{nod}{hub}</svg>'
+            f'{"<div class=cn-leg>" + leg + "</div>" if leg else ""}</div></section>').replace("class=cn-leg", 'class="cn-leg"')
+
+
+def _cambios(b, s: SlCambios, ed, p) -> str:
+    n = len(s.items)
+    cols = n if n <= 4 else 4
+    cards = ""
+    for i, c in enumerate(s.items):
+        ip = f"{p}.items.{i}"
+        res = (f'<div class="cbx-r"><small>{e(s.resultado_label)}</small><span{_sp(ed, ip + ".resultado", c.resultado)}>{mk(c.resultado)}</span></div>') if c.resultado else ""
+        no = f'<b class="cbx-n"{_sp(ed, ip + ".n", c.n)}>{e(c.n or i + 1)}</b>'
+        cards += (f'<div class="cbx a" style="--c:{_COL3[c.color]};--ic:{_ICO3[c.color]};--d:{.15 + i * .07:.2f}s"><div class="cbx-h"><span class="cbx-i">{_ico(c.icon)}</span>{no}</div>'
+                  f'<h4{_sp(ed, ip + ".title", c.title)}>{mk(c.title)}</h4><p{_sp(ed, ip + ".text", c.text)}>{mk(c.text)}</p>{res}</div>')
+    return (f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}<div class="cbxs{" c8" if n > 4 else " c4"}" style="grid-template-columns:repeat({max(cols, 1)},minmax(0,1fr))">{cards}</div></section>')
+
+
+def _necesidades(b, s: SlNecesidades, ed, p) -> str:
+    n = len(s.items)
+    cards = ""
+    for i, c in enumerate(s.items):
+        ip = f"{p}.items.{i}"
+        et = f'<span class="chip{" y" if c.color == "yellow" else ""}"{_sp(ed, ip + ".etiqueta", c.etiqueta)}>{e(c.etiqueta)}</span>' if c.etiqueta else ""
+        cards += (f'<div class="nc a" style="--c:{_COL3[c.color]};--ic:{_ICO3[c.color]};--d:{.15 + i * .08:.2f}s"><span class="nc-i">{_ico(c.icon)}</span>{et}'
+                  f'<h4{_sp(ed, ip + ".title", c.title)}>{mk(c.title)}</h4><p{_sp(ed, ip + ".text", c.text)}>{mk(c.text)}</p></div>')
+    pend = ""
+    if s.pendientes:
+        li = "".join(f'<li><b{_sp(ed, f"{p}.pendientes.{i}.title", q.title)}>{mk(q.title)}</b><span{_sp(ed, f"{p}.pendientes.{i}.text", q.text)}>{mk(q.text)}</span></li>' for i, q in enumerate(s.pendientes))
+        pend = (f'<div class="pe a" style="--d:.55s"><div class="bt"{_sp(ed, p + ".pendientes_titulo", s.pendientes_titulo)}>{mk(s.pendientes_titulo)}</div><ul>{li}</ul></div>')
+    return (f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}<div class="ncs" style="grid-template-columns:repeat({max(min(n, 4), 1)},minmax(0,1fr))">{cards}</div>{pend}</section>')
+
+
+
+@lru_cache(maxsize=1)
+def _fuentes_tricolor() -> str:
+    """Anybody (títulos, ancho variable) y Public Sans (texto), incrustadas: el iframe no puede cargar fuentes de afuera ni de Google (bloqueado en la red del DAPRE)."""
+    fonts = TPL.parent / "assets" / "fonts"
+    ff = ""
+    for fam, f, extra in (("Anybody", "anybody", "font-stretch:50% 150%;"), ("Public Sans", "publicsans", "")):
+        b64 = base64.b64encode((fonts / f"{f}.woff2").read_bytes()).decode()
+        ff += f"@font-face{{font-family:'{fam}';src:url(data:font/woff2;base64,{b64}) format('woff2');font-weight:100 900;{extra}font-style:normal;font-display:swap}}"
+    return ff
+
+
 def _logo_arriba(b: SlidesBlock) -> str:
     """Temas claros (beige y claro): el logo va una sola vez, arriba a la izquierda de la presentación, y no se repite en cada diapositiva."""
-    if b.tema == "oscuro":
+    if b.tema == "oscuro" or (b.tema == "tricolor" and not b.logo):
         return ""
     return f'<div class="lgtop"><img src="{e(b.logo or LOGO_COLOR)}" alt="Presidencia" onerror="this.style.display=\'none\'"></div>'
 
@@ -300,18 +429,29 @@ def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Prese
             secs += _factores(b, s, edit, p, i)
         elif isinstance(s, SlPresupuesto):
             secs += _presupuesto(b, s, edit, p, i)
+        elif isinstance(s, SlCifras):
+            secs += _cifras(b, s, edit, p)
+        elif isinstance(s, SlCanales):
+            secs += _canales(b, s, edit, p)
+        elif isinstance(s, SlCambios):
+            secs += _cambios(b, s, edit, p)
+        elif isinstance(s, SlNecesidades):
+            secs += _necesidades(b, s, edit, p)
     n = len(b.slides)
     dots = "".join(f'<button type="button" data-i="{i}" aria-label="Diapositiva {i + 1}"></button>' for i in range(n))
     css = (TPL / "slides.css").read_text(encoding="utf-8")
     if b.tema != "oscuro":
-        css = _tema_claro(css, b.tema)
+        css = _tema_claro(css, "claro" if b.tema == "tricolor" else b.tema)
+    css += (TPL / "slides_nuevas.css").read_text(encoding="utf-8")
+    if b.tema == "tricolor":
+        css = _fuentes_tricolor() + css + (TPL / "slides_tricolor.css").read_text(encoding="utf-8")
     js = (TPL / "slides.js").read_text(encoding="utf-8")
     msg = (TPL / "slides_msg.js").read_text(encoding="utf-8")
     if edit:
         css += (TPL / "slides_edit.css").read_text(encoding="utf-8")
         msg += (TPL / "slides_edit.js").read_text(encoding="utf-8")
     doc = (f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>{css}</style></head>'
-           f'<body><div class="efr2">{_logo_arriba(b)}<div class="st">{secs}{lb}</div><div class="nv"><button type="button" class="b pv" aria-label="Anterior">‹</button>'
+           f'<body><div class="efr2 t-{b.tema}">{_logo_arriba(b)}<div class="st">{secs}{lb}</div><div class="nv"><button type="button" class="b pv" aria-label="Anterior">‹</button>'
            f'<span class="c">1 / {max(n, 1)}</span><button type="button" class="b nx" aria-label="Siguiente">›</button></div><div class="ds">{dots}</div>'
            f'<script>{js}</script></div><script>{msg}</script></body></html>')
     alto = max(int(b.alto_min or 0), 420)

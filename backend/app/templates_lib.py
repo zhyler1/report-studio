@@ -158,3 +158,5 @@ from .templates_slides import SLIDES_TPL  # noqa: E402
 BUILTIN += SLIDES_TPL
 from .templates_plan_ci import PLAN_CI  # noqa: E402
 BUILTIN.append(PLAN_CI)
+from .templates_th import PRESENTACION_TH  # noqa: E402
+BUILTIN.insert(0, PRESENTACION_TH)

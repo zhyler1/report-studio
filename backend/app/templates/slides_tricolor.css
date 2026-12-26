@@ -1,0 +1,40 @@
+
+/* ── tema Tricolor: la landing de Comunicación Interna llevada a diapositivas ──
+   papel claro, tinta, la bandera como estructura (franja 2:1:1) y letra ancha y pesada (Anybody) para titulares */
+.efr2.t-tricolor{--disp:"Anybody","Arial Black",system-ui,sans-serif;--sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--tx:#0C1633;--mu:#4D5976;--yt:#7D6300;--ot:#003893;--y:#FCD116;--o:#003893}
+.efr2.t-tricolor .st{background:#F6F7F9;border-radius:.6cqw;box-shadow:0 18px 50px -22px rgba(12,22,51,.4)}
+.efr2.t-tricolor .s::before,.efr2.t-tricolor .s::after{display:none}
+.efr2.t-tricolor .s{padding-top:4.2cqw}
+.efr2.t-tricolor .bar{top:0;bottom:auto;height:.7cqw;font-size:0;line-height:0;color:transparent;background:linear-gradient(90deg,#FCD116 0 50%,#003893 50% 75%,#CE1126 75%)}
+.efr2.t-tricolor .kk{color:var(--yt);letter-spacing:.14em}
+.efr2.t-tricolor h2,.efr2.t-tricolor h3,.efr2.t-tricolor h4{font-family:var(--disp);font-stretch:125%;color:#0C1633}
+.efr2.t-tricolor h2{font-weight:800;font-size:3.5cqw;line-height:1.03;letter-spacing:-.01em;max-width:72cqw}
+.efr2.t-tricolor h2 em{color:#003893}
+.efr2.t-tricolor .ul{width:100%;max-width:100%;height:.28cqw;border-radius:0;background:#0C1633;margin-top:1.1cqw;opacity:.9}
+.efr2.t-tricolor .hd{margin-bottom:1.3cqw}
+.efr2.t-tricolor .fu{color:#4D5976}
+.efr2.t-tricolor .nv .b{border-radius:.3cqw}
+.efr2.t-tricolor .cd{background:#fff;border-color:#D8DDE8;backdrop-filter:none;border-radius:.6cqw}
+.efr2.t-tricolor .tp{color:#0C1633}
+.efr2.t-tricolor .tp b{color:#0C1633}
+.efr2.t-tricolor .tp em{color:#003893}
+.efr2.t-tricolor .bt{color:var(--yt)}
+.efr2.t-tricolor .ph4 button.on,.efr2.t-tricolor .ph4 button:hover{background:#FCD116;color:#0C1633}
+/* portada: la bandera en proporción 2:1:1, un renglón del título en cada franja */
+.efr2.t-tricolor .cv{padding:0;gap:0;background:linear-gradient(180deg,#FCD116 0 50%,#003893 50% 75%,#CE1126 75%)}
+.efr2.t-tricolor .cv .l{position:absolute;inset:0;display:grid;grid-template-rows:2fr 1fr 1fr;padding:0 5cqw}
+.efr2.t-tricolor .cv .tag{position:absolute;left:5cqw;top:3.2cqw;background:#0C1633;color:#FCD116;border-radius:.3cqw;letter-spacing:.14em}
+.efr2.t-tricolor .cv h1{grid-row:1;align-self:center;margin:2cqw 0 0;font:800 6.4cqw/.98 var(--disp);font-stretch:125%;letter-spacing:-.01em;color:#0C1633}
+.efr2.t-tricolor .cv h1 em{color:#fff;background:#003893;padding:0 .8cqw}
+.efr2.t-tricolor .cv p{grid-row:2;align-self:center;margin:0;color:#fff;font:600 1.8cqw/1.35 var(--sans);max-width:50cqw}
+.efr2.t-tricolor .cv .me{grid-row:3;align-self:center;margin:0;color:#fff;font:700 1.2cqw var(--sans)}
+.efr2.t-tricolor .cv .me i{background:#FCD116}
+.efr2.t-tricolor .cv .r{position:absolute;right:5cqw;bottom:3cqw;width:24cqw;flex:none}
+.efr2.t-tricolor .cv .ph{transform:none;animation:none;border:.3cqw solid #fff;border-radius:.6cqw}
+/* cronología: línea con puntos */
+.efr2.t-tricolor .tl .it{background:#fff;border:1px solid #D8DDE8;border-top:.4cqw solid #003893}
+.efr2.t-tricolor .tl .it .dt{color:#003893}
+/* franja de la bandera como separador de los grupos que lo piden */
+.efr2.t-tricolor .lg2 i{border-radius:50%}
+
+.efr2.t-tricolor .cv .bar{display:none}
