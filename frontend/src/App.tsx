@@ -1,5 +1,5 @@
 import Outline from './Outline'
-import PresentacionTH from './PresentacionTH'
+import PanelTricolor from './PanelTricolor'
 import Gallery from './Gallery'
 import ChartGallery, { demoDe } from './ChartGallery'
 import ElementGallery from './ElementGallery'
@@ -810,8 +810,8 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
       const base = JSON.parse(JSON.stringify(r.data.sections[0] || {})); delete base.tabs
       const sec = { ...base, id: 'seccion-1', label: 'Mi primera sección', title: 'Mi primera sección', subtitle: '', blocks: [], hidden: false, home: { title: 'Mi primera sección', columns: 0, text: '', tag: '', tag_tone: 'red', stats: [] } }
       const meta = { ...r.data.meta, title: 'Informe Tricolor', subtitle: '', show_alerts: false, theme: { ...(r.data.meta.theme || {}), identidad: 'tricolor', cover: 'pixeles' } }
-      const s = await api.save(r.id, { ...r.data, meta, sections: [sec] }, 'Informe Tricolor'); await refresh(); setId(r.id); LS.set('id', r.id); loadD(s.data); setSaved(JSON.stringify(s.data)); setRail('elementos')
-      flash('Informe Tricolor en blanco: arrastra casillas desde «Elementos» (categorías «Tricolor · …»)')
+      const s = await api.save(r.id, { ...r.data, meta, sections: [sec] }, 'Informe Tricolor'); await refresh(); setId(r.id); LS.set('id', r.id); loadD(s.data); setSaved(JSON.stringify(s.data)); setRail('th')
+      flash('Informe Tricolor en blanco: arrastra casillas desde el panel «Tricolor»')
     } catch (x: any) { alert((x.issues?.length ? x.issues : [x.message]).join('\n')) }
   }
   const [ren, setRen] = useState<{ id: number; text: string } | null>(null)   // renombrar con doble clic en la barra lateral
@@ -868,12 +868,12 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
         admin={esAdmin} openDrawer={openDrawer} insert={insert} openTpl={openTpl} openCatalog={() => setRail('elementos')} op={op} kinds={kinds} />
       {issues.length > 0 && <div className="issues" style={{ margin: '6px 12px' }}><b>Avisos (para guardar hay que corregirlos):</b><ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{issues.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
       <div className="work">
-        <nav className="rail">{([['th', 'present', 'Present. TH'], ['plantillas', 'layers', 'Plantillas'], ['elementos', 'plus', 'Elementos'], ['estructura', 'list', 'Estructura'], ['ia', 'spark', 'IA']] as [Rail, string, string][]).concat(sel ? [['casilla', 'sliders', 'Casilla']] : []).map(([k, i, l]) =>
+        <nav className="rail">{([['th', 'present', 'Tricolor'], ['plantillas', 'layers', 'Plantillas'], ['elementos', 'plus', 'Elementos'], ['estructura', 'list', 'Estructura'], ['ia', 'spark', 'IA']] as [Rail, string, string][]).concat(sel ? [['casilla', 'sliders', 'Casilla']] : []).map(([k, i, l]) =>
           <button key={k} className={rail === k ? 'on' : ''} title={l} onClick={() => setRail(r => r === k ? null : k)}><Ic n={i} /><span>{l}</span></button>)}</nav>
         {rail && <div className="gal">
-          <div className="galh"><b>{({ th: 'Presentación TH', plantillas: 'Plantillas', elementos: 'Elementos', estructura: 'Estructura del informe', ia: 'Asistente de IA', casilla: 'Propiedades' } as Record<Rail, string>)[rail]}</b><button title="Cerrar el panel" onClick={() => setRail(null)}>✕</button></div>
+          <div className="galh"><b>{({ th: 'Casillas Tricolor', plantillas: 'Plantillas', elementos: 'Elementos', estructura: 'Estructura del informe', ia: 'Asistente de IA', casilla: 'Propiedades' } as Record<Rail, string>)[rail]}</b><button title="Cerrar el panel" onClick={() => setRail(null)}>✕</button></div>
           <div className="galb">
-            {rail === 'th' && <PresentacionTH d={d} setD={setD} newSection={newSection} flash={flash} goPreview={goPreview} />}
+            {rail === 'th' && <PanelTricolor d={d} setD={setD} flash={flash} onPick={id => insert('el:' + id)} />}
             {rail === 'plantillas' && <Gallery d={d} setD={setD} si={(() => { const w = where(); return w ? w.si : 0 })()} addBlocks={(si, bl) => addLoaded(si, bl)} newSection={newSection} flash={flash} />}
             {rail === 'elementos' && <div className="els"><p className="mut">Arrastra una casilla a la página, o haz clic para agregarla debajo de la seleccionada o al final de la sección que ves.</p>
               <input className="els-q" type="search" placeholder="Buscar: cifra, alerta, tabla, dona…" value={qEl} onChange={e => setQEl(e.target.value)} />
