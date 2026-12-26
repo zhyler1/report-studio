@@ -23,7 +23,7 @@ export const setAt = (d: Json, p: string, v: Json): Json => {
   const ks = p.split('.').filter(Boolean)
   if (!ks.length) return v
   const rec = (o: Json, i: number): Json => {
-    const c = Array.isArray(o) ? [...o] : { ...o }
+    const c = Array.isArray(o) ? [...o] : (o == null && /^\d+$/.test(ks[i])) ? [] : { ...o }   // un campo que aún no existe y se escribe por índice (items.0) es una lista, no un objeto
     c[ks[i]] = i === ks.length - 1 ? v : rec(o[ks[i]], i + 1)
     return c
   }

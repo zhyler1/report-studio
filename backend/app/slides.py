@@ -773,19 +773,39 @@ DISENOS = {
 _FONDO_ICO = {"tarjeta": "", "plano": "", "azul": "", "amarillo": "", "rojo": "", "tinta": ""}
 
 
+_TIPOS_ZONA = [("texto", "Texto"), ("cifra", "Cifra"), ("lista", "Lista"), ("tarjeta", "Tarjeta"), ("cita", "Cita"), ("pasos", "Pasos"), ("barras", "Barras"), ("grafico", "Gráfico"), ("semaforo", "Semáforo"), ("imagen", "Imagen")]
+
+
+def _vacia(z) -> bool:
+    return not (z.titulo or z.texto or z.items or z.puntos or z.luces or z.valor or z.imagen)
+
+
+def _ph(path: str, tag: str, txt: str) -> str:
+    """Cuadro para escribir en una zona vacía (solo en el editor; lo publicado no lo lleva)."""
+    return f'<{tag} class="ph" data-sp="{e(path)}" data-raw="">{e(txt)}</{tag}>'
+
+
 def _zona(z, i: int, ed, ip: str) -> str:
     t = z.tipo
     h = f'<h4{_sp(ed, ip + ".titulo", z.titulo)}>{mk(z.titulo)}</h4>' if z.titulo else ""
     pr = f'<p{_sp(ed, ip + ".texto", z.texto)}>{mk(z.texto)}</p>' if z.texto else ""
+    vacia = bool(ed) and _vacia(z)
+    if vacia:   # zona sin contenido: cuadros para escribir y botones para elegir qué lleva
+        if t != "cita":
+            h = _ph(ip + ".titulo", "h4", "Escribe el título")
+            if t in ("texto", "tarjeta", "cifra"):
+                pr = _ph(ip + ".texto", "p", "Escribe el texto")
     if t == "cifra":
         cuerpo = f'<b class="dz-n"{_cu(z.valor, z.sufijo)}>{_num(z.valor)}{e(z.sufijo)}</b>{h}{pr}'
     elif t == "lista":
         li = "".join(f'<li{_sp(ed, f"{ip}.items.{k}", x)}><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>{mk(x)}</span></li>' for k, x in enumerate(z.items))
+        if vacia and not li:
+            li = f'<li><i></i>{_ph(ip + ".items.0", "span", "Escribe un punto")}</li>'
         cuerpo = f'{h}{pr}<ul>{li}</ul>'
     elif t == "tarjeta":
         cuerpo = f'<span class="dz-i">{_ico(z.icon)}</span>{h}{pr}'
     elif t == "cita":
-        cuerpo = f'<span class="dz-q" aria-hidden="true">“</span><blockquote{_sp(ed, ip + ".texto", z.texto)}>{mk(z.texto)}</blockquote>' + (f'<cite{_sp(ed, ip + ".titulo", z.titulo)}>{mk(z.titulo)}</cite>' if z.titulo else "")
+        cuerpo = f'<span class="dz-q" aria-hidden="true">“</span>{_ph(ip + ".texto", "blockquote", "Escribe la frase") if vacia else f'<blockquote{_sp(ed, ip + ".texto", z.texto)}>{mk(z.texto)}</blockquote>'}' + (f'<cite{_sp(ed, ip + ".titulo", z.titulo)}>{mk(z.titulo)}</cite>' if z.titulo else "")
     elif t == "imagen":
         src = z.imagen
         img = f'<img src="{e(src)}" alt="{e(z.titulo)}" loading="lazy" onerror="this.style.display=\'none\'">' if src else ""
@@ -802,9 +822,16 @@ def _zona(z, i: int, ed, ip: str) -> str:
         cuerpo = f'{h}{pr}' + _semaforo(None, SlSemaforos(title="", items=z.luces), False, "", cuerpo=True)
     elif t == "pasos":
         li = "".join(f'<li{_sp(ed, f"{ip}.items.{k}", x)}><i>{k + 1}</i><span>{mk(x)}</span></li>' for k, x in enumerate(z.items))
+        if vacia and not li:
+            li = f'<li><i>1</i>{_ph(ip + ".items.0", "span", "Escribe el primer paso")}</li>'
         cuerpo = f'{h}{pr}<ol>{li}</ol>'
     else:
         cuerpo = f'{h}{pr}'
+    if vacia:
+        if t in ("barras", "grafico", "semaforo", "imagen"):
+            cuerpo += '<p class="ph-n">Los datos de este tipo se llenan en «Opciones» (panel de la derecha).</p>'
+        chips = "".join(f'<button type="button" class="ph-t{" on" if k == t else ""}" data-set="{e(ip)}.tipo" data-val="{k}">{n}</button>' for k, n in _TIPOS_ZONA)
+        cuerpo += f'<div class="ph-ts" title="Qué lleva esta zona">{chips}</div>'
     return f'<div class="dz dz-{t} f-{z.fondo} a" style="grid-area:z{i + 1};--d:{.1 + i * .07:.2f}s">{cuerpo}</div>'
 
 

@@ -2,3 +2,11 @@
 [data-sp]:hover{outline:1.5px dashed rgba(253,200,0,.75);outline-offset:2px}
 [data-editing]{outline:2px solid #E8711A!important;outline-offset:3px;background:rgba(232,113,26,.18)!important;white-space:pre-wrap;cursor:text}
 .sl-hint{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:99;background:rgba(11,30,69,.92);color:#fff;border:1px solid rgba(253,200,0,.6);border-radius:20px;padding:4px 12px;font:700 11px system-ui;pointer-events:none;opacity:.9}
+
+.ph{display:block;opacity:.6;font-style:italic;border:.15cqw dashed currentColor;border-radius:.6cqw;padding:.5cqw .9cqw;margin:.4cqw 0;cursor:text}
+.ph:hover{opacity:1;background:rgba(253,200,0,.18)}
+.dz-lista li .ph,.dz-pasos li .ph{margin:0}
+.ph-n{font-size:1.05cqw;opacity:.7;font-style:italic;margin:.4cqw 0}
+.ph-ts{display:flex;flex-wrap:wrap;gap:.4cqw;margin-top:auto;padding-top:.8cqw}
+.ph-t{font:600 .95cqw/1 var(--sans,system-ui);border:.12cqw solid currentColor;background:transparent;color:inherit;border-radius:99cqw;padding:.45cqw .9cqw;cursor:pointer;opacity:.7}
+.ph-t:hover{opacity:1;background:rgba(253,200,0,.3)}.ph-t.on{opacity:1;background:#FCD116;color:#0B1E45;border-color:#FCD116}

@@ -335,3 +335,13 @@ def test_proponer_sin_motor(monkeypatch):
     monkeypatch.setattr(llm, "engine", lambda: None)
     r = ai_edit.proponer("texto")
     assert r["propuestas"] == [] and r["issues"]
+
+
+def test_zona_vacia_cuadros_solo_en_editor():
+    import html
+    from app.slides import render_slides
+    from app.schema import SlidesBlock
+    b = SlidesBlock.model_validate({"type": "slides", "tema": "tricolor", "estilo": "papel", "solo": True, "slides": [{"type": "diseno", "title": "", "disposicion": "cuatro-cuadros", "nombre": "x", "zonas": [{"tipo": "texto"}, {"tipo": "lista"}, {"tipo": "cita"}, {"tipo": "cifra", "titulo": "Lleno", "valor": 4}]}]})
+    ed = html.unescape(render_slides(b, None, edit=True)); pub = html.unescape(render_slides(b, None, edit=False))
+    assert 'class="ph"' in ed and 'data-set=' in ed and 'items.0' in ed
+    assert 'class="ph"' not in pub and 'data-set=' not in pub and 'Escribe' not in pub   # lo publicado no lleva los cuadros
