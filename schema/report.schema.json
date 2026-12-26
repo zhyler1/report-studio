@@ -14931,6 +14931,237 @@
    "title": "Series",
    "type": "object"
   },
+  "SlAlerta": {
+   "additionalProperties": false,
+   "properties": {
+    "titulo": {
+     "default": "",
+     "title": "Titulo",
+     "type": "string"
+    },
+    "nivel": {
+     "default": "medio",
+     "enum": [
+      "alto",
+      "medio",
+      "bajo"
+     ],
+     "title": "Nivel",
+     "type": "string"
+    },
+    "situacion": {
+     "default": "",
+     "title": "Situacion",
+     "type": "string"
+    },
+    "acciones": {
+     "default": "",
+     "title": "Acciones",
+     "type": "string"
+    },
+    "avance": {
+     "default": 0,
+     "title": "Avance",
+     "type": "number"
+    },
+    "cierre": {
+     "default": "",
+     "title": "Cierre",
+     "type": "string"
+    },
+    "responsable": {
+     "default": "",
+     "title": "Responsable",
+     "type": "string"
+    }
+   },
+   "title": "SlAlerta",
+   "type": "object"
+  },
+  "SlAlertas": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "alertas",
+     "default": "alertas",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "Alertas y riesgos",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlAlerta"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "source": {
+     "default": "",
+     "title": "Source",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Alertas",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlAlertas",
+   "type": "object"
+  },
+  "SlAntesDespues": {
+   "additionalProperties": false,
+   "description": "Antes y después: una fila por tema, con texto y cifra opcional de cada lado; el selector muestra Antes, Después o los dos.",
+   "properties": {
+    "type": {
+     "const": "antesdespues",
+     "default": "antesdespues",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "Antes y después",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "etiqueta_antes": {
+     "default": "Antes",
+     "title": "Etiqueta Antes",
+     "type": "string"
+    },
+    "etiqueta_despues": {
+     "default": "Después",
+     "title": "Etiqueta Despues",
+     "type": "string"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlComp"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "mejor_es_menor": {
+     "default": false,
+     "title": "Mejor Es Menor",
+     "type": "boolean"
+    },
+    "source": {
+     "default": "",
+     "title": "Source",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Antes y después",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlAntesDespues",
+   "type": "object"
+  },
+  "SlCalor": {
+   "additionalProperties": false,
+   "description": "Mapa de calor: una fila por grupo o tema, una columna por mes o nivel; más oscuro = más alto.",
+   "properties": {
+    "type": {
+     "const": "calor",
+     "default": "calor",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "Mapa de calor",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "filas": {
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "title": "Filas",
+     "type": "array"
+    },
+    "columnas": {
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "title": "Columnas",
+     "type": "array"
+    },
+    "valores": {
+     "default": [],
+     "items": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array"
+     },
+     "title": "Valores",
+     "type": "array"
+    },
+    "unidad": {
+     "default": "",
+     "title": "Unidad",
+     "type": "string"
+    },
+    "nota": {
+     "default": "",
+     "title": "Nota",
+     "type": "string"
+    },
+    "source": {
+     "default": "",
+     "title": "Source",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Mapa de calor",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlCalor",
+   "type": "object"
+  },
   "SlCambio": {
    "additionalProperties": false,
    "properties": {
@@ -15127,6 +15358,75 @@
    "title": "SlCanales",
    "type": "object"
   },
+  "SlCheck": {
+   "additionalProperties": false,
+   "properties": {
+    "texto": {
+     "default": "",
+     "title": "Texto",
+     "type": "string"
+    },
+    "hecho": {
+     "default": false,
+     "title": "Hecho",
+     "type": "boolean"
+    },
+    "responsable": {
+     "default": "",
+     "title": "Responsable",
+     "type": "string"
+    }
+   },
+   "title": "SlCheck",
+   "type": "object"
+  },
+  "SlChecklist": {
+   "additionalProperties": false,
+   "description": "Lista de verificación: cada casilla se marca con un toque y el avance se recalcula en vivo.",
+   "properties": {
+    "type": {
+     "const": "checklist",
+     "default": "checklist",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "Lista de verificación",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlCheck"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "source": {
+     "default": "",
+     "title": "Source",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Lista",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlChecklist",
+   "type": "object"
+  },
   "SlCifra": {
    "additionalProperties": false,
    "properties": {
@@ -15225,6 +15525,88 @@
     }
    },
    "title": "SlCifras",
+   "type": "object"
+  },
+  "SlColumna": {
+   "additionalProperties": false,
+   "properties": {
+    "titulo": {
+     "default": "Por hacer",
+     "title": "Titulo",
+     "type": "string"
+    },
+    "color": {
+     "default": "auto",
+     "enum": [
+      "blue",
+      "yellow",
+      "red",
+      "auto"
+     ],
+     "title": "Color",
+     "type": "string"
+    },
+    "tarjetas": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/app__schema__SlTarjeta__2"
+     },
+     "title": "Tarjetas",
+     "type": "array"
+    }
+   },
+   "title": "SlColumna",
+   "type": "object"
+  },
+  "SlComp": {
+   "additionalProperties": false,
+   "properties": {
+    "titulo": {
+     "default": "",
+     "title": "Titulo",
+     "type": "string"
+    },
+    "antes": {
+     "default": "",
+     "title": "Antes",
+     "type": "string"
+    },
+    "despues": {
+     "default": "",
+     "title": "Despues",
+     "type": "string"
+    },
+    "valor_antes": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Valor Antes"
+    },
+    "valor_despues": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Valor Despues"
+    },
+    "unidad": {
+     "default": "",
+     "title": "Unidad",
+     "type": "string"
+    }
+   },
+   "title": "SlComp",
    "type": "object"
   },
   "SlContexto": {
@@ -15363,7 +15745,7 @@
     "items": {
      "default": [],
      "items": {
-      "$ref": "#/$defs/SlHito"
+      "$ref": "#/$defs/app__schema__SlHito__1"
      },
      "title": "Items",
      "type": "array"
@@ -15376,7 +15758,7 @@
     "tarjetas": {
      "default": [],
      "items": {
-      "$ref": "#/$defs/SlTarjeta"
+      "$ref": "#/$defs/app__schema__SlTarjeta__1"
      },
      "title": "Tarjetas",
      "type": "array"
@@ -15633,16 +16015,23 @@
    "title": "SlFila",
    "type": "object"
   },
-  "SlHito": {
+  "SlGantt": {
    "additionalProperties": false,
+   "description": "Cronograma: periodos en columnas (meses, semanas…) y una barra por actividad con su avance.",
    "properties": {
-    "date": {
+    "type": {
+     "const": "gantt",
+     "default": "gantt",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
      "default": "",
-     "title": "Date",
+     "title": "Kicker",
      "type": "string"
     },
     "title": {
-     "default": "",
+     "default": "Cronograma",
      "title": "Title",
      "type": "string"
     },
@@ -15650,9 +16039,188 @@
      "default": "",
      "title": "Text",
      "type": "string"
+    },
+    "periodos": {
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "title": "Periodos",
+     "type": "array"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlTarea"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "hoy": {
+     "default": 0,
+     "title": "Hoy",
+     "type": "integer"
+    },
+    "nota": {
+     "default": "",
+     "title": "Nota",
+     "type": "string"
+    },
+    "source": {
+     "default": "",
+     "title": "Source",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Cronograma",
+     "title": "Nombre",
+     "type": "string"
     }
    },
-   "title": "SlHito",
+   "title": "SlGantt",
+   "type": "object"
+  },
+  "SlGrafico": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "const": "grafico",
+     "default": "grafico",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "Gráfico",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "tipo": {
+     "default": "barras",
+     "enum": [
+      "barras",
+      "dona",
+      "medidor",
+      "linea",
+      "horizontal",
+      "apilada",
+      "embudo",
+      "waffle",
+      "radar",
+      "cascada",
+      "bullet"
+     ],
+     "title": "Tipo",
+     "type": "string"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlPunto"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "unidad": {
+     "default": "",
+     "title": "Unidad",
+     "type": "string"
+    },
+    "maximo": {
+     "default": 100,
+     "title": "Maximo",
+     "type": "number"
+    },
+    "meta": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Meta"
+    },
+    "meta_label": {
+     "default": "Meta",
+     "title": "Meta Label",
+     "type": "string"
+    },
+    "nota": {
+     "default": "",
+     "title": "Nota",
+     "type": "string"
+    },
+    "source": {
+     "default": "",
+     "title": "Source",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Gráfico",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlGrafico",
+   "type": "object"
+  },
+  "SlHitos": {
+   "additionalProperties": false,
+   "description": "Línea de tiempo con filtro por grupo: los botones salen de los grupos que escribas en los hitos.",
+   "properties": {
+    "type": {
+     "const": "hitos",
+     "default": "hitos",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "Línea de tiempo",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/app__schema__SlHito__2"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "source": {
+     "default": "",
+     "title": "Source",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Hitos",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlHitos",
    "type": "object"
   },
   "SlNecesidad": {
@@ -15807,6 +16375,83 @@
    "title": "SlPendiente",
    "type": "object"
   },
+  "SlPestana": {
+   "additionalProperties": false,
+   "properties": {
+    "titulo": {
+     "default": "",
+     "title": "Titulo",
+     "type": "string"
+    },
+    "icon": {
+     "default": "star",
+     "title": "Icon",
+     "type": "string"
+    },
+    "texto": {
+     "default": "",
+     "title": "Texto",
+     "type": "string"
+    },
+    "puntos": {
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "title": "Puntos",
+     "type": "array"
+    }
+   },
+   "title": "SlPestana",
+   "type": "object"
+  },
+  "SlPestanas": {
+   "additionalProperties": false,
+   "description": "Pestañas verticales con ícono: al tocar una se cambia el detalle de la derecha.",
+   "properties": {
+    "type": {
+     "const": "pestanas",
+     "default": "pestanas",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "Pestañas",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlPestana"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "source": {
+     "default": "",
+     "title": "Source",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Pestañas",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlPestanas",
+   "type": "object"
+  },
   "SlPortada": {
    "additionalProperties": false,
    "properties": {
@@ -15894,6 +16539,46 @@
     }
    },
    "title": "SlPresupuesto",
+   "type": "object"
+  },
+  "SlPunto": {
+   "additionalProperties": false,
+   "properties": {
+    "label": {
+     "default": "",
+     "title": "Label",
+     "type": "string"
+    },
+    "valor": {
+     "default": 0,
+     "title": "Valor",
+     "type": "number"
+    },
+    "color": {
+     "default": "auto",
+     "enum": [
+      "auto",
+      "blue",
+      "yellow",
+      "red"
+     ],
+     "title": "Color",
+     "type": "string"
+    },
+    "meta": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Meta"
+    }
+   },
+   "title": "SlPunto",
    "type": "object"
   },
   "SlRecurso": {
@@ -16041,16 +16726,55 @@
    "title": "SlRubro",
    "type": "object"
   },
-  "SlTarjeta": {
+  "SlSemaforo": {
    "additionalProperties": false,
    "properties": {
-    "n": {
+    "titulo": {
      "default": "",
-     "title": "N",
+     "title": "Titulo",
+     "type": "string"
+    },
+    "nivel": {
+     "default": "medio",
+     "enum": [
+      "alto",
+      "medio",
+      "bajo"
+     ],
+     "title": "Nivel",
+     "type": "string"
+    },
+    "situacion": {
+     "default": "",
+     "title": "Situacion",
+     "type": "string"
+    },
+    "apoyo": {
+     "default": "",
+     "title": "Apoyo",
+     "type": "string"
+    }
+   },
+   "title": "SlSemaforo",
+   "type": "object"
+  },
+  "SlSemaforos": {
+   "additionalProperties": false,
+   "description": "Semáforo de riesgos por grupo: al tocar una tarjeta cambia de luz y los contadores se recalculan (solo mientras se presenta).",
+   "properties": {
+    "type": {
+     "const": "semaforo",
+     "default": "semaforo",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
      "type": "string"
     },
     "title": {
-     "default": "",
+     "default": "Semáforo de riesgos",
      "title": "Title",
      "type": "string"
     },
@@ -16058,9 +16782,185 @@
      "default": "",
      "title": "Text",
      "type": "string"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlSemaforo"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "source": {
+     "default": "",
+     "title": "Source",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Semáforo",
+     "title": "Nombre",
+     "type": "string"
     }
    },
-   "title": "SlTarjeta",
+   "title": "SlSemaforos",
+   "type": "object"
+  },
+  "SlTabla": {
+   "additionalProperties": false,
+   "description": "Tabla con orden (clic en el encabezado) y buscador. Cada fila es una lista de textos, uno por columna; los niveles «Alto», «Medio» y «Bajo» salen como etiqueta de color.",
+   "properties": {
+    "type": {
+     "const": "tabla",
+     "default": "tabla",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "Tabla",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "columnas": {
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "title": "Columnas",
+     "type": "array"
+    },
+    "filas": {
+     "default": [],
+     "items": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "title": "Filas",
+     "type": "array"
+    },
+    "buscar": {
+     "default": true,
+     "title": "Buscar",
+     "type": "boolean"
+    },
+    "nota": {
+     "default": "",
+     "title": "Nota",
+     "type": "string"
+    },
+    "source": {
+     "default": "",
+     "title": "Source",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Tabla",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlTabla",
+   "type": "object"
+  },
+  "SlTablero": {
+   "additionalProperties": false,
+   "description": "Tablero de actividades por estado: cada tarjeta se pasa a la columna siguiente con su botón (en la presentación; no se guarda).",
+   "properties": {
+    "type": {
+     "const": "tablero",
+     "default": "tablero",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "Tablero de actividades",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "columnas": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlColumna"
+     },
+     "title": "Columnas",
+     "type": "array"
+    },
+    "source": {
+     "default": "",
+     "title": "Source",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Tablero",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlTablero",
+   "type": "object"
+  },
+  "SlTarea": {
+   "additionalProperties": false,
+   "properties": {
+    "label": {
+     "default": "",
+     "title": "Label",
+     "type": "string"
+    },
+    "desde": {
+     "default": 1,
+     "title": "Desde",
+     "type": "integer"
+    },
+    "hasta": {
+     "default": 1,
+     "title": "Hasta",
+     "type": "integer"
+    },
+    "avance": {
+     "default": 0,
+     "title": "Avance",
+     "type": "number"
+    },
+    "responsable": {
+     "default": "",
+     "title": "Responsable",
+     "type": "string"
+    },
+    "color": {
+     "default": "auto",
+     "enum": [
+      "auto",
+      "blue",
+      "yellow",
+      "red"
+     ],
+     "title": "Color",
+     "type": "string"
+    }
+   },
+   "title": "SlTarea",
    "type": "object"
   },
   "SlidesBlock": {
@@ -16460,17 +17360,28 @@
      "items": {
       "discriminator": {
        "mapping": {
+        "alertas": "#/$defs/SlAlertas",
+        "antesdespues": "#/$defs/SlAntesDespues",
+        "calor": "#/$defs/SlCalor",
         "cambios": "#/$defs/SlCambios",
         "canales": "#/$defs/SlCanales",
+        "checklist": "#/$defs/SlChecklist",
         "cifras": "#/$defs/SlCifras",
         "contexto": "#/$defs/SlContexto",
         "cronologia": "#/$defs/SlCronologia",
         "dimensiones": "#/$defs/SlDimensiones",
         "factores": "#/$defs/SlFactores",
+        "gantt": "#/$defs/SlGantt",
+        "grafico": "#/$defs/SlGrafico",
+        "hitos": "#/$defs/SlHitos",
         "necesidades": "#/$defs/SlNecesidades",
+        "pestanas": "#/$defs/SlPestanas",
         "portada": "#/$defs/SlPortada",
         "presupuesto": "#/$defs/SlPresupuesto",
-        "recursos": "#/$defs/SlRecursos"
+        "recursos": "#/$defs/SlRecursos",
+        "semaforo": "#/$defs/SlSemaforos",
+        "tabla": "#/$defs/SlTabla",
+        "tablero": "#/$defs/SlTablero"
        },
        "propertyName": "type"
       },
@@ -16507,6 +17418,39 @@
        },
        {
         "$ref": "#/$defs/SlNecesidades"
+       },
+       {
+        "$ref": "#/$defs/SlGrafico"
+       },
+       {
+        "$ref": "#/$defs/SlAlertas"
+       },
+       {
+        "$ref": "#/$defs/SlTabla"
+       },
+       {
+        "$ref": "#/$defs/SlTablero"
+       },
+       {
+        "$ref": "#/$defs/SlPestanas"
+       },
+       {
+        "$ref": "#/$defs/SlChecklist"
+       },
+       {
+        "$ref": "#/$defs/SlGantt"
+       },
+       {
+        "$ref": "#/$defs/SlCalor"
+       },
+       {
+        "$ref": "#/$defs/SlSemaforos"
+       },
+       {
+        "$ref": "#/$defs/SlAntesDespues"
+       },
+       {
+        "$ref": "#/$defs/SlHitos"
        }
       ]
      },
@@ -16521,6 +17465,21 @@
     "pie": {
      "default": "www.presidencia.gov.co",
      "title": "Pie",
+     "type": "string"
+    },
+    "estilo": {
+     "default": "papel",
+     "enum": [
+      "papel",
+      "noche",
+      "amarillo",
+      "azul",
+      "suave",
+      "moderno",
+      "editorial",
+      "afiche"
+     ],
+     "title": "Estilo",
      "type": "string"
     },
     "tema": {
@@ -19926,6 +20885,115 @@
     "status"
    ],
    "title": "WorkflowStep",
+   "type": "object"
+  },
+  "app__schema__SlHito__1": {
+   "additionalProperties": false,
+   "properties": {
+    "date": {
+     "default": "",
+     "title": "Date",
+     "type": "string"
+    },
+    "title": {
+     "default": "",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    }
+   },
+   "title": "SlHito",
+   "type": "object"
+  },
+  "app__schema__SlHito__2": {
+   "additionalProperties": false,
+   "properties": {
+    "fecha": {
+     "default": "",
+     "title": "Fecha",
+     "type": "string"
+    },
+    "titulo": {
+     "default": "",
+     "title": "Titulo",
+     "type": "string"
+    },
+    "texto": {
+     "default": "",
+     "title": "Texto",
+     "type": "string"
+    },
+    "grupo": {
+     "default": "",
+     "title": "Grupo",
+     "type": "string"
+    },
+    "color": {
+     "default": "auto",
+     "enum": [
+      "auto",
+      "blue",
+      "yellow",
+      "red"
+     ],
+     "title": "Color",
+     "type": "string"
+    }
+   },
+   "title": "SlHito",
+   "type": "object"
+  },
+  "app__schema__SlTarjeta__1": {
+   "additionalProperties": false,
+   "properties": {
+    "n": {
+     "default": "",
+     "title": "N",
+     "type": "string"
+    },
+    "title": {
+     "default": "",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    }
+   },
+   "title": "SlTarjeta",
+   "type": "object"
+  },
+  "app__schema__SlTarjeta__2": {
+   "additionalProperties": false,
+   "properties": {
+    "titulo": {
+     "default": "",
+     "title": "Titulo",
+     "type": "string"
+    },
+    "texto": {
+     "default": "",
+     "title": "Texto",
+     "type": "string"
+    },
+    "responsable": {
+     "default": "",
+     "title": "Responsable",
+     "type": "string"
+    },
+    "fecha": {
+     "default": "",
+     "title": "Fecha",
+     "type": "string"
+    }
+   },
+   "title": "SlTarjeta",
    "type": "object"
   }
  },

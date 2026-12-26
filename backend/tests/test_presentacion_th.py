@@ -51,11 +51,12 @@ def test_plantilla_valida_y_dibuja_todo():
     assert not [i for i in issues if "diapositiva" in i.lower() or "slide" in i.lower()], issues
     doc = _doc(render(rep))
     tipos = [s["type"] for s in bloque["slides"]]
-    assert {"portada", "cifras", "canales", "cambios", "cronologia", "necesidades"} <= set(tipos)
-    assert tipos.count("cifras") == tipos.count("necesidades") == tipos.count("cronologia") == 6   # tres diapositivas por cada uno de los 6 grupos
+    assert {"portada", "cifras", "canales", "cambios", "cronologia", "grafico", "alertas"} <= set(tipos)
+    assert tipos.count("cifras") == tipos.count("grafico") == tipos.count("alertas") == tipos.count("cronologia") == 6   # cuatro diapositivas por cada uno de los 6 grupos
+    assert {s["tipo"] for s in bloque["slides"] if s["type"] == "grafico"} == {"barras", "dona", "medidor", "linea", "horizontal", "radar"}
     assert doc.count("<section class=\"s") == len(bloque["slides"])
     assert "font-family:'Anybody'" in doc and "font-family:'Public Sans'" in doc   # fuentes incrustadas
-    assert "efr2 t-tricolor" in doc
+    assert "efr2 t-tricolor v-papel" in doc
     assert "t-tricolor .cv" in doc     # portada en franjas
 
 
@@ -82,8 +83,8 @@ def test_el_editor_marca_los_textos_de_las_diapositivas_nuevas():
     b = SlidesBlock(**bloque)
     doc = _doc(render_slides(b, lambda x: x, edit=True))
     tipos = [s["type"] for s in bloque["slides"]]
-    ic, ica, icn, icr = tipos.index("cifras"), tipos.index("canales"), tipos.index("necesidades"), tipos.index("cambios")
-    for ruta in (f"slides.{icr}.items.0.title", f"slides.{ica}.items.0.nombre", f"slides.{ica}.items.0.texto", f"slides.{icn}.items.0.title", f"slides.{icn}.pendientes.0.title", f"slides.{ic}.nota"):
+    ic, ica, ial, icr = tipos.index("cifras"), tipos.index("canales"), tipos.index("alertas"), tipos.index("cambios")
+    for ruta in (f"slides.{icr}.items.0.title", f"slides.{ica}.items.0.nombre", f"slides.{ica}.items.0.texto", f"slides.{ial}.items.0.titulo", f"slides.{ial}.items.0.situacion", f"slides.{ial}.items.0.cierre", f"slides.{ic}.nota"):
         assert f'data-sp="{ruta}"' in doc, ruta
 
 
@@ -106,3 +107,155 @@ def test_la_ia_conoce_las_diapositivas_nuevas():
     for t in ("SlCifras", "SlCanales", "SlCambios", "SlNecesidades"):
         assert t in esq
     assert "tricolor" in esq
+
+
+def _una(slide, tema="tricolor"):
+    return _doc(render_slides(SlidesBlock(tema=tema, slides=[slide]), lambda x: x))
+
+
+def test_las_cifras_cuentan_al_entrar():
+    doc = _una({"type": "cifras", "title": "T", "items": [{"valor": 12.5, "label": "A", "sufijo": " %"}]})
+    assert 'data-to="12.5" data-dec="1" data-suf=" %"' in doc
+    assert "12,5 %" in doc                      # el valor final ya está escrito (impresión y sin JavaScript)
+    assert "MutationObserver" in doc            # y se reanima cada vez que se abre la diapositiva
+
+
+def test_graficos_de_los_cuatro_tipos():
+    base = {"type": "grafico", "title": "G", "items": [{"label": "A", "valor": 60}, {"label": "B", "valor": 40, "color": "red"}], "unidad": " %"}
+    assert 'class="gb"' in _una({**base, "tipo": "barras", "meta": 50}) and 'class="gm"' in _una({**base, "tipo": "barras", "meta": 50})
+    dona = _una({**base, "tipo": "dona"})
+    assert dona.count('class="ga2 gk"') == 2 and "60,0 %" in dona
+    med = _una({**base, "tipo": "medidor", "maximo": 200})
+    assert med.count('class="gmed gk"') == 2 and "--pc:30.00" in med
+    lin = _una({**base, "tipo": "linea"})
+    assert 'class="gline"' in lin and lin.count('class="gp"') == 2
+
+
+def test_alertas_con_filtro_avance_y_detalle():
+    its = [{"titulo": "A1", "nivel": "alto", "avance": 40, "cierre": "15 ene"}, {"titulo": "A2", "nivel": "medio", "avance": 70}, {"titulo": "A3", "nivel": "medio"}]
+    doc = _una({"type": "alertas", "title": "Alertas", "items": its})
+    assert doc.count('type="button" class="al-row') == 3 and doc.count('<div class="al-d') == 3 and doc.count('class="al-d on"') == 1
+    assert 'data-n="alto"' in doc and 'data-n="medio"' in doc and 'data-n="bajo"' not in doc     # solo hay chips de los niveles que existen
+    assert "Medio <b>2</b>" in doc and "Todas <b>3</b>" in doc
+    assert "--p:40.0" in doc and "Por definir" in doc
+
+
+def test_los_graficos_y_alertas_sirven_en_los_otros_temas():
+    doc = _una({"type": "grafico", "title": "G", "tipo": "barras", "items": [{"label": "A", "valor": 1}]}, "claro")
+    assert "t-claro" in doc and 'class="gb"' in doc
+
+
+ESTILOS = ["papel", "noche", "amarillo", "azul", "suave", "moderno", "editorial", "afiche"]
+
+
+def _doc_estilo(estilo):
+    import copy
+    sec = copy.deepcopy([x for x in templates_lib.BUILTIN if x["id"] == "b:presentacion-th"][0]["section"])
+    sec["id"] = "presentacion-th"
+    for b in sec["blocks"]:
+        if b["type"] == "slides":
+            b["estilo"] = estilo
+    d = copy.deepcopy(SEED)
+    d["sections"] = [sec]
+    rep, _ = load(d)
+    return _doc(render(rep))
+
+
+def test_ocho_estilos_validan_y_llevan_su_clase_y_letra():
+    letras = {"suave": "Montserrat", "moderno": "Bricolage Grotesque", "editorial": "Fraunces", "afiche": "Bebas Neue"}
+    for e in ESTILOS:
+        doc = _doc_estilo(e)
+        assert f"t-tricolor v-{e}" in doc
+        if e in letras:
+            assert f"font-family:'{letras[e]}'" in doc
+
+
+def test_estilo_no_afecta_otros_temas():
+    from app.schema import SlidesBlock
+    from app.slides import render_slides
+    out = render_slides(SlidesBlock(tema="claro", estilo="afiche", slides=[]), "x")
+    assert "v-afiche" not in out.replace("&quot;", '"')
+
+
+def test_graficos_nuevos_renderizan():
+    items = [{"label": l, "valor": v} for l, v in [("A", 120), ("B", 84), ("C", 51), ("D", 30)]]
+    marcas = {"horizontal": 'class="hzs"', "apilada": 'class="aps"', "embudo": 'class="ems"', "waffle": 'class="wfg"', "radar": 'class="gr rd"'}
+    for tipo, marca in marcas.items():
+        b = SlidesBlock(tema="tricolor", slides=[{"type": "grafico", "tipo": tipo, "items": items, "meta": 60 if tipo == "horizontal" else None}])
+        doc = _doc(render_slides(b, "x"))
+        assert marca in doc, tipo
+        assert "data-to=" in doc or tipo in ("apilada", "waffle")
+
+
+def test_waffle_siempre_100_cuadros():
+    items = [{"label": l, "valor": v} for l, v in [("A", 1), ("B", 1), ("C", 1)]]
+    doc = _doc(render_slides(SlidesBlock(tema="tricolor", slides=[{"type": "grafico", "tipo": "waffle", "items": items}]), "x"))
+    assert doc.count('class="gk wf"') == 100
+
+
+def _slides(*sl):
+    return _doc(render_slides(SlidesBlock(tema="tricolor", slides=list(sl)), "x"))
+
+
+def test_tabla_ordena_busca_y_marca_niveles():
+    doc = _slides({"type": "tabla", "columnas": ["Contrato", "Valor", "Riesgo"], "filas": [["a", "10", "Alto"], ["b", "2,5", "Bajo"]]})
+    assert 'class="tb-t"' in doc and 'type="search"' in doc
+    assert doc.count('<th scope="col"') == 3 and 'class=nm' in doc    # la columna de números se ordena como número
+    assert ">Alto</span>" in doc and ">Bajo</span>" in doc
+    sin = _slides({"type": "tabla", "columnas": ["A"], "filas": [["x"]], "buscar": False})
+    assert 'type="search"' not in sin
+
+
+def test_tablero_cuenta_tarjetas_por_columna():
+    doc = _slides({"type": "tablero", "columnas": [{"titulo": "Por hacer", "tarjetas": [{"titulo": "x"}, {"titulo": "y"}]}, {"titulo": "Hecho", "tarjetas": [{"titulo": "z"}]}]})
+    assert doc.count('class="tk-c"') == 3 and doc.count('class="tk-go"') == 3
+    assert '<b class="tk-n">2</b>' in doc and '<b class="tk-n">1</b>' in doc
+
+
+def test_pestanas_una_activa_y_checklist_calcula_avance():
+    doc = _slides({"type": "pestanas", "items": [{"titulo": "A", "icon": "star", "texto": "t"}, {"titulo": "B", "texto": "u"}]},
+                  {"type": "checklist", "items": [{"texto": "a", "hecho": True}, {"texto": "b"}, {"texto": "c"}, {"texto": "d"}]})
+    assert doc.count('class="pt-b on') == 1 and doc.count('class="pt-d on"') == 1
+    assert '<b class="ck-n">1 de 4</b>' in doc and 'class="ck-pc">25<' in doc
+    assert doc.count('role="checkbox"') == 4
+
+
+def test_ia_conoce_las_piezas_nuevas():
+    for n in ("SlTabla", "SlTablero", "SlPestanas", "SlChecklist"):
+        assert n in ai_compose.SLIDES
+
+
+def test_gantt_calor_semaforo_y_graficos_cascada_bullet():
+    doc = _slides(
+        {"type": "gantt", "periodos": ["Oct", "Nov", "Dic"], "hoy": 2, "items": [{"label": "a", "desde": 1, "hasta": 2, "avance": 50}, {"label": "b", "desde": 2, "hasta": 9, "avance": 10}]},
+        {"type": "calor", "filas": ["x", "y"], "columnas": ["1", "2"], "valores": [[1, 2], [3, 4]]},
+        {"type": "semaforo", "items": [{"titulo": "p", "nivel": "alto"}, {"titulo": "q", "nivel": "bajo"}]},
+        {"type": "grafico", "tipo": "cascada", "items": [{"label": "i", "valor": 100}, {"label": "r", "valor": -8}]},
+        {"type": "grafico", "tipo": "bullet", "items": [{"label": "a", "valor": 80, "meta": 90}, {"label": "b", "valor": 95, "meta": 90}]})
+    assert doc.count('class="gt-r gk"') == 2 and 'class="gt-hw"' in doc
+    assert 'width:66.67%' in doc          # «hasta» se recorta al último periodo: la barra b va del periodo 2 al 3
+    assert doc.count("<td style=") == 4 and 'class="hi"' in doc
+    assert doc.count('class="sm-k a"') == 2
+    assert ">101<" not in doc and ">92<" in doc and ">Total<" in doc   # cascada: 100 - 8 = 92
+    assert doc.count('class="gk bu"') == 2 and ">Cumple<" in doc
+
+
+def test_ia_conoce_gantt_calor_semaforo():
+    for n in ("SlGantt", "SlCalor", "SlSemaforos"):
+        assert n in ai_compose.SLIDES
+
+
+def test_antes_despues_y_hitos_con_filtro():
+    doc = _slides(
+        {"type": "antesdespues", "mejor_es_menor": True, "items": [{"titulo": "t", "antes": "a", "despues": "b", "valor_antes": 9, "valor_despues": 5, "unidad": " días"}]},
+        {"type": "hitos", "items": [{"fecha": "1", "titulo": "x", "grupo": "A"}, {"fecha": "2", "titulo": "y", "grupo": "B"}, {"fecha": "3", "titulo": "z", "grupo": "A"}]})
+    assert 'data-v="ab"' in doc and 'class="ad-d ok"' in doc and "▼ 4" in doc       # bajar de 9 a 5 es mejora si «mejor_es_menor»
+    assert doc.count('data-g="A"') == 3 and doc.count('data-g="B"') == 2             # botones Todos + A + B y los hitos de cada grupo
+    assert doc.count('class="ht-i a"') == 3
+    assert 'class="ht-f' in doc and '<button type="button" class="on" data-g="">Todos</button>' in doc
+    sin = _slides({"type": "hitos", "items": [{"fecha": "1", "titulo": "x"}]})
+    assert 'class="ht-f' not in sin
+
+
+def test_ia_conoce_antes_despues_y_hitos():
+    assert "SlAntesDespues" in ai_compose.SLIDES and "SlHitos" in ai_compose.SLIDES

@@ -19,7 +19,7 @@ _SA = TypeAdapter(Slide)
 
 # casillas con las que se arman infografías y diapositivas; el resto se pide con «tipo» y la IA usa el esquema común
 TIPOS_INFO = ["StatGrid", "RingCard", "StatusList", "NumberedCards", "StepCards", "Chart", "Infografia", "Lienzo", "MapaNodos", "Acordeon", "Workflow", "CardList", "Table", "Callout", "Heading", "TextBlock", "Gallery", "LinkCards"]
-SLIDES = ["SlPortada", "SlContexto", "SlCronologia", "SlRecursos", "SlDimensiones", "SlFactores", "SlPresupuesto", "SlCifras", "SlCanales", "SlCambios", "SlNecesidades"]
+SLIDES = ["SlPortada", "SlContexto", "SlCronologia", "SlRecursos", "SlDimensiones", "SlFactores", "SlPresupuesto", "SlCifras", "SlCanales", "SlCambios", "SlNecesidades", "SlGrafico", "SlAlertas", "SlTabla", "SlTablero", "SlPestanas", "SlChecklist", "SlGantt", "SlCalor", "SlSemaforos", "SlAntesDespues", "SlHitos"]
 
 SISTEMA = """Eres el asistente de diseño de Report Studio, una herramienta para armar informes y presentaciones interactivas de una entidad pública colombiana. Escribes en español.
 Recibes el ÍNDICE del informe (con rutas), los esquemas de las casillas y diapositivas que puedes crear, el material que pegó el usuario (texto o tablas) y su instrucción.
@@ -55,7 +55,7 @@ Reglas:
 - No inventes cifras, nombres, fechas ni datos. Usa solo lo que trae el material o la instrucción; si falta un dato, deja un texto «Escribe aquí» o un 0 y anótalo en "dudas".
 - Las casillas bloqueadas (locked) no se tocan.
 - Para una infografía usa varias casillas con "span" ("1/3","1/2","2/3","full") para que se acomoden en una cuadrícula; elige el tipo que mejor muestre el dato: cifras (stat_grid), avance (ring_card), proceso (workflow o step_cards), jerarquía o pasos (numbered_cards), comparación o evolución (chart), listas (card_list), detalle (table).
-- Para una presentación de diapositivas usa la casilla de tipo "slides"; sus diapositivas pueden ser: portada, contexto, cronologia, recursos, dimensiones, factores, presupuesto, cifras (números grandes con barra), canales (mapa de nodos con detalle al tocar), cambios (tarjetas con ícono, de 2 a 8) y necesidades (tarjetas más lista de pendientes). «tema» de esa casilla: "oscuro", "beige", "claro" o "tricolor" (papel claro, franja de la bandera y letra ancha: el de la sección «Presentación TH»; en ese tema los íconos son nombres del catálogo, como "envelope" o "chart-line-up").
+- Para una presentación de diapositivas usa la casilla de tipo "slides"; sus diapositivas pueden ser: portada, contexto, cronologia, recursos, dimensiones, factores, presupuesto, cifras (números grandes con barra), canales (mapa de nodos con detalle al tocar), cambios (tarjetas con ícono, de 2 a 8), necesidades (tarjetas más lista de pendientes), tabla (columnas y filas, con orden y buscador), tablero (columnas por estado con tarjetas que avanzan), pestanas (pestañas con ícono y detalle), checklist (casillas con avance en vivo), gantt (periodos y barras por actividad con avance), calor (mapa de calor filas x columnas), semaforo (riesgos por grupo con luz que cambia al tocar), antesdespues (comparación antes/después con selector), hitos (línea de tiempo con filtro por grupo), grafico (tipo barras, dona, medidor, linea, horizontal, apilada, embudo, waffle, radar, cascada o bullet; con unidad, meta opcional y valores que se animan) y alertas (lista filtrable por riesgo alto, medio o bajo; cada alerta con situación, acciones, avance en %, cierre y responsable). «tema» de esa casilla: "oscuro", "beige", "claro" o "tricolor" (papel claro, franja de la bandera y letra ancha: el de la sección «Presentación TH»; en ese tema los íconos son nombres del catálogo, como "envelope" o "chart-line-up").
 - En los textos, *palabra* resalta y una línea nueva hace salto; colores solo en hex de 6 dígitos (#RRGGBB).
 - Haz lo mínimo que pida el usuario. Si el pedido no se puede hacer con lo que existe, no inventes un campo: explícalo en "dudas"."""
 
@@ -79,7 +79,7 @@ def esquemas() -> str:
     from . import schema as S
     partes = {n: _spec(getattr(S, n)) for n in TIPOS_INFO + SLIDES}
     comunes = ("Campos comunes de TODA casilla: span (\"1/3\",\"1/2\",\"2/3\",\"full\"…), bg y fg (colores hex), text_align, escala, hidden. "
-               "Casilla de diapositivas: {\"type\":\"slides\",\"tema\":\"oscuro|beige|claro|tricolor\",\"logo\":\"\",\"pie\":\"\",\"slides\":[...]}.")
+               "Casilla de diapositivas: {\"type\":\"slides\",\"tema\":\"oscuro|beige|claro|tricolor\",\"estilo\":\"papel|noche|amarillo|azul|suave|moderno|editorial|afiche\" (solo con tema tricolor),\"logo\":\"\",\"pie\":\"\",\"slides\":[...]}.")
     return comunes + "\nESQUEMAS (cada casilla lleva su \"type\" tal como aparece aquí en snake_case):\n" + json.dumps(partes, ensure_ascii=False, separators=(",", ":"))
 
 

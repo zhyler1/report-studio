@@ -771,7 +771,222 @@ class SlNecesidades(Base):
     nombre: str = "Necesidades"
 
 
-Slide = Annotated[Union[SlPortada, SlContexto, SlCronologia, SlRecursos, SlDimensiones, SlFactores, SlPresupuesto, SlCifras, SlCanales, SlCambios, SlNecesidades], Field(discriminator="type")]
+# ── diapositivas dinámicas: gráficos y alertas con filtro ──
+class SlPunto(Base):
+    label: str = ""
+    valor: float = 0
+    color: Literal["auto", "blue", "yellow", "red"] = "auto"
+    meta: Optional[float] = None     # solo en «bullet»: la meta de esa fila
+
+
+class SlGrafico(Base):
+    type: Literal["grafico"] = "grafico"
+    kicker: str = ""
+    title: str = "Gráfico"
+    text: str = ""
+    tipo: Literal["barras", "dona", "medidor", "linea", "horizontal", "apilada", "embudo", "waffle", "radar", "cascada", "bullet"] = "barras"   # barras · dona (reparto) · medidor (porcentajes) · línea (evolución) · horizontal (ranking, con meta) · apilada (una barra repartida) · embudo (pasos que se reducen) · waffle (100 cuadros) · radar (3 a 8 ejes, valores sobre «maximo») · cascada (suben y bajan; el último rótulo se calcula como «Total») · bullet (cada fila con su «meta»)
+    items: list[SlPunto] = []
+    unidad: str = ""                 # « %», « días»… se escribe después de cada valor
+    maximo: float = 100              # medidor: valor que llena el arco
+    meta: Optional[float] = None     # barras y línea: raya de meta
+    meta_label: str = "Meta"
+    nota: str = ""
+    source: str = ""
+    nombre: str = "Gráfico"
+
+
+class SlAlerta(Base):
+    titulo: str = ""
+    nivel: Literal["alto", "medio", "bajo"] = "medio"
+    situacion: str = ""
+    acciones: str = ""
+    avance: float = 0                # 0 a 100
+    cierre: str = ""                 # fecha proyectada de cierre
+    responsable: str = ""
+
+
+class SlAlertas(Base):
+    type: Literal["alertas"] = "alertas"
+    kicker: str = ""
+    title: str = "Alertas y riesgos"
+    text: str = ""
+    items: list[SlAlerta] = []
+    source: str = ""
+    nombre: str = "Alertas"
+
+
+class SlTabla(Base):
+    """Tabla con orden (clic en el encabezado) y buscador. Cada fila es una lista de textos, uno por columna; los niveles «Alto», «Medio» y «Bajo» salen como etiqueta de color."""
+    type: Literal["tabla"] = "tabla"
+    kicker: str = ""
+    title: str = "Tabla"
+    text: str = ""
+    columnas: list[str] = []
+    filas: list[list[str]] = []
+    buscar: bool = True
+    nota: str = ""
+    source: str = ""
+    nombre: str = "Tabla"
+
+
+class SlTarjeta(Base):
+    titulo: str = ""
+    texto: str = ""
+    responsable: str = ""
+    fecha: str = ""
+
+
+class SlColumna(Base):
+    titulo: str = "Por hacer"
+    color: Literal["blue", "yellow", "red", "auto"] = "auto"
+    tarjetas: list[SlTarjeta] = []
+
+
+class SlTablero(Base):
+    """Tablero de actividades por estado: cada tarjeta se pasa a la columna siguiente con su botón (en la presentación; no se guarda)."""
+    type: Literal["tablero"] = "tablero"
+    kicker: str = ""
+    title: str = "Tablero de actividades"
+    text: str = ""
+    columnas: list[SlColumna] = []
+    source: str = ""
+    nombre: str = "Tablero"
+
+
+class SlPestana(Base):
+    titulo: str = ""
+    icon: str = "star"
+    texto: str = ""
+    puntos: list[str] = []
+
+
+class SlPestanas(Base):
+    """Pestañas verticales con ícono: al tocar una se cambia el detalle de la derecha."""
+    type: Literal["pestanas"] = "pestanas"
+    kicker: str = ""
+    title: str = "Pestañas"
+    text: str = ""
+    items: list[SlPestana] = []
+    source: str = ""
+    nombre: str = "Pestañas"
+
+
+class SlCheck(Base):
+    texto: str = ""
+    hecho: bool = False
+    responsable: str = ""
+
+
+class SlChecklist(Base):
+    """Lista de verificación: cada casilla se marca con un toque y el avance se recalcula en vivo."""
+    type: Literal["checklist"] = "checklist"
+    kicker: str = ""
+    title: str = "Lista de verificación"
+    text: str = ""
+    items: list[SlCheck] = []
+    source: str = ""
+    nombre: str = "Lista"
+
+
+class SlTarea(Base):
+    label: str = ""
+    desde: int = 1                   # número del periodo donde empieza (1 = el primero)
+    hasta: int = 1                   # número del periodo donde termina (incluido)
+    avance: float = 0                # 0 a 100
+    responsable: str = ""
+    color: Literal["auto", "blue", "yellow", "red"] = "auto"
+
+
+class SlGantt(Base):
+    """Cronograma: periodos en columnas (meses, semanas…) y una barra por actividad con su avance."""
+    type: Literal["gantt"] = "gantt"
+    kicker: str = ""
+    title: str = "Cronograma"
+    text: str = ""
+    periodos: list[str] = []
+    items: list[SlTarea] = []
+    hoy: int = 0                     # número del periodo donde va la raya de «hoy» (0 = sin raya)
+    nota: str = ""
+    source: str = ""
+    nombre: str = "Cronograma"
+
+
+class SlCalor(Base):
+    """Mapa de calor: una fila por grupo o tema, una columna por mes o nivel; más oscuro = más alto."""
+    type: Literal["calor"] = "calor"
+    kicker: str = ""
+    title: str = "Mapa de calor"
+    text: str = ""
+    filas: list[str] = []
+    columnas: list[str] = []
+    valores: list[list[float]] = []   # valores[fila][columna]
+    unidad: str = ""
+    nota: str = ""
+    source: str = ""
+    nombre: str = "Mapa de calor"
+
+
+class SlSemaforo(Base):
+    titulo: str = ""
+    nivel: Literal["alto", "medio", "bajo"] = "medio"   # alto = rojo · medio = amarillo · bajo = verde
+    situacion: str = ""
+    apoyo: str = ""
+
+
+class SlSemaforos(Base):
+    """Semáforo de riesgos por grupo: al tocar una tarjeta cambia de luz y los contadores se recalculan (solo mientras se presenta)."""
+    type: Literal["semaforo"] = "semaforo"
+    kicker: str = ""
+    title: str = "Semáforo de riesgos"
+    text: str = ""
+    items: list[SlSemaforo] = []
+    source: str = ""
+    nombre: str = "Semáforo"
+
+
+class SlComp(Base):
+    titulo: str = ""
+    antes: str = ""
+    despues: str = ""
+    valor_antes: Optional[float] = None    # opcional: una cifra para cada lado; sale con la diferencia
+    valor_despues: Optional[float] = None
+    unidad: str = ""
+
+
+class SlAntesDespues(Base):
+    """Antes y después: una fila por tema, con texto y cifra opcional de cada lado; el selector muestra Antes, Después o los dos."""
+    type: Literal["antesdespues"] = "antesdespues"
+    kicker: str = ""
+    title: str = "Antes y después"
+    text: str = ""
+    etiqueta_antes: str = "Antes"
+    etiqueta_despues: str = "Después"
+    items: list[SlComp] = []
+    mejor_es_menor: bool = False     # si es cierto, bajar la cifra se pinta como mejora (días de respuesta, pendientes…)
+    source: str = ""
+    nombre: str = "Antes y después"
+
+
+class SlHito(Base):
+    fecha: str = ""
+    titulo: str = ""
+    texto: str = ""
+    grupo: str = ""                  # con él se arman los filtros; vacío = sin grupo
+    color: Literal["auto", "blue", "yellow", "red"] = "auto"
+
+
+class SlHitos(Base):
+    """Línea de tiempo con filtro por grupo: los botones salen de los grupos que escribas en los hitos."""
+    type: Literal["hitos"] = "hitos"
+    kicker: str = ""
+    title: str = "Línea de tiempo"
+    text: str = ""
+    items: list[SlHito] = []
+    source: str = ""
+    nombre: str = "Hitos"
+
+
+Slide = Annotated[Union[SlPortada, SlContexto, SlCronologia, SlRecursos, SlDimensiones, SlFactores, SlPresupuesto, SlCifras, SlCanales, SlCambios, SlNecesidades, SlGrafico, SlAlertas, SlTabla, SlTablero, SlPestanas, SlChecklist, SlGantt, SlCalor, SlSemaforos, SlAntesDespues, SlHitos], Field(discriminator="type")]
 
 
 class InfoItem(Base):
@@ -881,6 +1096,7 @@ class SlidesBlock(BlockBase):
     slides: list[Slide] = []
     logo: str = ""                       # logo de la esquina (vacío = el de Presidencia)
     pie: str = "www.presidencia.gov.co"  # franja amarilla al pie
+    estilo: Literal["papel", "noche", "amarillo", "azul", "suave", "moderno", "editorial", "afiche"] = "papel"  # solo con tema «tricolor»: papel (claro, letra ancha) · noche (tinta) · amarillo · azul (bandera) · suave (celeste, esquinas redondas) · moderno (blanco, fino) · editorial (serif) · afiche (bordes gruesos, sombra dura)
     tema: Literal["oscuro", "beige", "claro", "tricolor"] = "oscuro"  # tricolor = la landing de Comunicación Interna (papel claro, tinta, franja de la bandera, letra Anybody) · oscuro = azul noche (original) · beige = beige y azul claro · claro = blanco y azul hielo; ambos claros con texto azul marino
 
 

@@ -9,7 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import iconos
-from .schema import (SlidesBlock, SlPortada, SlContexto, SlCronologia, SlRecursos, SlDimensiones, SlFactores, SlPresupuesto, SlCifras, SlCanales, SlCambios, SlNecesidades)
+from .schema import (SlidesBlock, SlPortada, SlContexto, SlCronologia, SlRecursos, SlDimensiones, SlFactores, SlPresupuesto, SlCifras, SlCanales, SlCambios, SlNecesidades, SlGrafico, SlAlertas, SlTabla, SlTablero, SlPestanas, SlChecklist, SlGantt, SlCalor, SlSemaforos, SlAntesDespues, SlHitos)
 
 TPL = Path(__file__).parent / "templates"
 LOGO = "https://media.presidencia.gov.co/Intranet/th/NOVIEMBRE2026/LOGO%20BLANCO.png"
@@ -268,7 +268,7 @@ def _cifras(b, s: SlCifras, ed, p) -> str:
     for i, c in enumerate(s.items):
         w = c.barra if c.barra is not None else c.valor * 100 / mx
         ico = _ico(c.icon) if c.icon else ""
-        rows += (f'<div class="kc a" style="--c:{_COL3[c.color]};--d:{.15 + i * .06:.2f}s"><b class="kn">{_num(c.valor)}{e(c.sufijo)}</b>'
+        rows += (f'<div class="kc a" style="--c:{_COL3[c.color]};--d:{.15 + i * .06:.2f}s"><b class="kn"{_cu(c.valor, c.sufijo)}>{_num(c.valor)}{e(c.sufijo)}</b>'
                  f'<div class="kl"><span{_sp(ed, f"{p}.items.{i}.label", c.label)}>{ico}{mk(c.label)}</span><i class="kb"><u style="width:{max(0, min(100, w)):.1f}%"></u></i></div></div>')
     cls = "big" if n <= 3 else ("dos" if n > 5 else "uno m")
     nota = f'<div class="kt a" style="--d:.6s"{_sp(ed, p + ".nota", s.nota)}>{mk(s.nota)}</div>' if s.nota else ""
@@ -347,15 +347,405 @@ def _necesidades(b, s: SlNecesidades, ed, p) -> str:
 
 
 
-@lru_cache(maxsize=1)
-def _fuentes_tricolor() -> str:
-    """Anybody (títulos, ancho variable) y Public Sans (texto), incrustadas: el iframe no puede cargar fuentes de afuera ni de Google (bloqueado en la red del DAPRE)."""
+_FUENTES_ESTILO = {"papel": ("anybody", "publicsans"), "noche": ("anybody", "publicsans"), "amarillo": ("anybody", "publicsans"), "azul": ("anybody", "publicsans"),
+                   "suave": ("montserrat", "publicsans"), "moderno": ("bricolage", "publicsans"), "editorial": ("fraunces", "publicsans"), "afiche": ("bebas", "publicsans")}
+_FAM = {"anybody": ("Anybody", "font-stretch:50% 150%;"), "publicsans": ("Public Sans", ""), "montserrat": ("Montserrat", ""), "bricolage": ("Bricolage Grotesque", ""),
+        "fraunces": ("Fraunces", ""), "bebas": ("Bebas Neue", "")}
+
+
+@lru_cache(maxsize=None)
+def _fuentes_tricolor(estilo: str = "papel") -> str:
+    """Letras del estilo, incrustadas: el iframe no puede cargar fuentes de afuera ni de Google (bloqueado en la red del DAPRE)."""
     fonts = TPL.parent / "assets" / "fonts"
     ff = ""
-    for fam, f, extra in (("Anybody", "anybody", "font-stretch:50% 150%;"), ("Public Sans", "publicsans", "")):
+    for f in _FUENTES_ESTILO.get(estilo, _FUENTES_ESTILO["papel"]):
+        fam, extra = _FAM[f]
         b64 = base64.b64encode((fonts / f"{f}.woff2").read_bytes()).decode()
         ff += f"@font-face{{font-family:'{fam}';src:url(data:font/woff2;base64,{b64}) format('woff2');font-weight:100 900;{extra}font-style:normal;font-display:swap}}"
     return ff
+
+
+def _dec(v: float) -> int:
+    return 0 if float(v).is_integer() else min(2, len(f"{v:.2f}".rstrip("0").split(".")[1]))
+
+
+def _cu(v: float, suf: str = "") -> str:
+    """Atributos para que la cifra cuente de cero a su valor cada vez que la diapositiva se abre."""
+    return f' data-to="{v}" data-dec="{_dec(v)}" data-suf="{e(suf)}"'
+
+
+_AUTO3 = ["blue", "yellow", "red"]
+
+
+def _colg(i: int, c: str = "auto") -> str:
+    return f"var(--k-{ {'blue': 'blue', 'yellow': 'yel', 'red': 'red'}[c] })" if c != "auto" else f"var(--g{i % 8 + 1})"
+
+
+def _grafico(b, s: SlGrafico, ed, p) -> str:
+    its, u = s.items, s.unidad
+    n = len(its)
+    if not n:
+        return f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}</section>'
+    vmax = max([x.valor for x in its] + ([s.meta] if s.meta is not None else []) + [1e-9])
+    chart = ""
+    if s.tipo == "barras":
+        W, H, x0, x1, yb, yt = 800, 330, 30, 780, 270, 34
+        slot = (x1 - x0) / n
+        bw = min(slot * .58, 110)
+        top = vmax * 1.12
+        grid = "".join(f'<line class="gx" x1="{x0}" x2="{x1}" y1="{yb - (yb - yt) * f:.1f}" y2="{yb - (yb - yt) * f:.1f}"/>' for f in (.25, .5, .75, 1))
+        barras = ""
+        for i, it in enumerate(its):
+            h = (yb - yt) * it.valor / top
+            cx = x0 + slot * (i + .5)
+            ls = _lineas3(it.label, max(8, int(slot / 9.5)))
+            lab = "".join(f'<tspan x="{cx:.1f}" dy="{0 if j == 0 else 18}">{e(l)}</tspan>' for j, l in enumerate(ls))
+            barras += (f'<g class="gk" data-k="{i}" style="--c:{_colg(i, it.color)}"><rect class="gb" x="{cx - bw / 2:.1f}" y="{yb - h:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="5" style="--d:{i * .07:.2f}s"/>'
+                       f'<text class="gv" x="{cx:.1f}" y="{yb - h - 9:.1f}"{_cu(it.valor, u)}>{_num(it.valor)}{e(u)}</text><text class="gl" x="{cx:.1f}" y="{yb + 24}">{lab}</text></g>')
+        meta = ""
+        if s.meta is not None:
+            ym = yb - (yb - yt) * s.meta / top
+            meta = f'<line class="gm" x1="{x0}" x2="{x1}" y1="{ym:.1f}" y2="{ym:.1f}"/><text class="gml" x="{x1}" y="{ym - 8:.1f}">{e(s.meta_label)}: {_num(s.meta)}{e(u)}</text>'
+        chart = f'<svg class="gr" viewBox="0 0 {W} {H}" role="img" aria-label="Gráfico de barras: {e(s.title)}">{grid}<line class="gax" x1="{x0}" x2="{x1}" y1="{yb}" y2="{yb}"/>{barras}{meta}</svg>'
+    elif s.tipo == "linea":
+        W, H, x0, x1, yb, yt = 800, 330, 50, 750, 262, 40
+        top = vmax * 1.15
+        step = (x1 - x0) / max(n - 1, 1)
+        pts = [(x0 + step * i, yb - (yb - yt) * it.valor / top) for i, it in enumerate(its)]
+        d = " ".join(("M" if i == 0 else "L") + f"{x:.1f} {y:.1f}" for i, (x, y) in enumerate(pts))
+        area = d + f" L{pts[-1][0]:.1f} {yb} L{pts[0][0]:.1f} {yb} Z"
+        grid = "".join(f'<line class="gx" x1="{x0 - 20}" x2="{x1 + 20}" y1="{yb - (yb - yt) * f:.1f}" y2="{yb - (yb - yt) * f:.1f}"/>' for f in (.25, .5, .75, 1))
+        pun = ""
+        for i, (x, y) in enumerate(pts):
+            it = its[i]
+            pun += (f'<g class="gk" data-k="{i}" style="--c:{_colg(0, "blue")}"><circle class="gp" cx="{x:.1f}" cy="{y:.1f}" r="7" style="--d:{.5 + i * .08:.2f}s"><title>{e(it.label)}: {_num(it.valor)}{e(u)}</title></circle>'
+                    f'<text class="gv" x="{x:.1f}" y="{y - 16:.1f}"{_cu(it.valor, u)}>{_num(it.valor)}{e(u)}</text><text class="gl" x="{x:.1f}" y="{yb + 26}">{e(it.label)}</text></g>')
+        meta = ""
+        if s.meta is not None:
+            ym = yb - (yb - yt) * s.meta / top
+            meta = f'<line class="gm" x1="{x0 - 20}" x2="{x1 + 20}" y1="{ym:.1f}" y2="{ym:.1f}"/><text class="gml" x="{x0 - 20}" y="{ym - 8:.1f}" style="text-anchor:start">{e(s.meta_label)}: {_num(s.meta)}{e(u)}</text>'
+        chart = (f'<svg class="gr" viewBox="0 0 {W} {H}" role="img" aria-label="Gráfico de línea: {e(s.title)}">{grid}<line class="gax" x1="{x0 - 20}" x2="{x1 + 20}" y1="{yb}" y2="{yb}"/>'
+                 f'<path class="ga" d="{area}"/><path class="gline" pathLength="1" d="{d}"/>{pun}{meta}</svg>')
+    elif s.tipo == "dona":
+        tot = sum(x.valor for x in its) or 1
+        cum, arcos, leyenda = 0.0, "", ""
+        for i, it in enumerate(its):
+            pc = it.valor * 100 / tot
+            pcs = f"{pc:.1f}".replace(".", ",")
+            arcos += (f'<circle class="ga2 gk" data-k="{i}" pathLength="100" cx="180" cy="180" r="112" transform="rotate(-90 180 180)" style="--c:{_colg(i, it.color)};--pc:{pc:.3f};--off:{-cum:.3f};--d:{i * .12:.2f}s">'
+                      f'<title>{e(it.label)}: {_num(it.valor)}{e(u)} ({pcs} %)</title></circle>')
+            leyenda += (f'<div class="gk lg-r" data-k="{i}" style="--c:{_colg(i, it.color)}"><i></i><span{_sp(ed, f"{p}.items.{i}.label", it.label)}>{mk(it.label)}</span>'
+                        f'<b{_cu(it.valor, u)}>{_num(it.valor)}{e(u)}</b><small>{pcs} %</small></div>')
+            cum += pc
+        chart = (f'<div class="gdn"><svg class="gr" viewBox="0 0 360 360" role="img" aria-label="Gráfico de dona: {e(s.title)}"><circle class="gtr" cx="180" cy="180" r="112"/>{arcos}'
+                 f'<text class="gtot" x="180" y="186"{_cu(sum(x.valor for x in its), u)}>{_num(sum(x.valor for x in its))}{e(u)}</text><text class="gtl" x="180" y="214">Total</text></svg>'
+                 f'<div class="gleg">{leyenda}</div></div>')
+    elif s.tipo == "horizontal":
+        rows = ""
+        for i, it in enumerate(its):
+            w = it.valor * 100 / vmax
+            mk_ = f'<i class="hz-m" style="left:{s.meta * 100 / vmax:.2f}%"></i>' if s.meta is not None else ""
+            rows += (f'<div class="gk hz" data-k="{i}" style="--c:{_colg(i, it.color)};--w:{w:.2f}%;--d:{i * .08:.2f}s"><span class="hz-l"{_sp(ed, f"{p}.items.{i}.label", it.label)}>{mk(it.label)}</span>'
+                     f'<span class="hz-t"><u></u>{mk_}</span><b{_cu(it.valor, u)}>{_num(it.valor)}{e(u)}</b></div>')
+        ml = f'<div class="hz-n">{e(s.meta_label)}: {_num(s.meta)}{e(u)}</div>' if s.meta is not None else ""
+        chart = f'<div class="hzs">{rows}{ml}</div>'
+    elif s.tipo == "apilada":
+        tot = sum(x.valor for x in its) or 1
+        segs, leyenda = "", ""
+        for i, it in enumerate(its):
+            pc = it.valor * 100 / tot
+            pcs = f"{pc:.1f}".replace(".", ",")
+            segs += f'<span class="gk ap-s" data-k="{i}" style="--c:{_colg(i, it.color)};--pc:{pc:.3f};--d:{i * .1:.2f}s" title="{e(it.label)}: {pcs} %">{pcs.replace(",0", "") + " %" if pc >= 7 else ""}</span>'
+            leyenda += (f'<div class="gk lg-r" data-k="{i}" style="--c:{_colg(i, it.color)}"><i></i><span{_sp(ed, f"{p}.items.{i}.label", it.label)}>{mk(it.label)}</span>'
+                        f'<b{_cu(it.valor, u)}>{_num(it.valor)}{e(u)}</b><small>{pcs} %</small></div>')
+        chart = f'<div class="aps"><div class="ap-b">{segs}</div><div class="gleg ap-l">{leyenda}</div></div>'
+    elif s.tipo == "embudo":
+        rows = ""
+        for i, it in enumerate(its):
+            w = max(it.valor * 100 / vmax, 12)
+            conv = f'<small>{f"{it.valor * 100 / its[i - 1].valor:.0f}".replace(".", ",")} % del paso anterior</small>' if i and its[i - 1].valor else ""
+            rows += (f'<div class="gk em" data-k="{i}" style="--c:{_colg(i, it.color)};--w:{w:.2f}%;--d:{i * .1:.2f}s"><div class="em-b"><span{_sp(ed, f"{p}.items.{i}.label", it.label)}>{mk(it.label)}</span>'
+                     f'<b{_cu(it.valor, u)}>{_num(it.valor)}{e(u)}</b></div>{conv}</div>')
+        chart = f'<div class="ems">{rows}</div>'
+    elif s.tipo == "waffle":
+        tot = sum(x.valor for x in its) or 1
+        raw = [it.valor * 100 / tot for it in its]
+        cnt = [int(r) for r in raw]
+        for k in sorted(range(n), key=lambda k: raw[k] - cnt[k], reverse=True)[:100 - sum(cnt)]:
+            cnt[k] += 1
+        cells, k0, leyenda = "", 0, ""
+        for i, it in enumerate(its):
+            for _ in range(cnt[i]):
+                cells += f'<i class="gk wf" data-k="{i}" style="--c:{_colg(i, it.color)};--i:{k0}"></i>'
+                k0 += 1
+            pcs = f"{raw[i]:.1f}".replace(".", ",")
+            leyenda += (f'<div class="gk lg-r" data-k="{i}" style="--c:{_colg(i, it.color)}"><i></i><span{_sp(ed, f"{p}.items.{i}.label", it.label)}>{mk(it.label)}</span>'
+                        f'<b{_cu(it.valor, u)}>{_num(it.valor)}{e(u)}</b><small>{pcs} %</small></div>')
+        chart = f'<div class="gdn"><div class="wfg">{cells}</div><div class="gleg">{leyenda}</div></div>'
+    elif s.tipo == "cascada":
+        W, H, x0, x1, yb, yt = 800, 330, 30, 780, 270, 34
+        vals = [it.valor for it in its]
+        tot, run, niv = sum(vals), 0.0, []
+        for v in vals:
+            niv.append((run, run + v)); run += v
+        todos = niv + [(0, tot)]
+        lo, hi = min(0.0, min(min(a, b) for a, b in todos)), max(max(a, b) for a, b in todos) or 1.0
+        top = hi + (hi - lo) * .12
+        Y = lambda v: yb - (yb - yt) * (v - lo) / (top - lo)
+        slot = (x1 - x0) / (n + 1)
+        bw = min(slot * .6, 100)
+        barras, conec = "", ""
+        for i in range(n + 1):
+            a, bb = todos[i]
+            cx = x0 + slot * (i + .5)
+            final = i == n
+            col = "var(--k-ink)" if final else ("var(--k-blue)" if vals[i] >= 0 else "var(--k-red)")
+            lab = "Total" if final else its[i].label
+            v = tot if final else vals[i]
+            y1, y2 = Y(max(a, bb)), Y(min(a, bb))
+            ls = _lineas3(lab, max(8, int(slot / 9.5)))
+            lt = "".join(f'<tspan x="{cx:.1f}" dy="{0 if j == 0 else 18}">{e(l)}</tspan>' for j, l in enumerate(ls))
+            sg = "+" if (v > 0 and not final and i > 0) else ""
+            barras += (f'<g class="gk" data-k="{i}" style="--c:{col}"><rect class="gb" x="{cx - bw / 2:.1f}" y="{y1:.1f}" width="{bw:.1f}" height="{max(y2 - y1, 2):.1f}" rx="4" style="--d:{i * .07:.2f}s"/>'
+                       f'<text class="gv" x="{cx:.1f}" y="{y1 - 9:.1f}">{sg}{_num(v)}{e(u)}</text><text class="gl" x="{cx:.1f}" y="{yb + 24}">{lt}</text></g>')
+            if i < n:
+                conec += f'<line class="gx" x1="{cx + bw / 2:.1f}" x2="{cx + slot - bw / 2:.1f}" y1="{Y(bb):.1f}" y2="{Y(bb):.1f}" style="stroke-dasharray:4 4;opacity:1"/>'
+        chart = (f'<svg class="gr" viewBox="0 0 {W} {H}" role="img" aria-label="Gráfico de cascada: {e(s.title)}"><line class="gax" x1="{x0}" x2="{x1}" y1="{Y(0):.1f}" y2="{Y(0):.1f}"/>{conec}{barras}</svg>')
+    elif s.tipo == "bullet":
+        rows = ""
+        for i, it in enumerate(its):
+            top_ = max(it.valor, it.meta or 0, 1e-9) * 1.15
+            w = it.valor * 100 / top_
+            mt = f'<i class="bu-m" style="left:{(it.meta or 0) * 100 / top_:.2f}%" title="Meta: {_num(it.meta)}{e(u)}"></i>' if it.meta is not None else ""
+            ok = it.meta is not None and it.valor >= it.meta
+            rows += (f'<div class="gk bu" data-k="{i}" style="--c:{_colg(i, it.color)};--w:{w:.2f}%;--d:{i * .1:.2f}s"><span class="bu-l"{_sp(ed, f"{p}.items.{i}.label", it.label)}>{mk(it.label)}</span>'
+                     f'<span class="bu-t"><u></u>{mt}</span><b{_cu(it.valor, u)}>{_num(it.valor)}{e(u)}</b>'
+                     + (f'<small class="{"ok" if ok else "no"}">{"Cumple" if ok else "Meta " + _num(it.meta) + e(u)}</small>' if it.meta is not None else "<small></small>") + '</div>')
+        chart = f'<div class="bus">{rows}</div>'
+    elif s.tipo == "radar":
+        import math
+        k = max(n, 3)
+        cx, cy, R = 210, 185, 128
+        m = max(s.maximo, 1e-9)
+        ang = lambda i: -math.pi / 2 + 2 * math.pi * i / k
+        anillos = "".join('<polygon class="rd-g" points="' + " ".join(f"{cx + R * f * math.cos(ang(i)):.1f},{cy + R * f * math.sin(ang(i)):.1f}" for i in range(k)) + '"/>' for f in (.25, .5, .75, 1))
+        ejes = "".join(f'<line class="rd-g" x1="{cx}" y1="{cy}" x2="{cx + R * math.cos(ang(i)):.1f}" y2="{cy + R * math.sin(ang(i)):.1f}"/>' for i in range(k))
+        pts, rot, dots = [], "", ""
+        for i in range(k):
+            it = its[i] if i < n else None
+            v = max(0.0, min(1.0, (it.valor if it else 0) / m))
+            x, y = cx + R * v * math.cos(ang(i)), cy + R * v * math.sin(ang(i))
+            pts.append(f"{x:.1f},{y:.1f}")
+            lx, ly = cx + (R + 20) * math.cos(ang(i)), cy + (R + 20) * math.sin(ang(i))
+            anc = "middle" if abs(math.cos(ang(i))) < .2 else ("start" if math.cos(ang(i)) > 0 else "end")
+            if it:
+                ls = _lineas3(it.label, 14)
+                lab = "".join(f'<tspan x="{lx:.1f}" dy="{0 if j == 0 else 16}">{e(l)}</tspan>' for j, l in enumerate(ls))
+                lab += f'<tspan class="rd-v" x="{lx:.1f}" dy="19"{_cu(it.valor, u)}>{_num(it.valor)}{e(u)}</tspan>'
+                rot += f'<g class="gk" data-k="{i}"><text class="gl rd-l" x="{lx:.1f}" y="{ly - (22 if math.sin(ang(i)) < -.3 else -5):.1f}" style="text-anchor:{anc}">{lab}</text></g>'
+                dots += f'<g class="gk" data-k="{i}"><circle class="rd-p" cx="{x:.1f}" cy="{y:.1f}" r="6"><title>{e(it.label)}: {_num(it.valor)}{e(u)}</title></circle></g>'
+        chart = (f'<svg class="gr rd" viewBox="0 0 420 380" role="img" aria-label="Gráfico de radar: {e(s.title)}">{anillos}{ejes}'
+                 f'<polygon class="rd-a" points="{" ".join(pts)}"/>{dots}{rot}</svg>')
+    else:   # medidor
+        m = max(s.maximo, 1e-9)
+        cols = min(n, 4)
+        gs = ""
+        for i, it in enumerate(its):
+            pc = max(0.0, min(100.0, it.valor * 100 / m))
+            gs += (f'<div class="gmed gk" data-k="{i}" style="--c:{_colg(i, it.color)};--pc:{pc:.2f}"><svg viewBox="0 0 220 135" role="img" aria-label="{e(it.label)}: {_num(it.valor)}{e(u)}">'
+                   f'<path class="gtr2" pathLength="100" d="M20 115 A90 90 0 0 1 200 115"/><path class="gva" pathLength="100" d="M20 115 A90 90 0 0 1 200 115" style="--d:{i * .12:.2f}s"/>'
+                   f'<text class="gnum" x="110" y="106"{_cu(it.valor, u)}>{_num(it.valor)}{e(u)}</text></svg><span{_sp(ed, f"{p}.items.{i}.label", it.label)}>{mk(it.label)}</span></div>')
+        chart = f'<div class="gmeds" style="grid-template-columns:repeat({cols},minmax(0,1fr))">{gs}</div>'
+    nota = f'<div class="kt a" style="--d:.7s"{_sp(ed, p + ".nota", s.nota)}>{mk(s.nota)}</div>' if s.nota else ""
+    return (f'<section class="s gf" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}<div class="gwrap a" style="--d:.2s" data-g="{e(s.tipo)}">{chart}</div>{nota}</section>')
+
+
+_NIVEL = {"alto": ("red", "Riesgo alto"), "medio": ("yellow", "Riesgo medio"), "bajo": ("blue", "Riesgo bajo")}
+
+
+def _anillo(pc: float, grande: bool = False) -> str:
+    pc = max(0.0, min(100.0, pc))
+    return (f'<svg class="ring{" gr2" if grande else ""}" viewBox="0 0 80 80" aria-hidden="true"><circle class="rt" cx="40" cy="40" r="32" pathLength="100"/>'
+            f'<circle class="rv" cx="40" cy="40" r="32" pathLength="100" transform="rotate(-90 40 40)" style="--p:{pc:.1f}"/></svg>')
+
+
+def _alertas(b, s: SlAlertas, ed, p) -> str:
+    its = s.items
+    if not its:
+        return f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}</section>'
+    cont = {k: sum(1 for a in its if a.nivel == k) for k in ("alto", "medio", "bajo")}
+    chips = f'<button type="button" class="on" data-n="todas">Todas <b>{len(its)}</b></button>' + "".join(
+        f'<button type="button" data-n="{k}" style="--c:{_COL3[_NIVEL[k][0]]}"><i></i>{_NIVEL[k][1].split()[1].capitalize()} <b>{v}</b></button>' for k, v in cont.items() if v)
+    rows, dets = "", ""
+    for i, a in enumerate(its):
+        col, etq = _NIVEL[a.nivel]
+        ip = f"{p}.items.{i}"
+        rows += (f'<button type="button" class="al-row{" on" if i == 0 else ""} a" data-i="{i}" data-nivel="{a.nivel}" style="--c:{_COL3[col]};--d:{.1 + i * .06:.2f}s"><i class="nv"></i>'
+                 f'<span class="t">{e(a.titulo)}</span><span class="m"><u style="width:{max(0, min(100, a.avance)):.0f}%"></u></span><small>{_num(a.avance)} %</small></button>')
+        dets += (f'<div class="al-d{" on" if i == 0 else ""}" data-i="{i}" style="--c:{_COL3[col]}"><div class="al-h"><span class="chip{" y" if col == "yellow" else ""}">{etq}</span>'
+                 f'<h3{_sp(ed, ip + ".titulo", a.titulo)}>{mk(a.titulo)}</h3></div>'
+                 f'<div class="al-av">{_anillo(a.avance, True)}<div><b class="al-n"{_cu(a.avance, " %")}>{_num(a.avance)} %</b><small>Avance estimado</small></div>'
+                 f'<div class="al-ci"><small>Cierre proyectado</small><b{_sp(ed, ip + ".cierre", a.cierre)}>{e(a.cierre or "Por definir")}</b></div></div>'
+                 f'<div class="al-tx"><b>Situación actual</b><p{_sp(ed, ip + ".situacion", a.situacion)}>{mk(a.situacion)}</p><b>Acciones ejecutadas</b><p{_sp(ed, ip + ".acciones", a.acciones)}>{mk(a.acciones)}</p>'
+                 + (f'<b>Responsable</b><p{_sp(ed, ip + ".responsable", a.responsable)}>{mk(a.responsable)}</p>' if a.responsable else "") + "</div></div>")
+    return (f'<section class="s al" data-t="{e(s.nombre)}">{_foot(b, s.source)}<div class="al-l">{_intro(s, ed, p)}<div class="al-f a" style="--d:.15s">{chips}</div><div class="al-rows">{rows}</div></div>'
+            f'<div class="al-r a" style="--d:.25s" aria-live="polite">{dets}</div></section>')
+
+
+def _tabla(b, s: SlTabla, ed, p) -> str:
+    if not s.columnas:
+        return f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}</section>'
+    import re as _re
+    num = _re.compile(r"^-?[\d.,]+\s*%?$")
+    es_num = [bool(s.filas) and all(num.match((f[j] if j < len(f) else "").strip() or "x") for f in s.filas) for j in range(len(s.columnas))]
+    th = "".join(f'<th scope="col" tabindex="0" role="button" data-j="{j}"{" class=nm" if es_num[j] else ""}{_sp(ed, f"{p}.columnas.{j}", c)}>{e(c)}<i></i></th>' for j, c in enumerate(s.columnas))
+    nv = {"alto": ("red", "Alto"), "medio": ("yellow", "Medio"), "bajo": ("blue", "Bajo")}
+    trs = ""
+    for i, f in enumerate(s.filas):
+        tds = ""
+        for j in range(len(s.columnas)):
+            v = f[j] if j < len(f) else ""
+            k = nv.get(v.strip().lower())
+            cel = f'<span class="chip{" y" if k and k[0] == "yellow" else ""}" style="background:{_COL3[k[0]]}">{k[1]}</span>' if k else mk(v)
+            tds += f'<td data-v="{e(v.strip().lower())}"{" class=nm" if es_num[j] else ""}{_sp(ed, f"{p}.filas.{i}.{j}", v)}>{cel}</td>'
+        trs += f'<tr>{tds}</tr>'
+    bus = '<label class="tb-s"><span>Buscar</span><input type="search" placeholder="Escribe para filtrar…" aria-label="Buscar en la tabla"></label>' if s.buscar else ""
+    nota = f'<div class="kt a" style="--d:.7s"{_sp(ed, p + ".nota", s.nota)}>{mk(s.nota)}</div>' if s.nota else ""
+    return (f'<section class="s tb" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}<div class="tb-w a" style="--d:.2s">{bus}<div class="tb-sc"><table class="tb-t"><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table>'
+            f'<div class="tb-0" hidden>Ninguna fila coincide con la búsqueda.</div></div></div>{nota}</section>')
+
+
+def _tablero(b, s: SlTablero, ed, p) -> str:
+    cols = ""
+    for j, c in enumerate(s.columnas):
+        col = c.color if c.color != "auto" else _AUTO3[j % 3]
+        cards = ""
+        for i, t in enumerate(c.tarjetas):
+            ip = f"{p}.columnas.{j}.tarjetas.{i}"
+            meta = "".join(f"<span>{e(x)}</span>" for x in (t.responsable, t.fecha) if x)
+            cards += (f'<div class="tk-c"><b{_sp(ed, ip + ".titulo", t.titulo)}>{mk(t.titulo)}</b>' + (f'<p{_sp(ed, ip + ".texto", t.texto)}>{mk(t.texto)}</p>' if t.texto else "")
+                      + (f'<div class="tk-m">{meta}</div>' if meta else "") + '<button type="button" class="tk-go" aria-label="Pasar a la columna siguiente" title="Pasar a la columna siguiente">›</button></div>')
+        cols += (f'<div class="tk-col a" data-j="{j}" style="--c:{_COL3[col]};--d:{.1 + j * .08:.2f}s"><div class="tk-h"><span{_sp(ed, f"{p}.columnas.{j}.titulo", c.titulo)}>{e(c.titulo)}</span><b class="tk-n">{len(c.tarjetas)}</b></div>'
+                 f'<div class="tk-b">{cards}</div></div>')
+    return (f'<section class="s tk" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}<div class="tk-g" style="grid-template-columns:repeat({max(len(s.columnas), 1)},minmax(0,1fr))">{cols}</div></section>')
+
+
+def _pestanas(b, s: SlPestanas, ed, p) -> str:
+    tabs, dets = "", ""
+    for i, t in enumerate(s.items):
+        ip = f"{p}.items.{i}"
+        tabs += (f'<button type="button" class="pt-b{" on" if i == 0 else ""} a" role="tab" data-i="{i}" style="--d:{.1 + i * .06:.2f}s"><span class="pt-i">{_ico(t.icon)}</span>'
+                 f'<span{_sp(ed, ip + ".titulo", t.titulo)}>{e(t.titulo)}</span></button>')
+        pts = "".join(f'<li{_sp(ed, f"{ip}.puntos.{k}", x)}>{mk(x)}</li>' for k, x in enumerate(t.puntos))
+        dets += (f'<div class="pt-d{" on" if i == 0 else ""}" role="tabpanel" data-i="{i}"><span class="pt-ic">{_ico(t.icon)}</span><h3{_sp(ed, ip + ".titulo", t.titulo)}>{mk(t.titulo)}</h3>'
+                 f'<p{_sp(ed, ip + ".texto", t.texto)}>{mk(t.texto)}</p>' + (f"<ul>{pts}</ul>" if pts else "") + "</div>")
+    return (f'<section class="s pt" data-t="{e(s.nombre)}">{_foot(b, s.source)}<div class="pt-l">{_intro(s, ed, p)}<div class="pt-tabs" role="tablist">{tabs}</div></div>'
+            f'<div class="pt-r a" style="--d:.25s" aria-live="polite">{dets}</div></section>')
+
+
+def _checklist(b, s: SlChecklist, ed, p) -> str:
+    n = len(s.items)
+    hechos = sum(1 for x in s.items if x.hecho)
+    pc = hechos * 100 / n if n else 0
+    rows = ""
+    for i, x in enumerate(s.items):
+        ip = f"{p}.items.{i}"
+        rows += (f'<button type="button" class="ck-r{" on" if x.hecho else ""} a" role="checkbox" aria-checked="{"true" if x.hecho else "false"}" style="--d:{.1 + i * .05:.2f}s"><i class="ck-b"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>'
+                 f'<span class="ck-t"{_sp(ed, ip + ".texto", x.texto)}>{mk(x.texto)}</span>' + (f'<small>{e(x.responsable)}</small>' if x.responsable else "") + "</button>")
+    return (f'<section class="s ck" data-t="{e(s.nombre)}" data-n="{n}">{_foot(b, s.source)}<div class="ck-l">{_intro(s, ed, p)}<div class="ck-p a" style="--d:.2s">{_anillo(pc, True)}'
+            f'<div><b class="ck-n">{hechos} de {n}</b><small>Avance: <span class="ck-pc">{_num(round(pc))}</span> %</small></div></div></div>'
+            f'<div class="ck-rows">{rows}</div></section>')
+
+
+def _gantt(b, s: SlGantt, ed, p) -> str:
+    np_ = len(s.periodos)
+    if not np_:
+        return f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}</section>'
+    cab = "".join(f'<span{_sp(ed, f"{p}.periodos.{j}", c)}>{e(c)}</span>' for j, c in enumerate(s.periodos))
+    hoy = f'<div class="gt-hw"><i class="gt-h" style="left:{(s.hoy - .5) / np_ * 100:.2f}%"><b>Hoy</b></i></div>' if 1 <= s.hoy <= np_ else ""
+    rows = ""
+    for i, t in enumerate(s.items):
+        d, h = max(1, min(np_, t.desde)), max(1, min(np_, t.hasta))
+        h = max(h, d)
+        pc = max(0.0, min(100.0, t.avance))
+        ip = f"{p}.items.{i}"
+        rows += (f'<div class="gt-r gk" data-k="{i}" style="--c:{_colg(i, t.color) if t.color != "auto" else "var(--k-blue)"};--d:{.1 + i * .07:.2f}s"><span class="gt-l"{_sp(ed, ip + ".label", t.label)}>{mk(t.label)}'
+                 + (f'<small>{e(t.responsable)}</small>' if t.responsable else "") + '</span>'
+                 f'<span class="gt-t"><span class="gt-b" style="left:{(d - 1) / np_ * 100:.2f}%;width:{(h - d + 1) / np_ * 100:.2f}%" title="{_num(pc)} %"><u style="width:{pc:.0f}%"></u><em>{_num(pc)} %</em></span></span></div>')
+    nota = f'<div class="kt a" style="--d:.7s"{_sp(ed, p + ".nota", s.nota)}>{mk(s.nota)}</div>' if s.nota else ""
+    return (f'<section class="s gt" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}<div class="gt-w a" style="--d:.2s;--np:{np_}"><div class="gt-c"><span></span><div class="gt-p">{cab}</div></div>'
+            f'<div class="gt-body">{hoy}{rows}</div></div>{nota}</section>')
+
+
+def _calor(b, s: SlCalor, ed, p) -> str:
+    if not s.filas or not s.columnas:
+        return f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}</section>'
+    todos = [v for f in s.valores for v in f] or [0]
+    vmax = max(max(todos), 1e-9)
+    cab = "".join(f'<th scope="col"{_sp(ed, f"{p}.columnas.{j}", c)}>{e(c)}</th>' for j, c in enumerate(s.columnas))
+    trs = ""
+    for i, fl in enumerate(s.filas):
+        tds = ""
+        for j in range(len(s.columnas)):
+            v = s.valores[i][j] if i < len(s.valores) and j < len(s.valores[i]) else 0
+            k = max(0.0, min(1.0, v / vmax))
+            tds += f'<td style="--k:{k:.3f};--d:{(i + j) * .035:.3f}s" class="{"hi" if k > .55 else ""}" title="{e(fl)} · {e(s.columnas[j])}: {_num(v)}{e(s.unidad)}">{_num(v)}</td>'
+        trs += f'<tr><th scope="row"{_sp(ed, f"{p}.filas.{i}", fl)}>{e(fl)}</th>{tds}</tr>'
+    nota = f'<div class="kt a" style="--d:.7s"{_sp(ed, p + ".nota", s.nota)}>{mk(s.nota)}</div>' if s.nota else ""
+    esc = f'<div class="cl-e"><span>0</span><i></i><span>{_num(vmax)}{e(s.unidad)}</span></div>'
+    return (f'<section class="s cl" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}<div class="cl-w a" style="--d:.2s"><table class="cl-t"><thead><tr><th></th>{cab}</tr></thead><tbody>{trs}</tbody></table>{esc}</div>{nota}</section>')
+
+
+_SEM = {"alto": "Riesgo alto", "medio": "Riesgo medio", "bajo": "Riesgo bajo"}
+
+
+def _semaforo(b, s: SlSemaforos, ed, p) -> str:
+    cont = {k: sum(1 for x in s.items if x.nivel == k) for k in ("alto", "medio", "bajo")}
+    res = "".join(f'<span class="sm-c" data-n="{k}"><i></i><b>{v}</b> {_SEM[k].split()[1]}</span>' for k, v in cont.items())
+    cards = ""
+    for i, x in enumerate(s.items):
+        ip = f"{p}.items.{i}"
+        luces = "".join(f'<i data-l="{k}"></i>' for k in ("alto", "medio", "bajo"))
+        cards += (f'<button type="button" class="sm-k a" data-nivel="{x.nivel}" style="--d:{.1 + i * .07:.2f}s" aria-label="{e(x.titulo)}: {_SEM[x.nivel]}. Toca para cambiar la luz.">'
+                  f'<span class="sm-l">{luces}</span><span class="sm-tx"><b{_sp(ed, ip + ".titulo", x.titulo)}>{mk(x.titulo)}</b><span class="sm-n">{_SEM[x.nivel]}</span>'
+                  f'<p{_sp(ed, ip + ".situacion", x.situacion)}>{mk(x.situacion)}</p>' + (f'<p class="sm-a"><em>Apoyo:</em> <span{_sp(ed, ip + ".apoyo", x.apoyo)}>{mk(x.apoyo)}</span></p>' if x.apoyo else "") + '</span></button>')
+    cols = 3 if len(s.items) > 4 else max(len(s.items), 1)
+    return (f'<section class="s sm" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}<div class="sm-s a" style="--d:.15s">{res}<small>Toca una tarjeta para cambiar su luz</small></div>'
+            f'<div class="sm-g" style="grid-template-columns:repeat({cols},minmax(0,1fr))">{cards}</div></section>')
+
+
+def _antesdespues(b, s: SlAntesDespues, ed, p) -> str:
+    rows = ""
+    for i, x in enumerate(s.items):
+        ip = f"{p}.items.{i}"
+        va, vd = x.valor_antes, x.valor_despues
+        cif = lambda v, k: f'<b class="ad-v"{_cu(v, x.unidad)}>{_num(v)}{e(x.unidad)}</b>' if v is not None else ""
+        dif = ""
+        if va is not None and vd is not None and va != vd:
+            d = vd - va
+            mejora = (d < 0) if s.mejor_es_menor else (d > 0)
+            dif = f'<span class="ad-d {"ok" if mejora else "no"}">{"▲" if d > 0 else "▼"} {_num(abs(d))}{e(x.unidad)}</span>'
+        rows += (f'<div class="ad-r a" style="--d:{.15 + i * .08:.2f}s"><div class="ad-t"{_sp(ed, ip + ".titulo", x.titulo)}>{mk(x.titulo)}</div>'
+                 f'<div class="ad-a">{cif(va, "a")}<p{_sp(ed, ip + ".antes", x.antes)}>{mk(x.antes)}</p></div><div class="ad-f" aria-hidden="true">→{dif}</div>'
+                 f'<div class="ad-b">{cif(vd, "b")}<p{_sp(ed, ip + ".despues", x.despues)}>{mk(x.despues)}</p></div></div>')
+    sel = ('<div class="ad-s a" role="group" aria-label="Ver" style="--d:.1s"><button type="button" data-v="a">' + e(s.etiqueta_antes) + '</button><button type="button" class="on" data-v="ab">Comparar</button><button type="button" data-v="b">' + e(s.etiqueta_despues) + '</button></div>')
+    cab = f'<div class="ad-h"><span></span><b>{e(s.etiqueta_antes)}</b><span></span><b>{e(s.etiqueta_despues)}</b></div>'
+    return f'<section class="s ad" data-t="{e(s.nombre)}" data-v="ab">{_foot(b, s.source)}{_intro(s, ed, p)}{sel}<div class="ad-w">{cab}{rows}</div></section>'
+
+
+def _hitos(b, s: SlHitos, ed, p) -> str:
+    grupos = list(dict.fromkeys(h.grupo for h in s.items if h.grupo))
+    chips = ""
+    if grupos:
+        chips = '<div class="ht-f a" style="--d:.1s"><button type="button" class="on" data-g="">Todos</button>' + "".join(f'<button type="button" data-g="{e(g)}">{e(g)}</button>' for g in grupos) + "</div>"
+    cards = ""
+    for i, h in enumerate(s.items):
+        col = _COL3[h.color] if h.color != "auto" else f"var(--g{(grupos.index(h.grupo) if h.grupo in grupos else 0) % 8 + 1})"
+        ip = f"{p}.items.{i}"
+        cards += (f'<div class="ht-i a" data-g="{e(h.grupo)}" style="--c:{col};--d:{.12 + i * .06:.2f}s"><span class="ht-d"{_sp(ed, ip + ".fecha", h.fecha)}>{e(h.fecha)}</span><i class="ht-p"></i>'
+                  f'<div class="ht-c">' + (f'<small>{e(h.grupo)}</small>' if h.grupo else "") + f'<b{_sp(ed, ip + ".titulo", h.titulo)}>{mk(h.titulo)}</b>'
+                  + (f'<p{_sp(ed, ip + ".texto", h.texto)}>{mk(h.texto)}</p>' if h.texto else "") + "</div></div>")
+    return f'<section class="s ht" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}{chips}<div class="ht-l">{cards}</div></section>'
 
 
 def _logo_arriba(b: SlidesBlock) -> str:
@@ -437,21 +827,46 @@ def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Prese
             secs += _cambios(b, s, edit, p)
         elif isinstance(s, SlNecesidades):
             secs += _necesidades(b, s, edit, p)
+        elif isinstance(s, SlGrafico):
+            secs += _grafico(b, s, edit, p)
+        elif isinstance(s, SlAlertas):
+            secs += _alertas(b, s, edit, p)
+        elif isinstance(s, SlTabla):
+            secs += _tabla(b, s, edit, p)
+        elif isinstance(s, SlTablero):
+            secs += _tablero(b, s, edit, p)
+        elif isinstance(s, SlPestanas):
+            secs += _pestanas(b, s, edit, p)
+        elif isinstance(s, SlChecklist):
+            secs += _checklist(b, s, edit, p)
+        elif isinstance(s, SlGantt):
+            secs += _gantt(b, s, edit, p)
+        elif isinstance(s, SlCalor):
+            secs += _calor(b, s, edit, p)
+        elif isinstance(s, SlSemaforos):
+            secs += _semaforo(b, s, edit, p)
+        elif isinstance(s, SlAntesDespues):
+            secs += _antesdespues(b, s, edit, p)
+        elif isinstance(s, SlHitos):
+            secs += _hitos(b, s, edit, p)
     n = len(b.slides)
     dots = "".join(f'<button type="button" data-i="{i}" aria-label="Diapositiva {i + 1}"></button>' for i in range(n))
     css = (TPL / "slides.css").read_text(encoding="utf-8")
-    if b.tema != "oscuro":
+    vcls = (" v-" + b.estilo) if b.tema == "tricolor" else ""
+    oscuro_tri = b.tema == "tricolor" and b.estilo in ("noche", "azul")  # estas dos parten de la hoja oscura
+    if b.tema != "oscuro" and not oscuro_tri:
         css = _tema_claro(css, "claro" if b.tema == "tricolor" else b.tema)
     css += (TPL / "slides_nuevas.css").read_text(encoding="utf-8")
     if b.tema == "tricolor":
-        css = _fuentes_tricolor() + css + (TPL / "slides_tricolor.css").read_text(encoding="utf-8")
+        css = _fuentes_tricolor(b.estilo) + css + (TPL / "slides_tricolor.css").read_text(encoding="utf-8") + (TPL / "slides_estilos.css").read_text(encoding="utf-8")
     js = (TPL / "slides.js").read_text(encoding="utf-8")
+    js += (TPL / "slides_vivo.js").read_text(encoding="utf-8")
     msg = (TPL / "slides_msg.js").read_text(encoding="utf-8")
     if edit:
         css += (TPL / "slides_edit.css").read_text(encoding="utf-8")
         msg += (TPL / "slides_edit.js").read_text(encoding="utf-8")
     doc = (f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>{css}</style></head>'
-           f'<body><div class="efr2 t-{b.tema}">{_logo_arriba(b)}<div class="st">{secs}{lb}</div><div class="nv"><button type="button" class="b pv" aria-label="Anterior">‹</button>'
+           f'<body><div class="efr2 t-{b.tema}{vcls}">{_logo_arriba(b)}<div class="st">{secs}{lb}</div><div class="nv"><button type="button" class="b pv" aria-label="Anterior">‹</button>'
            f'<span class="c">1 / {max(n, 1)}</span><button type="button" class="b nx" aria-label="Siguiente">›</button></div><div class="ds">{dots}</div>'
            f'<script>{js}</script></div><script>{msg}</script></body></html>')
     alto = max(int(b.alto_min or 0), 420)

@@ -1,0 +1,102 @@
+/* ── estilos del tema Tricolor (clase v-…). «papel» es el de base y no cambia nada ──
+   cada estilo redefine las variables de color y, si hace falta, la forma (esquinas, bordes, sombras, letra) */
+
+/* NOCHE: tinta de fondo, letra clara, amarillo como acento */
+.efr2.v-noche,.efr2.v-azul{--tx:#fff;--mu:#C9D3EA;--yt:#FCD116;--ot:#FDBA74}
+.efr2.v-noche{--k-on:#0C1633;--k-card:#15244D;--k-line:rgba(255,255,255,.2);--k-ink:#fff;--k-mut:#B8C3E0;--k-blue:#8DB4FF;--k-yel:#FCD116;--k-gold:#FCD116;--k-red:#FF6477;--k-track:rgba(255,255,255,.16);--g1:#8DB4FF;--g2:#FCD116;--g3:#FF6477;--g4:#E6ECFA;--g5:#6E8FD6;--g6:#F2A3AD;--g7:#C9A400;--g8:#8B95AD}
+.efr2.v-noche .st{background:#0C1633;box-shadow:0 18px 50px -22px rgba(0,0,0,.8)}
+.efr2.v-azul .st{background:#003893;box-shadow:0 18px 50px -22px rgba(0,20,80,.8)}
+.efr2.v-azul{--k-on:#003893;--k-card:rgba(255,255,255,.1);--k-line:rgba(255,255,255,.3);--k-ink:#fff;--k-mut:#D5E1FA;--k-blue:#BBD0FF;--k-yel:#FCD116;--k-gold:#FCD116;--k-red:#FF8594;--k-track:rgba(255,255,255,.2);--g1:#BBD0FF;--g2:#FCD116;--g3:#FF8594;--g4:#fff;--g5:#8FB0F0;--g6:#F5B9C0;--g7:#E0BC00;--g8:#B9C6E6}
+.efr2.v-noche h2,.efr2.v-noche h3,.efr2.v-noche h4,.efr2.v-azul h2,.efr2.v-azul h3,.efr2.v-azul h4,
+.efr2.v-noche .tp,.efr2.v-noche .tp b,.efr2.v-azul .tp,.efr2.v-azul .tp b{color:#fff}
+.efr2.v-noche h2 em,.efr2.v-noche .tp em{color:#FCD116}
+.efr2.v-azul h2 em,.efr2.v-azul .tp em{color:#FCD116}
+.efr2.v-noche .ul,.efr2.v-azul .ul{background:#FCD116}
+.efr2.v-noche .fu,.efr2.v-azul .fu{color:#C9D3EA}
+.efr2.v-noche .cd,.efr2.v-azul .cd{background:var(--k-card);border-color:var(--k-line);color:#fff}
+.efr2.v-noche .tl .it,.efr2.v-azul .tl .it{background:var(--k-card);border-color:var(--k-line);border-top-color:#FCD116;color:#fff}
+.efr2.v-noche .tl .it .dt,.efr2.v-azul .tl .it .dt{color:#FCD116}
+.efr2.v-noche .chip,.efr2.v-azul .chip{color:#0C1633}
+.efr2.v-noche .bar,.efr2.v-azul .bar{opacity:.95}
+
+/* AMARILLO: fondo de la franja amarilla, tinta y azul */
+.efr2.v-amarillo{--tx:#0C1633;--mu:#33405F;--yt:#0C1633;--k-card:#fff;--k-line:rgba(12,22,51,.28);--k-ink:#0C1633;--k-mut:#33405F;--k-blue:#003893;--k-yel:#0C1633;--k-gold:#0C1633;--k-red:#CE1126;--k-track:rgba(12,22,51,.16);--g1:#003893;--g2:#0C1633;--g3:#CE1126;--g4:#fff;--g5:#5B83C7;--g6:#E39AA3;--g7:#7D6300;--g8:#8B7A2A}
+.efr2.v-amarillo .st{background:#FCD116}
+.efr2.v-amarillo .bar{background:linear-gradient(90deg,#0C1633 0 50%,#003893 50% 75%,#CE1126 75%)}
+.efr2.v-amarillo .kk,.efr2.v-amarillo .bt{color:#0C1633}
+.efr2.v-amarillo h2 em{color:#003893;background:#fff;padding:0 .5cqw}
+.efr2.v-amarillo .chip.y{color:#FCD116;background:#0C1633}
+.efr2.v-amarillo .fu{color:#33405F}
+.efr2.v-amarillo .cd,.efr2.v-amarillo .tl .it{border-color:rgba(12,22,51,.28)}
+.efr2.v-amarillo .tl .it{border-top-color:#003893}
+
+/* SUAVE: celeste muy claro, esquinas redondas, sombras difusas, letra Montserrat */
+.efr2.v-suave{--disp:"Montserrat","Public Sans",system-ui,sans-serif;--k-card:#fff;--k-line:#D5E2F3;--k-track:#DCE7F5;--k-blue:#2563C9;--g1:#2563C9;--g2:#F5C400;--g3:#E04A5F;--g4:#1F9D6B;--g5:#8B6FD6;--g6:#E8893A;--g7:#1B97C2;--g8:#7C8DB0}
+.efr2.v-suave .st{background:#EAF2FC;border-radius:1.6cqw;box-shadow:0 26px 60px -28px rgba(37,99,201,.45)}
+.efr2.v-suave h2,.efr2.v-suave h3,.efr2.v-suave h4,.efr2.v-suave .cn-d h3,.efr2.v-suave .kn{font-stretch:100%;font-family:var(--disp);letter-spacing:-.02em}
+.efr2.v-suave h2{font-weight:800;font-size:3.1cqw;color:#12306b}
+.efr2.v-suave h2 em{color:#2563C9}
+.efr2.v-suave .ul{height:.5cqw;width:9cqw;border-radius:1cqw;background:#F5C400}
+.efr2.v-suave .bar{height:.55cqw;border-radius:1.6cqw 1.6cqw 0 0}
+.efr2.v-suave .cd,.efr2.v-suave .tl .it,.efr2.v-suave .cn-d,.efr2.v-suave .nc,.efr2.v-suave .al-d,.efr2.v-suave .gwrap,.efr2.v-suave .kcs.big .kc{border-radius:1.3cqw;border-color:#D5E2F3;box-shadow:0 10px 26px -16px rgba(37,99,201,.4)}
+.efr2.v-suave .tl .it{border-top-width:1px}
+.efr2.v-suave .chip,.efr2.v-suave .kb,.efr2.v-suave .kb u{border-radius:2cqw}
+.efr2.v-suave .nv .b{border-radius:50%}
+.efr2.v-suave .kt{border-left-color:#F5C400;border-radius:0 1cqw 1cqw 0;background:#fff}
+
+/* MODERNO: blanco, líneas finas, Bricolage, una barra de color a la izquierda */
+.efr2.v-moderno{--disp:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;--k-line:#E1E4EA;--k-track:#ECEEF3;--k-card:#fff}
+.efr2.v-moderno .st{background:#fff;border-radius:.9cqw;border:1px solid #E1E4EA;box-shadow:0 2px 0 #E1E4EA}
+.efr2.v-moderno .bar{top:0;bottom:0;left:0;right:auto;width:.9cqw;height:auto;background:linear-gradient(180deg,#FCD116 0 50%,#003893 50% 75%,#CE1126 75%)}
+.efr2.v-moderno .s{padding-left:4.6cqw}
+.efr2.v-moderno h2,.efr2.v-moderno h3,.efr2.v-moderno h4,.efr2.v-moderno .cn-d h3,.efr2.v-moderno .kn{font-stretch:100%;font-weight:700;letter-spacing:-.025em}
+.efr2.v-moderno h2{font-size:3.4cqw;line-height:1.02}
+.efr2.v-moderno .ul{height:1px;background:#C9CED8;margin-top:1.3cqw}
+.efr2.v-moderno .kk{letter-spacing:.06em;font-weight:700;color:#003893}
+.efr2.v-moderno .cd,.efr2.v-moderno .tl .it,.efr2.v-moderno .cn-d,.efr2.v-moderno .nc{border-radius:.5cqw;box-shadow:none;background:#FAFBFC}
+.efr2.v-moderno .tl .it{border-top:1px solid #E1E4EA;border-left:.35cqw solid #003893}
+.efr2.v-moderno .kcs.big .kc{background:#FAFBFC;border-top-width:1px;border-left:.4cqw solid var(--c)}
+
+/* EDITORIAL: gris papel, Fraunces en los títulos, filetes finos, esquinas rectas */
+.efr2.v-editorial{--disp:"Fraunces",Georgia,serif;--k-card:#fff;--k-line:#CFD2D8;--k-track:#E4E6EA;--k-blue:#0B2F73}
+.efr2.v-editorial .st{background:#F1F2F4;border-radius:0;box-shadow:0 14px 40px -24px rgba(12,22,51,.45)}
+.efr2.v-editorial .bar{height:.35cqw}
+.efr2.v-editorial h2,.efr2.v-editorial h3,.efr2.v-editorial h4,.efr2.v-editorial .cn-d h3,.efr2.v-editorial .kn{font-stretch:100%;font-weight:600;letter-spacing:-.015em;font-family:var(--disp)}
+.efr2.v-editorial h2{font-size:3.5cqw;line-height:1.06;font-weight:700}
+.efr2.v-editorial h2 em{font-style:italic;color:#0B2F73}
+.efr2.v-editorial .ul{height:1px;background:#0C1633;margin-top:1.2cqw}
+.efr2.v-editorial .kk{letter-spacing:.1em;color:#7D6300}
+.efr2.v-editorial .cd,.efr2.v-editorial .tl .it,.efr2.v-editorial .cn-d,.efr2.v-editorial .nc,.efr2.v-editorial .al-d,.efr2.v-editorial .kcs.big .kc{border-radius:0;box-shadow:none;border-color:#CFD2D8}
+.efr2.v-editorial .tl .it{border-top:2px solid #0C1633}
+.efr2.v-editorial .chip,.efr2.v-editorial .nv .b{border-radius:0}
+.efr2.v-editorial .kt{font-family:var(--disp);font-style:italic;border-left-width:.25cqw}
+
+/* AFICHE: bordes gruesos de tinta, sombra dura, Bebas en mayúsculas */
+.efr2.v-afiche{--disp:"Bebas Neue","Anybody",Impact,sans-serif;--k-line:#0C1633;--k-card:#fff;--k-track:#E3E7EF}
+.efr2.v-afiche .st{background:#FFF8D6;border-radius:0;border:.35cqw solid #0C1633;box-shadow:.9cqw .9cqw 0 #0C1633}
+.efr2.v-afiche .bar{height:1.2cqw}
+.efr2.v-afiche h2,.efr2.v-afiche h3,.efr2.v-afiche h4,.efr2.v-afiche .cn-d h3,.efr2.v-afiche .kn{font-stretch:100%;font-weight:400;text-transform:uppercase;letter-spacing:.01em}
+.efr2.v-afiche h2{font-size:5.4cqw;line-height:.95;max-width:80cqw}
+.efr2.v-afiche h2 em{color:#CE1126}
+.efr2.v-afiche .s{padding-top:5.4cqw}
+.efr2.v-afiche .ul{height:.5cqw;background:#0C1633;margin-top:.8cqw}
+.efr2.v-afiche .cd,.efr2.v-afiche .tl .it,.efr2.v-afiche .cn-d,.efr2.v-afiche .nc,.efr2.v-afiche .al-d,.efr2.v-afiche .gwrap,.efr2.v-afiche .kcs.big .kc{border:.22cqw solid #0C1633;border-radius:0;box-shadow:.45cqw .45cqw 0 #0C1633}
+.efr2.v-afiche .tl .it{border-top-width:.22cqw}
+.efr2.v-afiche .chip{border-radius:0;border:.15cqw solid #0C1633;color:#fff}
+.efr2.v-afiche .chip.y{color:#0C1633}
+.efr2.v-afiche .nv .b{border-radius:0;border:.2cqw solid #0C1633}
+.efr2.v-afiche .kt{border-left-color:#CE1126;border-left-width:.5cqw}
+
+/* portadas: papel, amarillo y azul conservan la bandera; los demás estilos la llevan como franja al pie */
+.efr2.v-noche .cv,.efr2.v-suave .cv,.efr2.v-moderno .cv,.efr2.v-editorial .cv,.efr2.v-afiche .cv{background:none}
+.efr2.v-noche .cv::after,.efr2.v-suave .cv::after,.efr2.v-moderno .cv::after,.efr2.v-editorial .cv::after,.efr2.v-afiche .cv::after{content:"";display:block;position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;height:3.2cqw;border-radius:0;background:linear-gradient(90deg,#FCD116 0 50%,#003893 50% 75%,#CE1126 75%)}
+.efr2.v-noche .cv .l,.efr2.v-suave .cv .l,.efr2.v-moderno .cv .l,.efr2.v-editorial .cv .l,.efr2.v-afiche .cv .l{grid-template-rows:2.2fr 1fr .6fr}
+.efr2.v-noche .cv h1{color:#fff}.efr2.v-noche .cv h1 em{background:#FCD116;color:#0C1633}
+.efr2.v-noche .cv p,.efr2.v-noche .cv .me{color:#C9D3EA}
+.efr2.v-suave .cv p,.efr2.v-moderno .cv p,.efr2.v-editorial .cv p,.efr2.v-afiche .cv p,.efr2.v-suave .cv .me,.efr2.v-moderno .cv .me,.efr2.v-editorial .cv .me,.efr2.v-afiche .cv .me{color:#33405F}
+.efr2.v-suave .cv h1{font-family:var(--disp);font-stretch:100%;font-size:5.4cqw;letter-spacing:-.03em}
+.efr2.v-moderno .cv h1{font-family:var(--disp);font-stretch:100%;font-size:6cqw;font-weight:700;letter-spacing:-.04em}
+.efr2.v-editorial .cv h1{font-family:var(--disp);font-stretch:100%;font-size:5.6cqw;font-weight:700}
+.efr2.v-afiche .cv h1{font-family:var(--disp);font-stretch:100%;font-size:9cqw;font-weight:400;text-transform:uppercase;line-height:.88}
+.efr2.v-afiche .cv .tag{border-radius:0}
+.efr2.v-suave .cv h1,.efr2.v-moderno .cv h1,.efr2.v-editorial .cv h1{line-height:1.08}
