@@ -1,6 +1,7 @@
 import Outline from './Outline'
 import PanelTricolor from './PanelTricolor'
 import VaciasGallery from './VaciasGallery'
+import { disenoAMosaico } from './mosaico'
 import Gallery from './Gallery'
 import ChartGallery, { demoDe } from './ChartGallery'
 import ElementGallery from './ElementGallery'
@@ -452,7 +453,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
   const onLoad = () => {
     const doc = frame.current?.contentDocument; if (!doc) return
     doc.addEventListener('keydown', onKey)
-    const hostObj: Host = { get: () => dRef.current, put: v => setD(v), newSection: () => seccionNueva(), newTab: (s: string, t?: string) => newTab(s, t), delNav, dropNew: (list, index, type, side) => { if (list) doInsert(list, index, type, side); else { const w = where(); if (w) doInsert(w.list, w.index, type) } }, select, sel: () => selRef.current, add: (list, index = 0) => setPicker({ list, index }), kinds, toast: flash, openOpts: () => openDrawer('casilla'), upload: async f => (await api.upload(f)).url }
+    const hostObj: Host = { toMosaico: (bp: string) => { const dd = dRef.current; if (!dd) return; const m = disenoAMosaico(getAt(dd, bp)); if (!m) { flash('Esta casilla no se puede convertir'); return } setD(setAt(dd, bp, m)); flash('Ahora es un mosaico: cada zona tiene «+ Agregar casilla» (Ctrl+Z deshace)') }, get: () => dRef.current, put: v => setD(v), newSection: () => seccionNueva(), newTab: (s: string, t?: string) => newTab(s, t), delNav, dropNew: (list, index, type, side) => { if (list) doInsert(list, index, type, side); else { const w = where(); if (w) doInsert(w.list, w.index, type) } }, select, sel: () => selRef.current, add: (list, index = 0) => setPicker({ list, index }), kinds, toast: flash, openOpts: () => openDrawer('casilla'), upload: async f => (await api.upload(f)).url }
     attach(doc, hostObj); attachLienzo(doc, hostObj)
     const g = goAfter.current   // sección recién creada: ir a ella en cuanto la vista previa ya la tenga
     if (g) setTimeout(() => {

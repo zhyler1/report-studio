@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { BLOCK, CHART_FIELDS, LONG, OPT, SERIES_FIELDS, label } from './labels'
 import { api } from './api'
 import { DISENOS_TH } from './piezasTH'
+import { disenoAMosaico } from './mosaico'
 
 type S = any
 export const Defs = { current: {} as Record<string, S> }
@@ -231,6 +232,9 @@ export function ObjectField({ s, value, set, bare }: { s: S; value: any; set: (v
     if (sdef) {
       const ajustes = Object.entries<S>(s.properties || {}).filter(([k]) => k === 'estilo' || ESTILO.has(k))
       return <div className={bare ? '' : 'obj'}>
+        {sl.type === 'diseno' && <div style={{ background: '#fff8dc', border: '1px solid #f0d36a', borderRadius: 8, padding: 8, marginBottom: 8 }}>
+          <small>¿Quieres meter cualquier tipo de casilla en cada zona (tablas, gráficos, calendario, video…)? Conviértelo en mosaico: queda con «+ Agregar casilla» en cada zona y lo que ya escribiste pasa a casillas.</small>
+          <button type="button" className="primary" style={{ width: '100%', marginTop: 6 }} onClick={() => { const m = disenoAMosaico(value); if (m) set(m) }}>Convertir en mosaico: agregar cualquier casilla</button></div>}
         <ObjectField s={sdef} value={sl} set={v => set({ ...value, slides: [v] })} bare />
         <details className="sty"><summary>🎨 Estilo de la pieza y de la casilla</summary>
           {ajustes.map(([k, p]) => <Field key={k} k={k} schema={p} value={value[k]} parent={value} set={v => set({ ...value, [k]: v })} />)}</details>

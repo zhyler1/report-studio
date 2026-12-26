@@ -831,6 +831,7 @@ def _zona(z, i: int, ed, ip: str) -> str:
         if t in ("barras", "grafico", "semaforo", "imagen"):
             cuerpo += '<p class="ph-n">Los datos de este tipo se llenan en «Opciones» (panel de la derecha).</p>'
         chips = "".join(f'<button type="button" class="ph-t{" on" if k == t else ""}" data-set="{e(ip)}.tipo" data-val="{k}">{n}</button>' for k, n in _TIPOS_ZONA)
+        chips += '<button type="button" class="ph-t ph-m" data-mos="1" title="Convierte la pieza en un mosaico: en cada zona puedes agregar cualquier casilla">＋ Otra casilla…</button>'
         cuerpo += f'<div class="ph-ts" title="Qué lleva esta zona">{chips}</div>'
     return f'<div class="dz dz-{t} f-{z.fondo} a" style="grid-area:z{i + 1};--d:{.1 + i * .07:.2f}s">{cuerpo}</div>'
 

@@ -15,6 +15,7 @@ export type Host = {
   openOpts?: () => void
   delNav?: (key: string) => void
   upload(f: File): Promise<string>
+  toMosaico?: (bp: string) => void
 }
 
 export const topOf = (p: string): string | null => { const m = /^sections\.\d+\.blocks\.\d+/.exec(p); return m ? m[0] : null }
@@ -1048,9 +1049,11 @@ export function attach(doc: Document, h: Host) {
   }
   // textos de las diapositivas editados con doble clic dentro de su marco
   win.addEventListener('message', ev => {
-    const d = ev.data; if (!d || !d.rsSlides || typeof d.path !== 'string') return
+    const d = ev.data; if (!d || !d.rsSlides) return
     const fr = Array.from(doc.querySelectorAll('iframe.efr-if')).find(f => (f as HTMLIFrameElement).contentWindow === ev.source)
     const bp = fr?.closest('[data-bp]')?.getAttribute('data-bp'); if (!bp) return
+    if (d.mosaico) { if (lockedAt(h.get(), bp)) { h.toast('Casilla bloqueada 🔒: desbloquéala para cambiarla'); return } h.toMosaico?.(bp); return }
+    if (typeof d.path !== 'string') return
     if (lockedAt(h.get(), bp)) { h.toast('Casilla bloqueada 🔒: desbloquéala para cambiarla'); return }
     let v = String(d.value ?? '')
     if (d.pi != null && d.pi !== '') {   // un párrafo o una viñeta dentro de un texto más largo
