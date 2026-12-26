@@ -377,3 +377,47 @@
 .efr2 .ht-c b{display:block;font:800 1.45cqw/1.2 var(--sans,system-ui);color:var(--k-ink)}
 .efr2 .ht-c p{margin:.2cqw 0 0;font:500 1.1cqw/1.4 var(--sans,system-ui);color:var(--k-mut)}
 .efr2 .ht-i.sel{animation:efrPop .35s both}
+/* diseños libres */
+.efr2 .dzg{position:relative;z-index:2;flex:1;min-height:0;display:grid;gap:1.3cqw}
+.efr2 .dz-s.sin-t{padding-top:3.4cqw}
+.efr2 .dz{position:relative;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:.7cqw;padding:1.8cqw 2cqw;border-radius:.6cqw;--bg:var(--k-card);--fg:var(--k-ink);--mu:var(--k-mut);background:var(--bg);color:var(--fg);border:1px solid var(--k-line)}
+.efr2 .dz.f-plano{background:none;border-color:transparent;padding-left:.4cqw;padding-right:.4cqw}
+.efr2 .dz.f-azul{--bg:#003893;--fg:#fff;--mu:#DCE6FA;border-color:#003893}
+.efr2 .dz.f-amarillo{--bg:#FCD116;--fg:#0C1633;--mu:#33405F;border-color:#FCD116}
+.efr2 .dz.f-rojo{--bg:#CE1126;--fg:#fff;--mu:#FBDDE1;border-color:#CE1126}
+.efr2 .dz.f-tinta{--bg:#0C1633;--fg:#fff;--mu:#C9D3EA;border-color:#0C1633}
+.efr2 .dz h4{margin:0;font:800 2cqw/1.15 var(--disp,var(--sans,system-ui));font-stretch:100%;color:var(--fg)}
+.efr2 .dz p{margin:0;font:500 1.35cqw/1.45 var(--sans,system-ui);color:var(--mu)}
+.efr2 .dz-n{font:800 6.4cqw/1 var(--disp,var(--sans,system-ui));color:var(--fg);letter-spacing:-.02em}
+.efr2 .dz-cifra{align-items:flex-start}
+.efr2 .dz-i{display:flex;width:4.2cqw;height:4.2cqw;align-items:center;justify-content:center;border-radius:.7cqw;background:var(--fg);color:var(--bg)}
+.efr2 .dz-i svg{width:2.4cqw;height:2.4cqw;fill:currentColor}
+.efr2 .dz ul,.efr2 .dz ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.7cqw}
+.efr2 .dz li{display:flex;align-items:flex-start;gap:.9cqw;font:600 1.4cqw/1.35 var(--sans,system-ui);color:var(--fg)}
+.efr2 .dz li i{flex:none;width:1.9cqw;height:1.9cqw;border-radius:50%;background:var(--k-yel);color:#0C1633;display:flex;align-items:center;justify-content:center;font:800 1.1cqw var(--sans,system-ui);font-style:normal}
+.efr2 .dz li i svg{width:1.2cqw;height:1.2cqw;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.efr2 .dz-cita{justify-content:center}
+.efr2 .dz-q{position:absolute;right:1.6cqw;top:-.8cqw;font:800 10cqw/1 var(--disp,Georgia,serif);color:var(--fg);opacity:.14}
+.efr2 .dz blockquote{margin:0;font:700 2.3cqw/1.3 var(--disp,var(--sans,system-ui));font-stretch:100%;color:var(--fg);position:relative}
+.efr2 .dz cite{font:700 1.2cqw var(--sans,system-ui);font-style:normal;color:var(--mu)}
+.efr2 .dz-imagen{padding:0;gap:0;justify-content:flex-end}
+.efr2 .dz-img{position:absolute;inset:0;background:var(--k-track)}
+.efr2 .dz-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.efr2 .dz-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--k-mut);opacity:.5;z-index:0}
+.efr2 .dz-ph svg{width:5cqw;height:5cqw;fill:currentColor}
+.efr2 .dz-img img{z-index:1}
+.efr2 .dz-imagen figcaption{position:relative;z-index:2;padding:1.4cqw 1.8cqw;background:linear-gradient(0deg,rgba(12,22,51,.88),rgba(12,22,51,0));color:#fff}
+.efr2 .dz-imagen figcaption h4,.efr2 .dz-imagen figcaption p{color:#fff}
+.efr2 .dz-bs{display:flex;flex-direction:column;gap:.9cqw}
+.efr2 .dz-b{display:grid;grid-template-columns:30% 1fr 14%;align-items:center;gap:.8cqw;font:700 1.2cqw var(--sans,system-ui);color:var(--fg)}
+.efr2 .dz-b b{font:800 1.4cqw var(--sans,system-ui);text-align:right}
+.efr2 .dz-t{height:1.2cqw;border-radius:1cqw;background:color-mix(in srgb,var(--fg) 14%,transparent)}
+.efr2 .dz-t u{display:block;height:100%;width:var(--w);border-radius:1cqw;background:var(--c);text-decoration:none;transform-origin:left}
+.efr2 .s.on .dz-t u{animation:efrHz .9s .2s cubic-bezier(.2,.8,.2,1) both}
+.efr2 .dz-pasos li{align-items:center}
+.efr2 .dz ol li i{background:var(--fg);color:var(--bg)}
+.efr2 .s .dz h4{color:var(--fg)}
+.efr2 .s .dz p{color:var(--mu)}
+.efr2 .s .dz-imagen figcaption h4,.efr2 .s .dz-imagen figcaption p{color:#fff}
+.efr2 .dz-b b{white-space:nowrap}
+.efr2 .dz-b{grid-template-columns:28% 1fr auto}

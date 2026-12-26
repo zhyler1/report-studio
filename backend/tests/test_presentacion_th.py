@@ -259,3 +259,26 @@ def test_antes_despues_y_hitos_con_filtro():
 
 def test_ia_conoce_antes_despues_y_hitos():
     assert "SlAntesDespues" in ai_compose.SLIDES and "SlHitos" in ai_compose.SLIDES
+
+
+def test_disenos_libres_15():
+    from app.slides import DISENOS, render_slides
+    from app.schema import SlidesBlock, SlDiseno
+    assert len(DISENOS) == 15
+    Z = [{"tipo": t} for t in ("cifra", "lista", "tarjeta", "barras", "cita", "pasos")]
+    for k, v in DISENOS.items():
+        areas = " ".join(v[2])
+        for i in range(1, v[3] + 1):
+            assert f"z{i}" in areas, (k, i)
+        sl = SlDiseno(disposicion=k, zonas=Z[:v[3]], title="T")
+        out = render_slides(SlidesBlock(tema="tricolor", slides=[sl]), "x")
+        assert out.count("dz-") >= v[3]
+    sin = render_slides(SlidesBlock(tema="tricolor", slides=[SlDiseno(zonas=[{"tipo": "texto", "texto": "a"}])]), "x")
+    assert "sin-t" in sin
+
+
+def test_disenos_front_coinciden():
+    import re, pathlib
+    from app.slides import DISENOS
+    ts = (pathlib.Path(__file__).resolve().parents[2] / "frontend/src/PresentacionTH.tsx").read_text(encoding="utf-8")
+    assert re.findall(r"\{ k: '([a-z-]+)', n:", ts) == list(DISENOS)

@@ -804,6 +804,16 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
       const s = await api.save(r.id, data, 'Informe de seguimiento'); await refresh(); setId(r.id); LS.set('id', r.id); loadD(s.data); setSaved(JSON.stringify(s.data)); flash('Informe de seguimiento listo: cambia el nombre del grupo y llena cada casilla')
     } catch (x: any) { alert((x.issues?.length ? x.issues : [x.message]).join('\n')) }
   }
+  const newPresentacionTH = async () => {   // informe aparte que solo trae la Presentación TH: sin las secciones de ningún otro informe
+    try {
+      const [r, tpls] = await Promise.all([api.fromStarter('personal'), api.templates()])
+      const t = tpls.find(x => x.id === 'b:presentacion-th'); if (!t) throw new Error('No encontré la plantilla Presentación TH')
+      const sec = strip(JSON.parse(JSON.stringify(t.section)))
+      const home = { title: sec.label || 'Presentación TH', columns: 0, text: sec.subtitle || '', tag: '', tag_tone: 'red', stats: [] }
+      const data = { ...r.data, meta: { ...r.data.meta, title: 'Seguimiento interno TH', subtitle: 'Oficina de Talento Humano', show_home: false, show_alerts: false }, sections: [{ ...sec, id: 'presentacion-th', label: sec.label || 'Presentación TH', home, hidden: false, intro_corta: false }] }
+      const s = await api.save(r.id, data, 'Presentación TH'); await refresh(); setId(r.id); LS.set('id', r.id); loadD(s.data); setSaved(JSON.stringify(s.data)); setRail('th'); flash('Presentación TH lista, en un informe aparte')
+    } catch (x: any) { alert((x.issues?.length ? x.issues : [x.message]).join('\n')) }
+  }
   const [ren, setRen] = useState<{ id: number; text: string } | null>(null)   // renombrar con doble clic en la barra lateral
   const renAt = useRef(0)
   const startRen = (r: { id: number; title: string }) => { renAt.current = Date.now(); setRen({ id: r.id, text: r.title }) }
@@ -836,6 +846,7 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
       <button className="tema-btn" title={oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} onClick={() => setOscuro(o => !o)}>{oscuro ? '☀' : '☾'}</button>
       <button className="pri" style={{ width: '100%', marginBottom: 8 }} title="Un informe en blanco con portada genérica, sin textos de ningún área" onClick={newPersonal}>＋ Nuevo informe</button>
       <button style={{ width: '100%', marginBottom: 8 }} title="Un informe en blanco que ya trae la guía de la reunión de seguimiento: estado general, alertas y riesgos, alertas nuevas, requerimientos y compromisos" onClick={newSeguimiento}>＋ Informe de seguimiento</button>
+      <button style={{ width: '100%', marginBottom: 8 }} title="Un informe aparte que solo trae la presentación del seguimiento interno de Talento Humano (27 diapositivas), sin secciones de otros informes" onClick={newPresentacionTH}>＋ Presentación TH</button>
       <div className="side-mini">
         {d && <button className="lnk" title="Copia el informe que tienes abierto" onClick={create}>Duplicar</button>}
         <label className="lnk" title="Abre un paquete .rsz (con sus imágenes) o un JSON suelto">Importar…<input type="file" accept=".rsz,.zip,application/json,.json" style={{ display: 'none' }} onChange={async e => {

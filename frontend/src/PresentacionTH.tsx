@@ -19,6 +19,35 @@ export const ESTILOS_TH: [string, string, string[]][] = [
 const it = (label: string, valor: number, extra: Json = {}) => ({ label, valor, ...extra })
 const pt3 = [it('Uno', 60), it('Dos', 30), it('Tres', 10)]
 
+
+/** Las 15 disposiciones del tema: deben coincidir con DISENOS de backend/app/slides.py (hay una prueba que lo vigila). */
+export const DISENOS_TH: { k: string; n: string; d: string; cols: string; rows: string; areas: string[]; z: number }[] = [
+  { k: 'dos-columnas', n: 'Dos columnas', d: 'Dos bloques iguales', cols: '1fr 1fr', rows: '1fr', areas: ['z1 z2'], z: 2 },
+  { k: 'tres-columnas', n: 'Tres columnas', d: 'Tres bloques iguales', cols: '1fr 1fr 1fr', rows: '1fr', areas: ['z1 z2 z3'], z: 3 },
+  { k: 'cuatro-cuadros', n: 'Cuatro cuadros', d: 'Cuadrícula de 2 por 2', cols: '1fr 1fr', rows: '1fr 1fr', areas: ['z1 z2', 'z3 z4'], z: 4 },
+  { k: 'destacado-izquierda', n: 'Destacado a la izquierda', d: 'Uno grande y dos pequeños', cols: '1.6fr 1fr', rows: '1fr 1fr', areas: ['z1 z2', 'z1 z3'], z: 3 },
+  { k: 'destacado-derecha', n: 'Destacado a la derecha', d: 'Dos pequeños y uno grande', cols: '1fr 1.6fr', rows: '1fr 1fr', areas: ['z2 z1', 'z3 z1'], z: 3 },
+  { k: 'barra-lateral', n: 'Barra lateral', d: 'Columna angosta y contenido ancho', cols: '1fr 2.4fr', rows: '1fr', areas: ['z1 z2'], z: 2 },
+  { k: 'banda-superior', n: 'Banda superior', d: 'Mensaje ancho arriba, dos abajo', cols: '1fr 1fr', rows: '.8fr 1.2fr', areas: ['z1 z1', 'z2 z3'], z: 3 },
+  { k: 'banda-inferior', n: 'Banda inferior', d: 'Dos arriba, franja ancha abajo', cols: '1fr 1fr', rows: '1.2fr .8fr', areas: ['z1 z2', 'z3 z3'], z: 3 },
+  { k: 'cabecera-y-tres', n: 'Cabecera y tres', d: 'Mensaje ancho y tres bloques', cols: '1fr 1fr 1fr', rows: '.75fr 1.25fr', areas: ['z1 z1 z1', 'z2 z3 z4'], z: 4 },
+  { k: 'seis-mosaico', n: 'Mosaico de seis', d: 'Seis bloques en 3 por 2', cols: '1fr 1fr 1fr', rows: '1fr 1fr', areas: ['z1 z2 z3', 'z4 z5 z6'], z: 6 },
+  { k: 'mosaico-asimetrico', n: 'Mosaico asimétrico', d: 'Uno alto y tres de distinto tamaño', cols: '1.3fr 1fr 1fr', rows: '1fr 1fr', areas: ['z1 z2 z3', 'z1 z4 z4'], z: 4 },
+  { k: 'centro-y-lados', n: 'Centro y lados', d: 'Grande al centro, uno a cada lado', cols: '1fr 1.7fr 1fr', rows: '1fr', areas: ['z2 z1 z3'], z: 3 },
+  { k: 'enfoque-y-franja', n: 'Enfoque y franja', d: 'Un bloque grande y una franja', cols: '1fr', rows: '2fr .8fr', areas: ['z1', 'z2'], z: 2 },
+  { k: 'esquinas', n: 'Esquinas', d: 'Damero de anchos y angostos', cols: 'repeat(5,1fr)', rows: '1fr 1fr', areas: ['z1 z1 z1 z2 z2', 'z3 z3 z4 z4 z4'], z: 4 },
+  { k: 'escalera', n: 'Escalera', d: 'Tres bloques que bajan en diagonal', cols: 'repeat(5,1fr)', rows: 'repeat(3,1fr)', areas: ['z1 z1 z1 . .', '. z2 z2 z2 .', '. . z3 z3 z3'], z: 3 },
+]
+const zonaEj = (i: number): Json => {
+  const t = i % 6
+  if (t === 0) return { tipo: 'cifra', valor: 0, sufijo: ' %', titulo: 'Indicador', texto: 'Qué mide esta cifra.', fondo: 'azul' }
+  if (t === 1) return { tipo: 'lista', titulo: 'Puntos clave', items: ['Primer punto', 'Segundo punto', 'Tercer punto'], fondo: 'tarjeta' }
+  if (t === 2) return { tipo: 'tarjeta', icon: 'star', titulo: 'Compromiso', texto: 'Responsable y fecha.', fondo: 'amarillo' }
+  if (t === 3) return { tipo: 'barras', titulo: 'Por grupo', unidad: ' %', puntos: [it('Uno', 60), it('Dos', 40), it('Tres', 20)], fondo: 'tarjeta' }
+  if (t === 4) return { tipo: 'cita', texto: 'Una frase que resume el mensaje.', titulo: 'Quién la dice', fondo: 'tinta' }
+  return { tipo: 'pasos', titulo: 'Cómo se hace', items: ['Primero', 'Después', 'Al final'], fondo: 'tarjeta' }
+}
+
 type Pieza = { type: string; def: string; n: string; d: string; s: Json }
 const PIEZAS: [string, Pieza[]][] = [
   ['Estructura', [
@@ -87,17 +116,29 @@ export default function PresentacionTH({ d, setD, newSection, flash, goPreview }
     setD(tocar(d, b => { b.slides = [...(b.slides || []), nueva] })); flash('«' + p.n + '» agregada al final de la presentación')
     if (h) setTimeout(() => goPreview(h.sid), 300)
   }
+  const agregarDiseno = (k: string) => {
+    const x = DISENOS_TH.find(v => v.k === k)!
+    const nueva = { ...blank(Defs.current['SlDiseno'] || {}), type: 'diseno', title: 'Título del *diseño*', disposicion: k, nombre: 'Diseño · ' + x.n, zonas: Array.from({ length: x.z }, (_, i) => zonaEj(i)) }
+    if (!Defs.current['SlDiseno']) { flash('El esquema aún no carga; intenta de nuevo'); return }
+    setD(tocar(d, b => { b.slides = [...(b.slides || []), nueva] })); flash('Diseño «' + x.n + '» agregado al final de la presentación')
+    if (h) setTimeout(() => goPreview(h.sid), 300)
+  }
   const f = q.trim().toLowerCase()
   return <div className="thp">
     {!h ? <div className="thp-vacio">
       <p>Aquí vive todo lo de la presentación del seguimiento interno: crearla, elegir su estilo y agregar solo las diapositivas de este tema.</p>
       <button className="pri" onClick={crear} disabled={!plantilla}>Crear presentación TH</button>
-      <p className="mut">Se agrega como una sección nueva con 27 diapositivas: portada, los seis grupos y sus alertas, gráficos y compromisos.</p>
+      <p className="mut">Se agrega como una sección más de este informe, con 27 diapositivas. Para tenerla sola, en un informe aparte, usa «＋ Presentación TH» en la barra lateral de la izquierda.</p>
     </div> : <>
       <div className="thp-top"><b>{nSl} diapositivas</b><button onClick={() => goPreview(h.sid)}>Ir a la presentación</button></div>
       <h4 className="gh">Estilo</h4>
       <div className="thp-est">{ESTILOS_TH.map(([k, n, c]) => <button key={k} className={'thp-e' + (estilo === k ? ' on' : '')} onClick={() => poner(k)} title={n} aria-pressed={estilo === k}>
         <span style={{ background: c[0], color: c[1] }}><i style={{ background: c[2] }} />Aa</span><small>{n}</small></button>)}</div>
+      <h4 className="gh">Diseños (15 disposiciones)</h4>
+      <p className="mut">Elige cómo se reparte la diapositiva. Luego cambia el contenido de cada zona, o la disposición, en Propiedades.</p>
+      <div className="thp-dg">{DISENOS_TH.map(x => <button key={x.k} className="thp-d" onClick={() => agregarDiseno(x.k)} title={x.d}>
+        <span className="thp-w" style={{ gridTemplateColumns: x.cols, gridTemplateRows: x.rows, gridTemplateAreas: x.areas.map(a => `'${a}'`).join(' ') }}>
+          {Array.from({ length: x.z }, (_, i) => <i key={i} style={{ gridArea: 'z' + (i + 1) }}>{i + 1}</i>)}</span><small>{x.n}</small></button>)}</div>
       <h4 className="gh">Agregar diapositiva</h4>
       <input className="els-q" type="search" placeholder="Buscar: tabla, semáforo, radar…" value={q} onChange={e => setQ(e.target.value)} />
       {PIEZAS.map(([g, ps]) => { const r = ps.filter(p => !f || (p.n + ' ' + p.d).toLowerCase().includes(f)); return r.length ? <div key={g} className="gg"><h4>{g}</h4>

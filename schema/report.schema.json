@@ -15914,6 +15914,75 @@
    "title": "SlDimensiones",
    "type": "object"
   },
+  "SlDiseno": {
+   "additionalProperties": false,
+   "description": "Diapositiva de diseño libre: eliges una de 15 disposiciones (dos columnas, mosaico, barra lateral…) y llenas sus zonas, en orden, con textos, cifras, listas, tarjetas, citas, imágenes, barras o pasos.",
+   "properties": {
+    "type": {
+     "const": "diseno",
+     "default": "diseno",
+     "title": "Type",
+     "type": "string"
+    },
+    "kicker": {
+     "default": "",
+     "title": "Kicker",
+     "type": "string"
+    },
+    "title": {
+     "default": "",
+     "title": "Title",
+     "type": "string"
+    },
+    "text": {
+     "default": "",
+     "title": "Text",
+     "type": "string"
+    },
+    "disposicion": {
+     "default": "dos-columnas",
+     "enum": [
+      "dos-columnas",
+      "tres-columnas",
+      "cuatro-cuadros",
+      "destacado-izquierda",
+      "destacado-derecha",
+      "barra-lateral",
+      "banda-superior",
+      "banda-inferior",
+      "cabecera-y-tres",
+      "seis-mosaico",
+      "mosaico-asimetrico",
+      "centro-y-lados",
+      "enfoque-y-franja",
+      "esquinas",
+      "escalera"
+     ],
+     "title": "Disposicion",
+     "type": "string"
+    },
+    "zonas": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlZona"
+     },
+     "title": "Zonas",
+     "type": "array"
+    },
+    "source": {
+     "default": "",
+     "title": "Source",
+     "type": "string"
+    },
+    "nombre": {
+     "default": "Diseño",
+     "title": "Nombre",
+     "type": "string"
+    }
+   },
+   "title": "SlDiseno",
+   "type": "object"
+  },
   "SlFactor": {
    "additionalProperties": false,
    "properties": {
@@ -16963,6 +17032,93 @@
    "title": "SlTarea",
    "type": "object"
   },
+  "SlZona": {
+   "additionalProperties": false,
+   "description": "Un bloque de contenido dentro de un diseño. «tipo» decide qué muestra; «fondo», cómo se pinta.",
+   "properties": {
+    "tipo": {
+     "default": "texto",
+     "enum": [
+      "texto",
+      "cifra",
+      "lista",
+      "tarjeta",
+      "cita",
+      "imagen",
+      "barras",
+      "pasos"
+     ],
+     "title": "Tipo",
+     "type": "string"
+    },
+    "fondo": {
+     "default": "tarjeta",
+     "enum": [
+      "tarjeta",
+      "plano",
+      "azul",
+      "amarillo",
+      "rojo",
+      "tinta"
+     ],
+     "title": "Fondo",
+     "type": "string"
+    },
+    "titulo": {
+     "default": "",
+     "title": "Titulo",
+     "type": "string"
+    },
+    "texto": {
+     "default": "",
+     "title": "Texto",
+     "type": "string"
+    },
+    "valor": {
+     "default": 0,
+     "title": "Valor",
+     "type": "number"
+    },
+    "sufijo": {
+     "default": "",
+     "title": "Sufijo",
+     "type": "string"
+    },
+    "icon": {
+     "default": "star",
+     "title": "Icon",
+     "type": "string"
+    },
+    "items": {
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "title": "Items",
+     "type": "array"
+    },
+    "puntos": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlPunto"
+     },
+     "title": "Puntos",
+     "type": "array"
+    },
+    "unidad": {
+     "default": "",
+     "title": "Unidad",
+     "type": "string"
+    },
+    "imagen": {
+     "default": "",
+     "title": "Imagen",
+     "type": "string"
+    }
+   },
+   "title": "SlZona",
+   "type": "object"
+  },
   "SlidesBlock": {
    "additionalProperties": false,
    "description": "Presentación de diapositivas 16:9 con flechas, puntos y animaciones (la apariencia del «Modelo efr»). Cada diapositiva es de un tipo\n(portada, contexto, cronología, recursos, dimensiones, factores o presupuesto) y se edita por campos; se abre dentro de la página y también al imprimir/exportar.",
@@ -17370,6 +17526,7 @@
         "contexto": "#/$defs/SlContexto",
         "cronologia": "#/$defs/SlCronologia",
         "dimensiones": "#/$defs/SlDimensiones",
+        "diseno": "#/$defs/SlDiseno",
         "factores": "#/$defs/SlFactores",
         "gantt": "#/$defs/SlGantt",
         "grafico": "#/$defs/SlGrafico",
@@ -17451,6 +17608,9 @@
        },
        {
         "$ref": "#/$defs/SlHitos"
+       },
+       {
+        "$ref": "#/$defs/SlDiseno"
        }
       ]
      },

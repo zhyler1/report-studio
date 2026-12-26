@@ -9,7 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import iconos
-from .schema import (SlidesBlock, SlPortada, SlContexto, SlCronologia, SlRecursos, SlDimensiones, SlFactores, SlPresupuesto, SlCifras, SlCanales, SlCambios, SlNecesidades, SlGrafico, SlAlertas, SlTabla, SlTablero, SlPestanas, SlChecklist, SlGantt, SlCalor, SlSemaforos, SlAntesDespues, SlHitos)
+from .schema import (SlidesBlock, SlPortada, SlContexto, SlCronologia, SlRecursos, SlDimensiones, SlFactores, SlPresupuesto, SlCifras, SlCanales, SlCambios, SlNecesidades, SlGrafico, SlAlertas, SlTabla, SlTablero, SlPestanas, SlChecklist, SlGantt, SlCalor, SlSemaforos, SlAntesDespues, SlHitos, SlDiseno)
 
 TPL = Path(__file__).parent / "templates"
 LOGO = "https://media.presidencia.gov.co/Intranet/th/NOVIEMBRE2026/LOGO%20BLANCO.png"
@@ -748,6 +748,65 @@ def _hitos(b, s: SlHitos, ed, p) -> str:
     return f'<section class="s ht" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}{chips}<div class="ht-l">{cards}</div></section>'
 
 
+# disposición → (columnas, filas, áreas por fila, cantidad de zonas, nombre, descripción). Las zonas se llaman z1, z2… y se llenan en ese orden.
+DISENOS = {
+    "dos-columnas": ("1fr 1fr", "1fr", ["z1 z2"], 2, "Dos columnas", "Dos bloques iguales, lado a lado"),
+    "tres-columnas": ("1fr 1fr 1fr", "1fr", ["z1 z2 z3"], 3, "Tres columnas", "Tres bloques iguales"),
+    "cuatro-cuadros": ("1fr 1fr", "1fr 1fr", ["z1 z2", "z3 z4"], 4, "Cuatro cuadros", "Cuadrícula de 2 por 2"),
+    "destacado-izquierda": ("1.6fr 1fr", "1fr 1fr", ["z1 z2", "z1 z3"], 3, "Destacado a la izquierda", "Un bloque grande y dos pequeños apilados"),
+    "destacado-derecha": ("1fr 1.6fr", "1fr 1fr", ["z2 z1", "z3 z1"], 3, "Destacado a la derecha", "Dos pequeños apilados y uno grande (el primero)"),
+    "barra-lateral": ("1fr 2.4fr", "1fr", ["z1 z2"], 2, "Barra lateral", "Columna angosta y contenido ancho"),
+    "banda-superior": ("1fr 1fr", ".8fr 1.2fr", ["z1 z1", "z2 z3"], 3, "Banda superior", "Un mensaje ancho arriba y dos bloques abajo"),
+    "banda-inferior": ("1fr 1fr", "1.2fr .8fr", ["z1 z2", "z3 z3"], 3, "Banda inferior", "Dos bloques arriba y una franja ancha abajo"),
+    "cabecera-y-tres": ("1fr 1fr 1fr", ".75fr 1.25fr", ["z1 z1 z1", "z2 z3 z4"], 4, "Cabecera y tres", "Mensaje ancho y tres bloques debajo"),
+    "seis-mosaico": ("1fr 1fr 1fr", "1fr 1fr", ["z1 z2 z3", "z4 z5 z6"], 6, "Mosaico de seis", "Seis bloques en 3 por 2"),
+    "mosaico-asimetrico": ("1.3fr 1fr 1fr", "1fr 1fr", ["z1 z2 z3", "z1 z4 z4"], 4, "Mosaico asimétrico", "Uno alto a la izquierda y tres de distinto tamaño"),
+    "centro-y-lados": ("1fr 1.7fr 1fr", "1fr", ["z2 z1 z3"], 3, "Centro y lados", "El primero va al centro, grande, con uno a cada lado"),
+    "enfoque-y-franja": ("1fr", "2fr .8fr", ["z1", "z2"], 2, "Enfoque y franja", "Un bloque de enfoque y una franja debajo"),
+    "esquinas": ("repeat(5,1fr)", "1fr 1fr", ["z1 z1 z1 z2 z2", "z3 z3 z4 z4 z4"], 4, "Esquinas", "Cuatro bloques en damero, anchos y angostos alternados"),
+    "escalera": ("repeat(5,1fr)", "repeat(3,1fr)", ["z1 z1 z1 . .", ". z2 z2 z2 .", ". . z3 z3 z3"], 3, "Escalera", "Tres bloques que bajan en diagonal"),
+}
+_FONDO_ICO = {"tarjeta": "", "plano": "", "azul": "", "amarillo": "", "rojo": "", "tinta": ""}
+
+
+def _zona(z, i: int, ed, ip: str) -> str:
+    t = z.tipo
+    h = f'<h4{_sp(ed, ip + ".titulo", z.titulo)}>{mk(z.titulo)}</h4>' if z.titulo else ""
+    pr = f'<p{_sp(ed, ip + ".texto", z.texto)}>{mk(z.texto)}</p>' if z.texto else ""
+    if t == "cifra":
+        cuerpo = f'<b class="dz-n"{_cu(z.valor, z.sufijo)}>{_num(z.valor)}{e(z.sufijo)}</b>{h}{pr}'
+    elif t == "lista":
+        li = "".join(f'<li{_sp(ed, f"{ip}.items.{k}", x)}><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>{mk(x)}</span></li>' for k, x in enumerate(z.items))
+        cuerpo = f'{h}{pr}<ul>{li}</ul>'
+    elif t == "tarjeta":
+        cuerpo = f'<span class="dz-i">{_ico(z.icon)}</span>{h}{pr}'
+    elif t == "cita":
+        cuerpo = f'<span class="dz-q" aria-hidden="true">“</span><blockquote{_sp(ed, ip + ".texto", z.texto)}>{mk(z.texto)}</blockquote>' + (f'<cite{_sp(ed, ip + ".titulo", z.titulo)}>{mk(z.titulo)}</cite>' if z.titulo else "")
+    elif t == "imagen":
+        src = z.imagen
+        img = f'<img src="{e(src)}" alt="{e(z.titulo)}" loading="lazy" onerror="this.style.display=\'none\'">' if src else ""
+        cap = (f'<figcaption>{h}{pr}</figcaption>' if (z.titulo or z.texto) else "")
+        cuerpo = f'<div class="dz-img">{img}<span class="dz-ph" aria-hidden="true">{_ico("image")}</span></div>{cap}'
+    elif t == "barras":
+        vmax = max([x.valor for x in z.puntos] + [1e-9])
+        rows = "".join(f'<div class="dz-b" style="--c:{_colg(k, x.color)};--w:{x.valor * 100 / vmax:.1f}%"><span{_sp(ed, f"{ip}.puntos.{k}.label", x.label)}>{mk(x.label)}</span><span class="dz-t"><u></u></span><b{_cu(x.valor, z.unidad)}>{_num(x.valor)}{e(z.unidad)}</b></div>' for k, x in enumerate(z.puntos))
+        cuerpo = f'{h}{pr}<div class="dz-bs">{rows}</div>'
+    elif t == "pasos":
+        li = "".join(f'<li{_sp(ed, f"{ip}.items.{k}", x)}><i>{k + 1}</i><span>{mk(x)}</span></li>' for k, x in enumerate(z.items))
+        cuerpo = f'{h}{pr}<ol>{li}</ol>'
+    else:
+        cuerpo = f'{h}{pr}'
+    return f'<div class="dz dz-{t} f-{z.fondo} a" style="grid-area:z{i + 1};--d:{.1 + i * .07:.2f}s">{cuerpo}</div>'
+
+
+def _diseno(b, s: SlDiseno, ed, p) -> str:
+    cols, rows, areas, n, _, _ = DISENOS[s.disposicion]
+    zs = "".join(_zona(z, i, ed, f"{p}.zonas.{i}") for i, z in enumerate(s.zonas[:n]))
+    hd = _intro(s, ed, p) if (s.title or s.kicker) else ""
+    grid = f'<div class="dzg" style="grid-template-columns:{cols};grid-template-rows:{rows};grid-template-areas:{" ".join(chr(39) + a + chr(39) for a in areas)}">{zs}</div>'
+    return f'<section class="s dz-s{"" if hd else " sin-t"}" data-t="{e(s.nombre)}">{_foot(b, s.source)}{hd}{grid}</section>'
+
+
 def _logo_arriba(b: SlidesBlock) -> str:
     """Temas claros (beige y claro): el logo va una sola vez, arriba a la izquierda de la presentación, y no se repite en cada diapositiva."""
     if b.tema == "oscuro" or (b.tema == "tricolor" and not b.logo):
@@ -849,6 +908,8 @@ def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Prese
             secs += _antesdespues(b, s, edit, p)
         elif isinstance(s, SlHitos):
             secs += _hitos(b, s, edit, p)
+        elif isinstance(s, SlDiseno):
+            secs += _diseno(b, s, edit, p)
     n = len(b.slides)
     dots = "".join(f'<button type="button" data-i="{i}" aria-label="Diapositiva {i + 1}"></button>' for i in range(n))
     css = (TPL / "slides.css").read_text(encoding="utf-8")

@@ -986,7 +986,38 @@ class SlHitos(Base):
     nombre: str = "Hitos"
 
 
-Slide = Annotated[Union[SlPortada, SlContexto, SlCronologia, SlRecursos, SlDimensiones, SlFactores, SlPresupuesto, SlCifras, SlCanales, SlCambios, SlNecesidades, SlGrafico, SlAlertas, SlTabla, SlTablero, SlPestanas, SlChecklist, SlGantt, SlCalor, SlSemaforos, SlAntesDespues, SlHitos], Field(discriminator="type")]
+DISPOSICIONES = Literal["dos-columnas", "tres-columnas", "cuatro-cuadros", "destacado-izquierda", "destacado-derecha", "barra-lateral", "banda-superior", "banda-inferior",
+                        "cabecera-y-tres", "seis-mosaico", "mosaico-asimetrico", "centro-y-lados", "enfoque-y-franja", "esquinas", "escalera"]
+
+
+class SlZona(Base):
+    """Un bloque de contenido dentro de un diseño. «tipo» decide qué muestra; «fondo», cómo se pinta."""
+    tipo: Literal["texto", "cifra", "lista", "tarjeta", "cita", "imagen", "barras", "pasos"] = "texto"
+    fondo: Literal["tarjeta", "plano", "azul", "amarillo", "rojo", "tinta"] = "tarjeta"
+    titulo: str = ""
+    texto: str = ""
+    valor: float = 0                 # cifra
+    sufijo: str = ""                 # cifra: « %», « días»…
+    icon: str = "star"               # tarjeta
+    items: list[str] = []            # lista y pasos
+    puntos: list[SlPunto] = []       # barras
+    unidad: str = ""                 # barras
+    imagen: str = ""                 # imagen: enlace o «@palacio:clave»
+
+
+class SlDiseno(Base):
+    """Diapositiva de diseño libre: eliges una de 15 disposiciones (dos columnas, mosaico, barra lateral…) y llenas sus zonas, en orden, con textos, cifras, listas, tarjetas, citas, imágenes, barras o pasos."""
+    type: Literal["diseno"] = "diseno"
+    kicker: str = ""
+    title: str = ""
+    text: str = ""
+    disposicion: DISPOSICIONES = "dos-columnas"
+    zonas: list[SlZona] = []
+    source: str = ""
+    nombre: str = "Diseño"
+
+
+Slide = Annotated[Union[SlPortada, SlContexto, SlCronologia, SlRecursos, SlDimensiones, SlFactores, SlPresupuesto, SlCifras, SlCanales, SlCambios, SlNecesidades, SlGrafico, SlAlertas, SlTabla, SlTablero, SlPestanas, SlChecklist, SlGantt, SlCalor, SlSemaforos, SlAntesDespues, SlHitos, SlDiseno], Field(discriminator="type")]
 
 
 class InfoItem(Base):
