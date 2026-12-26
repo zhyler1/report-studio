@@ -100,6 +100,7 @@ const loadTemas = (): { n: string; th: Json }[] => { try { return JSON.parse(loc
 
 // íconos de trazo (24×24)
 const P: Record<string, string> = {
+  present: 'M3 5h18v11H3zM8 20h8M12 16v4M10.2 8.4l4 2.1-4 2.1z',
   undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', redo: 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
   save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6', import: 'M12 3v12m0 0-4-4m4 4 4-4M5 21h14',
   html: 'M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14', pdf: 'M6 3h9l4 4v14H6zM14 3v5h5M9 14h6M9 17h4',

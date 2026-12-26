@@ -25,7 +25,7 @@ export default function Gallery({ d, setD, si, addBlocks, newSection, flash }: {
   const igual = (t: Json) => Object.keys(TEMA_BASE).filter(k => ['look', 'palette', 'font', 'cover', 'default', 'layout'].includes(k)).every(k => (t[k] ?? (TEMA_BASE as Json)[k]) === (th[k] ?? (TEMA_BASE as Json)[k])) && (!t.primary || (t.primary === (th.primary || '') && (t.accent || '') === (th.accent || '')))
   const ver = (t: Json): Json => ({ ...d, meta: { ...d.meta, theme: { ...th, identidad: '', ...t } }, sections: muestra ? [muestra] : [] })
   const f = q.trim().toLowerCase()
-  const lista = tpls.filter(t => !f || (t.name + ' ' + (t.desc || '') + ' ' + (t.cat || '')).toLowerCase().includes(f))
+  const lista = tpls.filter(t => t.cat !== 'Presentación TH').filter(t => !f || (t.name + ' ' + (t.desc || '') + ' ' + (t.cat || '')).toLowerCase().includes(f))
   const cats = Array.from(new Set(lista.map(t => t.cat || 'Mis plantillas')))
   const ses = (t: Tpl): Json => ({ ...d, sections: [{ ...JSON.parse(JSON.stringify(t.section)), id: 'prev', hidden: false }] })
   return <div className="gx">

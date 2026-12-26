@@ -1,4 +1,5 @@
 import Outline from './Outline'
+import PresentacionTH from './PresentacionTH'
 import Gallery from './Gallery'
 import ChartGallery, { demoDe } from './ChartGallery'
 import ElementGallery from './ElementGallery'
@@ -374,7 +375,7 @@ function Versiones({ id, onRestore, refreshKey }: { id: number; onRestore: () =>
     {v.n !== vs[0]?.n && <button onClick={async () => { if (confirm(`¿Restaurar la versión ${v.n}? Se guarda como una versión nueva.`)) { await api.restore(id, v.n); onRestore() } }}>Restaurar</button>}</div>)}</div>
 }
 
-type Rail = 'plantillas' | 'elementos' | 'estructura' | 'ia' | 'casilla'
+type Rail = 'th' | 'plantillas' | 'elementos' | 'estructura' | 'ia' | 'casilla'
 export default function App({ esAdmin = true }: { servidorPersonal?: boolean; esAdmin?: boolean }) {
   const [rows, setRows] = useState<ReportRow[]>([])
   const [qL, setQL] = useState(''); const [ordL, setOrdL] = useState<'reciente' | 'nombre'>(() => LS.get<'reciente' | 'nombre'>('ordl', 'reciente'))
@@ -856,11 +857,12 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
         admin={esAdmin} openDrawer={openDrawer} insert={insert} openTpl={openTpl} openCatalog={() => setRail('elementos')} op={op} kinds={kinds} />
       {issues.length > 0 && <div className="issues" style={{ margin: '6px 12px' }}><b>Avisos (para guardar hay que corregirlos):</b><ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{issues.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
       <div className="work">
-        <nav className="rail">{([['plantillas', 'layers', 'Plantillas'], ['elementos', 'plus', 'Elementos'], ['estructura', 'list', 'Estructura'], ['ia', 'spark', 'IA']] as [Rail, string, string][]).concat(sel ? [['casilla', 'sliders', 'Casilla']] : []).map(([k, i, l]) =>
+        <nav className="rail">{([['th', 'present', 'Present. TH'], ['plantillas', 'layers', 'Plantillas'], ['elementos', 'plus', 'Elementos'], ['estructura', 'list', 'Estructura'], ['ia', 'spark', 'IA']] as [Rail, string, string][]).concat(sel ? [['casilla', 'sliders', 'Casilla']] : []).map(([k, i, l]) =>
           <button key={k} className={rail === k ? 'on' : ''} title={l} onClick={() => setRail(r => r === k ? null : k)}><Ic n={i} /><span>{l}</span></button>)}</nav>
         {rail && <div className="gal">
-          <div className="galh"><b>{({ plantillas: 'Plantillas', elementos: 'Elementos', estructura: 'Estructura del informe', ia: 'Asistente de IA', casilla: 'Propiedades' } as Record<Rail, string>)[rail]}</b><button title="Cerrar el panel" onClick={() => setRail(null)}>✕</button></div>
+          <div className="galh"><b>{({ th: 'Presentación TH', plantillas: 'Plantillas', elementos: 'Elementos', estructura: 'Estructura del informe', ia: 'Asistente de IA', casilla: 'Propiedades' } as Record<Rail, string>)[rail]}</b><button title="Cerrar el panel" onClick={() => setRail(null)}>✕</button></div>
           <div className="galb">
+            {rail === 'th' && <PresentacionTH d={d} setD={setD} newSection={newSection} flash={flash} goPreview={goPreview} />}
             {rail === 'plantillas' && <Gallery d={d} setD={setD} si={(() => { const w = where(); return w ? w.si : 0 })()} addBlocks={(si, bl) => addLoaded(si, bl)} newSection={newSection} flash={flash} />}
             {rail === 'elementos' && <div className="els"><p className="mut">Arrastra una casilla a la página, o haz clic para agregarla debajo de la seleccionada o al final de la sección que ves.</p>
               <input className="els-q" type="search" placeholder="Buscar: cifra, alerta, tabla, dona…" value={qEl} onChange={e => setQEl(e.target.value)} />
