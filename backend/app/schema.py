@@ -1024,7 +1024,7 @@ class SlHitos(Base):
 
 class SlZona(Base):
     """Un bloque de contenido dentro de un diseño. «tipo» decide qué muestra; «fondo», cómo se pinta."""
-    tipo: Literal["texto", "cifra", "lista", "tarjeta", "cita", "imagen", "barras", "pasos", "grafico", "semaforo"] = "texto"
+    tipo: Literal["texto", "cifra", "lista", "tarjeta", "cita", "imagen", "video", "barras", "pasos", "grafico", "semaforo"] = "texto"
     fondo: Literal["tarjeta", "plano", "azul", "amarillo", "rojo", "tinta"] = "tarjeta"
     titulo: str = ""
     texto: str = ""
@@ -1037,6 +1037,7 @@ class SlZona(Base):
     luces: list[SlSemaforo] = []     # semaforo: una tarjeta por riesgo (la luz cambia al tocarla)
     unidad: str = ""                 # barras y gráfico
     imagen: str = ""                 # imagen: enlace o «@palacio:clave»
+    video: str = ""                  # video: enlace de YouTube o Vimeo, o archivo .mp4/.webm
     extras: list["SlZona"] = []       # más cosas apiladas en la MISMA zona, debajo de la principal: cada una con su tipo, su texto y su color de fondo
 
 

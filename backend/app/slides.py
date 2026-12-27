@@ -781,11 +781,11 @@ DISENOS = {
 _FONDO_ICO = {"tarjeta": "", "plano": "", "azul": "", "amarillo": "", "rojo": "", "tinta": ""}
 
 
-_TIPOS_ZONA = [("texto", "Texto"), ("cifra", "Cifra"), ("lista", "Lista"), ("tarjeta", "Tarjeta"), ("cita", "Cita"), ("pasos", "Pasos"), ("barras", "Barras"), ("grafico", "Gráfico"), ("semaforo", "Semáforo"), ("imagen", "Imagen")]
+_TIPOS_ZONA = [("texto", "Texto"), ("cifra", "Cifra"), ("lista", "Lista"), ("tarjeta", "Tarjeta"), ("cita", "Cita"), ("pasos", "Pasos"), ("barras", "Barras"), ("grafico", "Gráfico"), ("semaforo", "Semáforo"), ("imagen", "Imagen"), ("video", "Video")]
 
 
 def _vacia(z) -> bool:
-    return not (z.titulo or z.texto or z.items or z.puntos or z.luces or z.valor or z.imagen)
+    return not (z.titulo or z.texto or z.items or z.puntos or z.luces or z.valor or z.imagen or z.video)
 
 
 def _ph(path: str, tag: str, txt: str) -> str:
@@ -819,6 +819,20 @@ def _zona_cuerpo(z, ed, ip: str, extra: bool = False) -> str:
         img = f'<img src="{e(src)}" alt="{e(z.titulo)}" loading="lazy" onerror="this.style.display=\'none\'">' if src else ""
         cap = (f'<figcaption>{h}{pr}</figcaption>' if (z.titulo or z.texto) else "")
         cuerpo = f'<div class="dz-img">{img}<span class="dz-ph" aria-hidden="true">{_ico("image")}</span></div>{cap}'
+    elif t == "video":
+        from .render import video_embed
+        from .schema import Media
+        u = (z.video or "").strip()
+        m = Media(kind="video", src=u, alt=z.titulo) if u else None
+        iv = video_embed(m) if m else ""
+        if iv:
+            vid = f'<div class="dz-vid">{iv}</div>'
+        elif u:
+            vid = f'<div class="dz-vid"><video src="{e(u)}" controls playsinline preload="metadata"></video></div>'
+        else:
+            vid = f'<div class="dz-vid dz-vph" aria-hidden="true">{_ico("image")}<span>Pega el enlace del video en «Opciones»</span></div>'
+        cap = (f'<figcaption>{h}{pr}</figcaption>' if (z.titulo or z.texto) else "")
+        cuerpo = f'{vid}{cap}'
     elif t == "barras":
         vmax = max([x.valor for x in z.puntos] + [1e-9])
         rows = "".join(f'<div class="dz-b" style="--c:{_colg(k, x.color)};--w:{x.valor * 100 / vmax:.1f}%"><span{_sp(ed, f"{ip}.puntos.{k}.label", x.label)}>{mk(x.label)}</span><span class="dz-t"><u></u></span><b{_cu(x.valor, z.unidad)}>{_num(x.valor)}{e(z.unidad)}</b></div>' for k, x in enumerate(z.puntos))
@@ -836,7 +850,7 @@ def _zona_cuerpo(z, ed, ip: str, extra: bool = False) -> str:
     else:
         cuerpo = f'{h}{pr}'
     if vacia:
-        if t in ("barras", "grafico", "semaforo", "imagen"):
+        if t in ("barras", "grafico", "semaforo", "imagen", "video"):
             cuerpo += '<p class="ph-n">Los datos de este tipo se llenan en «Opciones» (panel de la derecha).</p>'
         chips = "".join(f'<button type="button" class="ph-t{" on" if k == t else ""}" data-set="{e(ip)}.tipo" data-val="{k}">{n}</button>' for k, n in _TIPOS_ZONA)
         chips += '<button type="button" class="ph-t ph-m" data-mos="1" title="Convierte la pieza en un mosaico: en cada zona puedes agregar cualquier casilla">＋ Otra casilla…</button>'
@@ -998,8 +1012,10 @@ def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Prese
            f'<script>{js}</script></div><script>{msg}</script></body></html>')
     alto = max(int(b.alto_min or 0), 420)
     pe = "pointer-events:none;" if edit else ""
+    mx = max([len(z.extras) for s_ in b.slides if isinstance(s_, SlDiseno) for z in s_.zonas] + [0])   # una zona con varias cosas necesita más alto: el marco crece
+    ratio = f"16/{9 + 2.4 * mx:.1f}" if mx else "16/9"
     if b.solo:
-        return (f'<div class="rs-slides rs-solo" style="overflow:hidden;border-radius:12px"><iframe class="efr-if" title="{e(titulo)}" style="width:100%;max-width:100%;aspect-ratio:16/9;height:auto;border:0;display:block;border-radius:12px;background:transparent;{pe}" '
+        return (f'<div class="rs-slides rs-solo" style="overflow:hidden;border-radius:12px"><iframe class="efr-if" title="{e(titulo)}" style="width:100%;max-width:100%;aspect-ratio:{ratio};height:auto;border:0;display:block;border-radius:12px;background:transparent;{pe}" '
                 f'srcdoc="{e(doc)}"></iframe></div>')
     return (f'<div class="rs-slides" style="overflow:hidden;border-radius:12px"><iframe class="efr-if" title="{e(titulo)}" style="width:100%;max-width:100%;height:calc(100vh - 165px);min-height:{alto}px;border:0;display:block;border-radius:12px;background:#fff;{pe}" '
             f'allowfullscreen srcdoc="{e(doc)}"></iframe></div>')

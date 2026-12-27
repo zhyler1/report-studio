@@ -17694,6 +17694,7 @@
       "tarjeta",
       "cita",
       "imagen",
+      "video",
       "barras",
       "pasos",
       "grafico",
@@ -17791,6 +17792,11 @@
     "imagen": {
      "default": "",
      "title": "Imagen",
+     "type": "string"
+    },
+    "video": {
+     "default": "",
+     "title": "Video",
      "type": "string"
     },
     "extras": {
