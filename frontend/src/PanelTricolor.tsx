@@ -36,6 +36,24 @@ function destinos(d: Json): { v: string; n: string }[] {
 const listaDe = (d: Json, v: string): Json[] | null => { const [i, j] = v.split(':').map(Number); const sc = d.sections?.[i]; if (!sc) return null; return j >= 0 ? sc.tabs?.[j]?.blocks ?? null : sc.blocks ?? null }
 
 /** Texto plano → la IA propone varias organizaciones → un desplegable cambia entre ellas dentro de la sección elegida. */
+// Texto plano de lo que ya hay en una sección (títulos, textos, cifras con su etiqueta, ítems), para pedirle a la IA otra organización
+const CLAVES_TXT = new Set(['title', 'subtitle', 'text', 'label', 'name', 'desc', 'detail', 'note', 'logro', 'situacion', 'status', 'owner', 'date', 'tag', 'kicker', 'caption', 'heading', 'body', 'texto', 'titulo'])
+function textoDe(bl: Json[]): string {
+  const out: string[] = []
+  const walk = (x: any, k = ''): void => {
+    if (x == null) return
+    if (typeof x === 'string') { const t = (x as string).trim(); if (t && CLAVES_TXT.has(k) && !t.startsWith('data:') && !/^https?:/.test(t) && t.length < 600) out.push(t); return }
+    if (Array.isArray(x)) { x.forEach(v => (typeof v === 'string' && k === 'items') ? out.push('- ' + v) : walk(v, k)); return }
+    if (typeof x === 'object') {
+      if (typeof x.value === 'number' && x.label) { out.push(`${x.label}: ${x.prefix || ''}${x.value}${x.suffix || ''}`); return }
+      if (typeof x.provistos === 'number') { out.push(`${x.label}: ${x.provistos} provistos, ${x.vacantes} vacantes`); return }
+      for (const kk of Object.keys(x)) walk(x[kk], kk)
+    }
+  }
+  bl.forEach(b => { if (b.hidden) return; if (b.title) out.push('## ' + b.title); walk(Object.fromEntries(Object.entries(b).filter(([k]) => k !== 'title'))) })
+  return out.join('\n')
+}
+
 function Propuestas({ d, setD, flash }: { d: Json; setD: (d: Json) => void; flash: (m: string) => void }) {
   const dest = destinos(d)
   const [txt, setTxt] = useState(''); const [n, setN] = useState(3); const [busy, setBusy] = useState(false); const [err, setErr] = useState('')
@@ -63,6 +81,7 @@ function Propuestas({ d, setD, flash }: { d: Json; setD: (d: Json) => void; flas
     <textarea value={txt} onChange={e => setTxt(e.target.value)} rows={5} placeholder="Pega aquí lo que quieras mostrar: cifras, logros, riesgos, compromisos…" style={{ width: '100%', marginTop: 6 }} />
     <label style={{ marginTop: 6 }}>Dónde se pone</label>
     <select value={destV} onChange={e => setDv(e.target.value)} disabled={hay} style={{ width: '100%' }}>{dest.map(x => <option key={x.v} value={x.v}>{x.n}</option>)}</select>
+    <button style={{ marginTop: 6, width: '100%' }} disabled={hay || !destV} title="Copia en el cuadro el texto de lo que ya tiene esa sección, sin borrar nada" onClick={() => { const t = textoDe(listaDe(d, destV) || []); if (!t.trim()) { flash('Esa sección no tiene texto para usar'); return } setTxt(t.slice(0, 12000)) }}>Usar el contenido de esta sección</button>
     <div style={{ display: 'flex', gap: 6, marginTop: 6, alignItems: 'center' }}>
       <select value={n} style={{ width: '100%' }} onChange={e => setN(+e.target.value)} disabled={busy}>{[2, 3, 4].map(k => <option key={k} value={k}>{k} propuestas</option>)}</select>
     </div>
