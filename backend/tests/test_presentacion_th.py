@@ -357,3 +357,29 @@ def test_mosaico_de_casillas_en_zonas():
     # un grid normal no cambia (sin disposición no se agregan campos)
     ok2, _ = ingest._validate([{"type": "grid", "columns": [[], []]}])
     assert not ok2[0].get("disposicion") and not ok2[0].get("fondos") and ok2[0].get("espacio") is None
+
+
+def test_cifras_dos_columnas_porcentajes():
+    from app.schema import SlidesBlock
+    from app.slides import render_slides
+    sl = {"type": "cifras", "title": "Mucha producción", "izq_titulo": "Lo que opinan", "porcentajes": [{"label": "Claridad", "valor": 97}, {"label": "Oportunidad", "valor": 98, "color": "yellow"}],
+          "der_titulo": "Lo que se produjo", "items": [{"valor": 166, "label": "Boletines"}], "nota": "Ojo"}
+    b = SlidesBlock.model_validate({"type": "slides", "tema": "tricolor", "solo": True, "slides": [sl]})
+    h = render_slides(b, "", edit=False, titulo="x")
+    assert "&quot;med&quot;" in h and "97 %" in h and "Boletines" in h
+    sl2 = dict(sl, porcentajes=[])   # sin porcentajes se ve como antes
+    h2 = render_slides(SlidesBlock.model_validate({"type": "slides", "tema": "tricolor", "solo": True, "slides": [sl2]}), "", edit=False, titulo="x")
+    assert "&quot;med&quot;" not in h2
+
+
+def test_nodos_linea_color_y_icono_suelto():
+    from app.schema import Icono, MapaNodos, SlidesBlock
+    from app.bloques_tri import r_icono, r_mapa_nodos
+    m = MapaNodos(centro="X", items=[{"nombre": "A", "linea": "trazos", "grosor": "gruesa", "color_propio": "#118844"}, {"nombre": "B", "linea": "ninguna"}, {"nombre": "C", "punteada": True}])
+    h = r_mapa_nodos(m)
+    assert h.count("<line") == 2 and 'stroke-dasharray="16 6 3 6"' in h and "#118844" in h and "stroke-width:5" in h
+    assert "#12" not in r_icono(Icono(icono="star")) and "ico-f" in r_icono(Icono(icono="users-three", texto="Equipo", color_propio="#FF8800", forma="cuadrado"))
+    from app.slides import render_slides
+    b = SlidesBlock.model_validate({"type": "slides", "tema": "tricolor", "solo": True, "slides": [{"type": "canales", "items": [{"nombre": "Uno", "linea": "ninguna"}, {"nombre": "Dos", "color": "red"}, {"nombre": "Tres", "color_propio": "#aa22cc"}]}]})
+    s = render_slides(b, "", edit=False, titulo="x")
+    assert s.count("hn-ln") >= 2 and "#aa22cc" in s

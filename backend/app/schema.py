@@ -712,12 +712,24 @@ class SlCifra(Base):
     barra: Optional[float] = None    # 0-100; vacío = proporcional a la cifra más alta
 
 
+class SlBarra(Base):
+    label: str = ""
+    valor: float = Field(0, ge=0, le=100)   # porcentaje 0-100
+    color: Literal["blue", "yellow", "red"] = "blue"
+
+
 class SlCifras(Base):
     type: Literal["cifras"] = "cifras"
     kicker: str = ""
     title: str = "Cifras clave"
     text: str = ""
     items: list[SlCifra] = []
+    # Opcional: una columna de porcentajes con barra a la izquierda (cifras a la derecha). Vacía = solo cifras.
+    izq_titulo: str = ""
+    izq_texto: str = ""
+    porcentajes: list[SlBarra] = []
+    der_titulo: str = ""
+    der_texto: str = ""
     nota: str = ""                   # recuadro con borde amarillo al pie
     source: str = ""
     nombre: str = "Cifras"
@@ -729,6 +741,9 @@ class SlCanal(Base):
     color: Literal["blue", "yellow", "red"] = "blue"
     etiqueta: str = ""               # vacío = «Existe», «Se refuerza» o «Nuevo» según el color
     texto: str = ""
+    color_propio: str = Hex           # un color a tu gusto (#RRGGBB) para este nodo y su línea; vacío = el de «color»
+    linea: Literal["auto", "solida", "punteada", "trazos", "ninguna"] = "auto"   # cómo se ve la línea hacia el centro (auto = punteada solo en los rojos)
+    grosor: Literal["fina", "media", "gruesa"] = "media"                          # grosor de la línea
 
 
 class SlCanales(Base):
@@ -1113,6 +1128,9 @@ class NodoItem(BaseModel):
     etiqueta: str = ""                  # chip del detalle (por ejemplo «Existe», «Nuevo»)
     texto: Rich = ""                    # detalle que se ve al tocar el nodo
     punteada: bool = False              # línea punteada hacia el centro (algo nuevo o pendiente)
+    color_propio: str = Hex           # un color a tu gusto (#RRGGBB) para este nodo y su línea; vacío = el de «color»
+    linea: Literal["auto", "solida", "punteada", "trazos", "ninguna"] = "auto"   # cómo se ve la línea hacia el centro (auto = según «punteada»)
+    grosor: Literal["fina", "media", "gruesa"] = "media"                          # grosor de la línea
 
 
 class MapaNodos(BlockBase):
@@ -1139,6 +1157,19 @@ class Acordeon(BlockBase):
     unico: bool = True                  # al abrir uno se cierra el anterior
 
 
+class Icono(BlockBase):
+    """Un ícono suelto para arrastrar donde se quiera: solo, con un rótulo o dentro de una forma de color."""
+    type: Literal["icono"] = "icono"
+    icono: str = Field("star", json_schema_extra={"x-iconos": True})
+    color: Literal["blue", "yellow", "red", "navy", "green"] = "blue"
+    color_propio: str = Hex           # un color a tu gusto (#RRGGBB); vacío = el de «color»
+    forma: Literal["ninguna", "circulo", "cuadrado", "anillo"] = "circulo"   # lo que va detrás del ícono
+    tamano: Literal["pequeno", "mediano", "grande", "enorme"] = "mediano"
+    texto: str = ""                    # rótulo debajo o al lado (opcional)
+    posicion_texto: Literal["abajo", "derecha"] = "abajo"
+    alinear: Literal["izquierda", "centro", "derecha"] = "centro"
+
+
 class SlidesBlock(BlockBase):
     """Presentación de diapositivas 16:9 con flechas, puntos y animaciones (la apariencia del «Modelo efr»). Cada diapositiva es de un tipo
     (portada, contexto, cronología, recursos, dimensiones, factores o presupuesto) y se edita por campos; se abre dentro de la página y también al imprimir/exportar."""
@@ -1155,7 +1186,7 @@ Block = Annotated[
     Union[
         StatGrid, RowList, NoteList, CardList, RingCard, StatusList, NumberedCards, StepCards,
         LinkCards, Gallery, Table, Plants, Workflow, Agreement, Activities, Budget,
-        CalendarBlock, Proposals, Chart, MediaBlock, Grid, Group, PlantCard, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, PopupBlock, HtmlBlock, BannerBlock, SlidesBlock, Infografia, Lienzo, MapaNodos, Acordeon,
+        CalendarBlock, Proposals, Chart, MediaBlock, Grid, Group, PlantCard, Callout, Heading, TextBlock, LinkBlock, AgendaBlock, PopupBlock, HtmlBlock, BannerBlock, SlidesBlock, Infografia, Lienzo, MapaNodos, Acordeon, Icono,
     ],
     Field(discriminator="type"),
 ]

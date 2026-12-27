@@ -43,6 +43,7 @@ export const PIEZAS: [string, Pieza[]][] = [
   ]],
   ['Cifras y gráficos', [
     { type: 'cifras', def: 'SlCifras', n: 'Cifras que cuentan', d: 'Números grandes que suben de cero a su valor', s: { title: 'Cifras *clave*', items: ['Uno', 'Dos', 'Tres'].map(x => ({ valor: 0, label: x, icon: 'star' })) } },
+    { type: 'cifras', def: 'SlCifras', n: 'Porcentajes y cifras (dos columnas)', d: 'Barras de porcentaje a la izquierda y cifras grandes a la derecha; todo se cambia en el panel', s: { title: 'Mucha *producción*', izq_titulo: 'Lo que opinan', izq_texto: 'Medición, porcentaje de acuerdo', porcentajes: ['Primer aspecto', 'Segundo aspecto', 'Tercer aspecto'].map(x => ({ label: x, valor: 0 })), der_titulo: 'Lo que se produjo', der_texto: 'Piezas y contenidos por tipo', items: ['Uno', 'Dos', 'Tres', 'Cuatro'].map(x => ({ valor: 0, label: x })), nota: '**Ojo con el límite.** Escribe aquí la salvedad.' } },
     ...(['barras', 'horizontal', 'apilada', 'dona', 'waffle', 'embudo', 'linea', 'cascada', 'radar', 'bullet', 'medidor'] as const).map(t => ({
       type: 'grafico', def: 'SlGrafico', n: 'Gráfico · ' + ({ barras: 'barras', horizontal: 'barras horizontales', apilada: 'barra apilada', dona: 'dona', waffle: 'waffle', embudo: 'embudo', linea: 'línea', cascada: 'cascada', radar: 'radar', bullet: 'bullet (contra meta)', medidor: 'medidor' })[t], d: 'Datos de ejemplo: cámbialos',
       s: { tipo: t, title: 'Gráfico', nota: 'Datos de ejemplo.', unidad: t === 'dona' || t === 'waffle' || t === 'apilada' ? '' : ' %',

@@ -15152,6 +15152,35 @@
    "title": "SlAntesDespues",
    "type": "object"
   },
+  "SlBarra": {
+   "additionalProperties": false,
+   "properties": {
+    "label": {
+     "default": "",
+     "title": "Label",
+     "type": "string"
+    },
+    "valor": {
+     "default": 0,
+     "maximum": 100,
+     "minimum": 0,
+     "title": "Valor",
+     "type": "number"
+    },
+    "color": {
+     "default": "blue",
+     "enum": [
+      "blue",
+      "yellow",
+      "red"
+     ],
+     "title": "Color",
+     "type": "string"
+    }
+   },
+   "title": "SlBarra",
+   "type": "object"
+  },
   "SlCalor": {
    "additionalProperties": false,
    "description": "Mapa de calor: una fila por grupo o tema, una columna por mes o nivel; más oscuro = más alto.",
@@ -15576,6 +15605,34 @@
      },
      "title": "Items",
      "type": "array"
+    },
+    "izq_titulo": {
+     "default": "",
+     "title": "Izq Titulo",
+     "type": "string"
+    },
+    "izq_texto": {
+     "default": "",
+     "title": "Izq Texto",
+     "type": "string"
+    },
+    "porcentajes": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/SlBarra"
+     },
+     "title": "Porcentajes",
+     "type": "array"
+    },
+    "der_titulo": {
+     "default": "",
+     "title": "Der Titulo",
+     "type": "string"
+    },
+    "der_texto": {
+     "default": "",
+     "title": "Der Texto",
+     "type": "string"
     },
     "nota": {
      "default": "",

@@ -54,16 +54,34 @@ function textoDe(bl: Json[]): string {
   return out.join('\n')
 }
 
+/** Pasa los bloques sueltos de una sección a pestañas, una por tema. Devuelve cuántas quedaron (0 = no hizo nada). */
+function aPestanas(sc: Json): number {
+  if (sc.tabs?.length || !(sc.blocks || []).length) return 0
+  const gs = agruparPorTema(sc.blocks); const usados = new Set<string>()
+  sc.tabs = gs.map((g, k) => { let id = g.label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tema'; if (usados.has(id)) id += '-' + (k + 1); usados.add(id); return { id, label: g.label, blocks: g.blocks } })
+  sc.blocks = []; return gs.length
+}
+const tituloDe = (b: Json): string => String(b.title || b.slides?.[0]?.title || b.slides?.[0]?.nombre || '').replace(/[*_`#]/g, '').replace(/\s+/g, ' ').trim()
+function agruparPorTema(bl: Json[]): { label: string; blocks: Json[] }[] {
+  const gs: { label: string; blocks: Json[] }[] = []
+  bl.forEach(b => {
+    const t = tituloDe(b)
+    if (t || !gs.length) gs.push({ label: (t || 'General').slice(0, 30), blocks: [b] }); else gs[gs.length - 1].blocks.push(b)
+  })
+  return gs
+}
+const PLANTILLA_VACIA = /Escribe aquí|\[Indicador \d|El mensaje que quieres/
+
 function Propuestas({ d, setD, flash }: { d: Json; setD: (d: Json) => void; flash: (m: string) => void }) {
   const dest = destinos(d)
   const [txt, setTxt] = useState(''); const [n, setN] = useState(3); const [busy, setBusy] = useState(false); const [err, setErr] = useState('')
-  const [run, setRun] = useState(''); const [dv, setDv] = useState(dest[0]?.v || ''); const [props, setProps] = useState<{ nombre: string; bloques: Json[] }[]>([]); const [sel, setSel] = useState(-1)
+  const [run, setRun] = useState(''); const [conTabs, setConTabs] = useState(true); const [dv, setDv] = useState(dest[0]?.v || ''); const [props, setProps] = useState<{ nombre: string; bloques: Json[] }[]>([]); const [sel, setSel] = useState(-1)
   const destV = dest.some(x => x.v === dv) ? dv : dest[0]?.v || ''
   const poner = (i: number, lista = props, v = destV, viejo = run, nuevo = run) => {   // solo se quitan las casillas de ESTA tanda de propuestas: lo demás de la sección no se toca
     const nd: Json = JSON.parse(JSON.stringify(d)); const bl = listaDe(nd, v); if (!bl) { flash('Esa sección ya no existe'); return }
     for (let k = bl.length - 1; k >= 0; k--) if (viejo && String(bl[k].id || '').startsWith(PFX + viejo + '-')) bl.splice(k, 1)
     if (i >= 0 && lista[i]) {   // el resumen va ARRIBA de la sección; el detalle que ya había queda debajo. Los bloques de plantilla vacíos («Escribe aquí») se ocultan, no se borran
-      bl.forEach((b: Json) => { if (!String(b.id || '').startsWith(PFX) && /Escribe aquí|\[Indicador \d|El mensaje que quieres/.test(JSON.stringify(b))) b.hidden = true })
+      bl.forEach((b: Json) => { if (!String(b.id || '').startsWith(PFX) && PLANTILLA_VACIA.test(JSON.stringify(b))) b.hidden = true })
       bl.unshift(...lista[i].bloques.map((b: Json, k: number) => ({ ...JSON.parse(JSON.stringify(b)), id: PFX + nuevo + '-' + k })))
     }
     setD(nd); setSel(i)
@@ -101,8 +119,71 @@ function Propuestas({ d, setD, flash }: { d: Json; setD: (d: Json) => void; flas
       <button style={{ marginTop: 4 }} onClick={() => {
         const nd: Json = JSON.parse(JSON.stringify(d)); const bl = listaDe(nd, destV)   // las casillas elegidas pasan a ser normales (ya no las reemplaza ninguna propuesta)
         bl?.forEach((b: Json, k: number) => { if (String(b.id || '').startsWith(PFX + run + '-')) b.id = 'ia-' + run + '-' + k })
-        setD(nd); setProps([]); setSel(-1); setRun(''); flash('Quedó la propuesta elegida como casillas normales') }}>Quedarme con esta y cerrar</button>
+        const [si, tj] = destV.split(':').map(Number); const nt = conTabs && tj < 0 ? aPestanas(nd.sections[si]) : 0
+        setD(nd); setProps([]); setSel(-1); setRun(''); flash(nt ? 'Quedó la propuesta y la sección se separó en ' + nt + ' pestañas, una por tema' : 'Quedó la propuesta elegida como casillas normales') }}>Quedarme con esta y cerrar</button>
+      <label style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 4 }}><input type="checkbox" checked={conTabs} onChange={e => setConTabs(e.target.checked)} />Al quedarme, poner cada tema en su propia pestaña</label>
     </div>}
+  </div>
+}
+
+/** Arma TODO el informe de una vez: por cada sección, la IA propone un resumen con lo que ya tiene y la sección se separa en pestañas por tema. Un solo Ctrl+Z lo deshace. */
+function TodoElInforme({ d, setD, flash }: { d: Json; setD: (d: Json) => void; flash: (m: string) => void }) {
+  const [busy, setBusy] = useState(false); const [prog, setProg] = useState(''); const [err, setErr] = useState(''); const [conTabs, setConTabs] = useState(true)
+  const ir = async () => {
+    setBusy(true); setErr('')
+    try {
+      const nd: Json = JSON.parse(JSON.stringify(d)); let ok = 0; const fallas: string[] = []; const run = Date.now().toString(36)
+      for (let i = 0; i < nd.sections.length; i++) {
+        const sc = nd.sections[i]; const nom = sc.label || sc.title || 'Sección ' + (i + 1)
+        const bl: Json[] = sc.tabs?.length ? (sc.tabs[0].blocks ||= []) : (sc.blocks ||= [])
+        const todos: Json[] = sc.tabs?.length ? sc.tabs.flatMap((t: Json) => t.blocks || []) : bl
+        const t = textoDe(todos); if (!t.trim()) continue
+        setProg('Sección ' + (i + 1) + ' de ' + nd.sections.length + ': ' + nom + '…')
+        try {
+          const r = await api.aiProponer(t.slice(0, 12000), nom, 2)
+          if (!r.propuestas.length) { fallas.push(nom); continue }
+          bl.forEach((b: Json) => { if (PLANTILLA_VACIA.test(JSON.stringify(b))) b.hidden = true })
+          bl.unshift(...r.propuestas[0].bloques.map((b: Json, k: number) => ({ ...JSON.parse(JSON.stringify(b)), id: 'ia-' + run + '-' + i + '-' + k })))
+          if (conTabs) aPestanas(sc)
+          ok++
+        } catch (e: any) { fallas.push(nom); if (!ok && fallas.length === 1) throw e }
+      }
+      if (ok) { setD(nd); flash('Listo: ' + ok + ' secciones armadas' + (fallas.length ? ' · fallaron: ' + fallas.join(', ') : '') + ' · Ctrl+Z deshace todo') }
+      else setErr('No se pudo armar ninguna sección. ' + (fallas.length ? 'Fallaron: ' + fallas.join(', ') : ''))
+    } catch (e: any) { setErr(String(e?.message || e).slice(0, 220)) } finally { setBusy(false); setProg('') }
+  }
+  return <div className="thp-todo">
+    <b>Armar todo el informe con IA</b>
+    <small>La IA lee lo que ya cargaste en cada sección y arma un resumen arriba de cada una, y puede dejar cada tema en su propia pestaña. El Inicio no se toca y no se borra nada. Si tienes el informe grande, tarda unos minutos.</small>
+    <label style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 6 }}><input type="checkbox" checked={conTabs} onChange={e => setConTabs(e.target.checked)} disabled={busy} />Poner cada tema en su propia pestaña</label>
+    <button className="primary" style={{ marginTop: 6, width: '100%' }} disabled={busy} onClick={ir}>{busy ? (prog || 'Armando…') : 'Armar todas las secciones'}</button>
+    {err && <small style={{ color: '#b3261e' }}>{err}</small>}
+  </div>
+}
+
+/** Una pestaña (botón) por tema: cada tema queda en su propia lámina y se hace menos scroll. Los bloques sueltos de la sección pasan a pestañas; el Inicio no se toca. */
+function Pestanas({ d, setD, flash }: { d: Json; setD: (d: Json) => void; flash: (m: string) => void }) {
+  const secs: { i: number; n: string; con: boolean }[] = (d.sections || []).map((sc: Json, i: number) => ({ i, n: sc.label || sc.title || 'Sección ' + (i + 1), con: !!sc.tabs?.length }))
+  const [si, setSi] = useState(secs[0]?.i ?? 0)
+  const cur = secs.find(x => x.i === si) || secs[0]
+  if (!cur) return null
+  const dividir = () => {
+    const nd: Json = JSON.parse(JSON.stringify(d)); const k = aPestanas(nd.sections[cur.i])
+    if (!k) { flash('Esa sección no tiene casillas para separar'); return }
+    setD(nd); flash(k + ' pestañas creadas en «' + cur.n + '» · cámbiales el nombre en Estructura · Ctrl+Z deshace')
+  }
+  const juntar = () => {
+    const nd: Json = JSON.parse(JSON.stringify(d)); const sc = nd.sections[cur.i]
+    sc.blocks = (sc.tabs || []).flatMap((t: Json) => t.blocks || []); sc.tabs = []; setD(nd); flash('Pestañas unidas en una sola página · Ctrl+Z deshace')
+  }
+  return <div className="thp-todo">
+    <b>Una pestaña por tema</b>
+    <small>Cada tema queda en su propio botón y su propia lámina, para hacer menos scroll. Sirve con lo que ya cargaste o con las propuestas de la IA.</small>
+    <select value={cur.i} onChange={e => setSi(+e.target.value)} style={{ width: '100%', marginTop: 6 }}>{secs.map(x => <option key={x.i} value={x.i}>{x.n}{x.con ? ' (ya tiene pestañas)' : ''}</option>)}</select>
+    {cur.con
+      ? <button style={{ marginTop: 6, width: '100%' }} onClick={juntar}>Unir las pestañas en una sola página</button>
+      : <button className="primary" style={{ marginTop: 6, width: '100%' }} onClick={dividir}>Separar en una pestaña por tema</button>}
+    <small>Una casilla con título abre un tema nuevo; las que no tienen título se quedan con la anterior.</small>
   </div>
 }
 
@@ -119,6 +200,8 @@ export default function PanelTricolor({ d, setD, flash, onPick }: { d: Json; set
   return <div className="thp">
     <p className="mut">Casillas del tema Tricolor para tu página. Arrástralas a la página o haz clic: funcionan como las demás casillas (moverlas, duplicarlas, cambiar fondo y texto, ponerlas a media columna).</p>
     <Propuestas d={d} setD={setD} flash={flash} />
+    <TodoElInforme d={d} setD={setD} flash={flash} />
+    <Pestanas d={d} setD={setD} flash={flash} />
     {n > 0 && <div className="thp-todo">
       <b>Estilo de todas las casillas Tricolor</b>
       <small>{n} {n === 1 ? 'casilla' : 'casillas'} en este informe{noTri ? ' · ' + noTri + ' sin tema Tricolor' : ''}</small>

@@ -272,6 +272,11 @@ def _cifras(b, s: SlCifras, ed, p) -> str:
                  f'<div class="kl"><span{_sp(ed, f"{p}.items.{i}.label", c.label)}>{ico}{mk(c.label)}</span><i class="kb"><u style="width:{max(0, min(100, w)):.1f}%"></u></i></div></div>')
     cls = "big" if n <= 3 else ("dos" if n > 5 else "uno m")
     nota = f'<div class="kt a" style="--d:.6s"{_sp(ed, p + ".nota", s.nota)}>{mk(s.nota)}</div>' if s.nota else ""
+    if s.porcentajes:   # dos columnas: porcentajes con barra a la izquierda, cifras a la derecha
+        cab = lambda k, tt, tx: (f'<h3 class="mh"{_sp(ed, f"{p}.{k}_titulo", tt)}>{mk(tt)}</h3>' if tt else "") + (f'<p class="mp"{_sp(ed, f"{p}.{k}_texto", tx)}>{mk(tx)}</p>' if tx else "")
+        pr = "".join(f'<div class="pb a" style="--c:{_COL3[x.color]};--d:{.15 + i * .06:.2f}s"><div class="pt"><span{_sp(ed, f"{p}.porcentajes.{i}.label", x.label)}>{mk(x.label)}</span><b{_cu(x.valor, " %")}>{_num(x.valor)} %</b></div><i class="kb"><u style="width:{max(0, min(100, x.valor)):.1f}%"></u></i></div>' for i, x in enumerate(s.porcentajes))
+        return (f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}<div class="med"><div class="mi">{cab("izq", s.izq_titulo, s.izq_texto)}{pr}{nota}</div>'
+                f'<div class="md">{cab("der", s.der_titulo, s.der_texto)}<div class="kcs uno m">{rows}</div></div></div></section>')
     return (f'<section class="s" data-t="{e(s.nombre)}">{_foot(b, s.source)}{_intro(s, ed, p)}<div class="kcs {cls}">{rows}</div>{nota}</section>')
 
 
@@ -286,7 +291,10 @@ def _canales(b, s: SlCanales, ed, p) -> str:
         a = -math.pi / 2 + 2 * math.pi * i / n
         co, si = math.cos(a), math.sin(a)
         x, y = cx + rx * co, cy + ry * si
-        lin += f'<line class="hn-ln" x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" style="--c:{_COL3[c.color]}"' + (' stroke-dasharray="7 7"' if c.color == "red" else "") + "/>"
+        from .bloques_tri import estilo_nodo
+        vars_, la, nl = estilo_nodo(c, _COL3, _ICO3, _ICO3_ON, c.color == "red")
+        if nl != "none":
+            lin += f'<line class="hn-ln" x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}"{la}/>'
         d = (iconos.catalogo().get(c.icon) or iconos.catalogo()["star"])["d"]
         ls = _lineas3(c.nombre, 14)
         # el rótulo va al lado del nodo (a la derecha o a la izquierda) y solo arriba o abajo si el nodo está sobre el eje vertical
@@ -299,7 +307,7 @@ def _canales(b, s: SlCanales, ed, p) -> str:
         else:
             ax, tx0, ty0 = "middle", x, y + 68
         tx = "".join(f'<tspan x="{tx0:.1f}" dy="{0 if j == 0 else 24}">{e(l)}</tspan>' for j, l in enumerate(ls))
-        nod += (f'<g class="hn{" on" if i == 0 else ""}" tabindex="0" role="button" data-i="{i}" aria-label="{e(c.nombre)}" style="--c:{_COL3[c.color]};--ic:{_ICO3[c.color]};--ich:{_ICO3_ON[c.color]}">'
+        nod += (f'<g class="hn{" on" if i == 0 else ""}" tabindex="0" role="button" data-i="{i}" aria-label="{e(c.nombre)}" style="{vars_}">'
                 f'<circle class="hn-halo" cx="{x:.1f}" cy="{y:.1f}" r="58"/><circle class="hn-b" cx="{x:.1f}" cy="{y:.1f}" r="42"/>'
                 f'<svg x="{x - 22:.1f}" y="{y - 22:.1f}" width="44" height="44" viewBox="0 0 256 256" class="hn-i">{d}</svg>'
                 f'<text x="{tx0:.1f}" y="{ty0:.1f}" text-anchor="{ax}">{tx}</text></g>')
@@ -310,7 +318,7 @@ def _canales(b, s: SlCanales, ed, p) -> str:
     det = ""
     for i, c in enumerate(s.items):
         ip = f"{p}.items.{i}"
-        det += (f'<div class="cn-d{" on" if i == 0 else ""}" data-i="{i}" style="--c:{_COL3[c.color]}"><span class="chip{" y" if c.color == "yellow" else ""}"{_sp(ed, ip + ".etiqueta", c.etiqueta)}>{e(c.etiqueta or _ETIQ3[c.color])}</span>'
+        det += (f'<div class="cn-d{" on" if i == 0 else ""}" data-i="{i}" style="--c:{c.color_propio or _COL3[c.color]}"><span class="chip{" y" if c.color == "yellow" else ""}"{_sp(ed, ip + ".etiqueta", c.etiqueta)}>{e(c.etiqueta or _ETIQ3[c.color])}</span>'
                 f'<h3{_sp(ed, ip + ".nombre", c.nombre)}>{mk(c.nombre)}</h3><p{_sp(ed, ip + ".texto", c.texto)}>{mk(c.texto)}</p></div>')
     leg = "".join(f'<span style="--c:{_COL3[k]}"><i></i>{e(t)}</span>' for k, t in (("blue", s.leyenda_azul), ("yellow", s.leyenda_amarillo), ("red", s.leyenda_rojo)) if t)
     return (f'<section class="s cn" data-t="{e(s.nombre)}">{_foot(b, s.source)}<div class="cn-l">{_intro(s, ed, p)}<div class="cn-det a" style="--d:.3s" aria-live="polite">{det}</div></div>'

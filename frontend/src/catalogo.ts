@@ -7,7 +7,7 @@ export type Elem = { id: string; cat: string; name: string; block: Json }
 
 const S = (t: string): Json => ({ type: t, ...STARTERS[t] })
 
-export const CATEGORIAS = ['Tricolor · Estructura', 'Tricolor · Cifras y gráficos', 'Tricolor · Seguimiento y riesgos', 'Tricolor · Compromisos y datos', 'Tricolor · Mosaicos (cualquier casilla)', 'Tricolor · Diseños', 'Tricolor · Diseños vacíos', 'Interactivos', 'Lienzo', 'Infografías', 'Cifras importantes', 'Destacados y títulos', 'Listas y pasos', 'Datos', 'Multimedia e interacción', 'Diseño', 'Gestión y Bienestar'] as const
+export const CATEGORIAS = ['Tricolor · Estructura', 'Íconos sueltos', 'Tricolor · Cifras y gráficos', 'Tricolor · Seguimiento y riesgos', 'Tricolor · Compromisos y datos', 'Tricolor · Mosaicos (cualquier casilla)', 'Tricolor · Diseños', 'Tricolor · Diseños vacíos', 'Interactivos', 'Lienzo', 'Infografías', 'Cifras importantes', 'Destacados y títulos', 'Listas y pasos', 'Datos', 'Multimedia e interacción', 'Diseño', 'Gestión y Bienestar'] as const
 
 /** Piezas del tema Tricolor como casillas de página: una diapositiva suelta (sin flechas), con datos de ejemplo. */
 const pz = (slide: Json): Json => ({ type: 'slides', tema: 'tricolor', estilo: 'papel', solo: true, slides: [conVista(slide)] })
@@ -32,6 +32,24 @@ export const CATALOGO: Elem[] = [
     { titulo: 'Primera línea de acción', texto: '**Resultado esperado.** Escribe aquí el resultado.' },
     { titulo: 'Segunda línea de acción', texto: '**Resultado esperado.** Escribe aquí el resultado.' },
     { titulo: 'Tercera línea de acción', texto: '**Resultado esperado.** Escribe aquí el resultado.' }] } },
+  { id: 'tri-ac-lineas', cat: 'Tricolor · Estructura', name: 'Acordeón numerado (título y resultado)', block: { type: 'acordeon', numerar: true, abierto: 0, unico: true, items: [
+    { titulo: 'Primera línea de acción', texto: '**Resultado esperado.** Escribe aquí el resultado.' },
+    { titulo: 'Segunda línea de acción', texto: '**Resultado esperado.** Escribe aquí el resultado.' },
+    { titulo: 'Tercera línea de acción', texto: '**Resultado esperado.** Escribe aquí el resultado.' }] } },
+  // ── Íconos sueltos: se arrastran solos y se cambian de ícono, color, forma y tamaño en el panel
+  { id: 'ico-users-three', cat: 'Íconos sueltos', name: 'Ícono · Personas', block: { type: 'icono', icono: 'users-three', color: 'blue', forma: 'circulo', tamano: 'mediano', texto: 'Personas' } },
+  { id: 'ico-coins', cat: 'Íconos sueltos', name: 'Ícono · Dinero', block: { type: 'icono', icono: 'coins', color: 'yellow', forma: 'circulo', tamano: 'mediano', texto: 'Dinero' } },
+  { id: 'ico-shield-check', cat: 'Íconos sueltos', name: 'Ícono · Seguridad', block: { type: 'icono', icono: 'shield-check', color: 'red', forma: 'circulo', tamano: 'mediano', texto: 'Seguridad' } },
+  { id: 'ico-calendar-check', cat: 'Íconos sueltos', name: 'Ícono · Calendario', block: { type: 'icono', icono: 'calendar-check', color: 'blue', forma: 'circulo', tamano: 'mediano', texto: 'Calendario' } },
+  { id: 'ico-chat-circle-text', cat: 'Íconos sueltos', name: 'Ícono · Mensajes', block: { type: 'icono', icono: 'chat-circle-text', color: 'yellow', forma: 'circulo', tamano: 'mediano', texto: 'Mensajes' } },
+  { id: 'ico-envelope', cat: 'Íconos sueltos', name: 'Ícono · Correo', block: { type: 'icono', icono: 'envelope', color: 'navy', forma: 'circulo', tamano: 'mediano', texto: 'Correo' } },
+  { id: 'ico-target', cat: 'Íconos sueltos', name: 'Ícono · Meta', block: { type: 'icono', icono: 'target', color: 'red', forma: 'circulo', tamano: 'mediano', texto: 'Meta' } },
+  { id: 'ico-lightbulb', cat: 'Íconos sueltos', name: 'Ícono · Idea', block: { type: 'icono', icono: 'lightbulb', color: 'yellow', forma: 'circulo', tamano: 'mediano', texto: 'Idea' } },
+  { id: 'ico-chart-line-up', cat: 'Íconos sueltos', name: 'Ícono · Resultados', block: { type: 'icono', icono: 'chart-line-up', color: 'green', forma: 'circulo', tamano: 'mediano', texto: 'Resultados' } },
+  { id: 'ico-folder-open', cat: 'Íconos sueltos', name: 'Ícono · Archivo', block: { type: 'icono', icono: 'folder-open', color: 'blue', forma: 'circulo', tamano: 'mediano', texto: 'Archivo' } },
+  { id: 'ico-heart', cat: 'Íconos sueltos', name: 'Ícono · Bienestar', block: { type: 'icono', icono: 'heart', color: 'red', forma: 'circulo', tamano: 'mediano', texto: 'Bienestar' } },
+  { id: 'ico-graduation-cap', cat: 'Íconos sueltos', name: 'Ícono · Formación', block: { type: 'icono', icono: 'student', color: 'blue', forma: 'circulo', tamano: 'mediano', texto: 'Formación' } },
+  { id: 'ico-libre', cat: 'Íconos sueltos', name: 'Ícono · elige el tuyo', block: { type: 'icono', icono: 'star', color: 'blue', forma: 'circulo', tamano: 'grande', texto: '' } },
   // ── Lienzo libre (se mueve y redimensiona con el ratón en la vista previa)
   { id: 'lz-vacio', cat: 'Lienzo', name: 'Lienzo en blanco', block: { type: 'lienzo', ratio: '16:9', items: [{ kind: 'texto', x: 30, y: 42, w: 40, h: 14, text: 'Haz clic en la casilla y luego en este texto para editarlo', size: 110 }] } },
   { id: 'lz-flujo', cat: 'Lienzo', name: 'Diagrama de flujo', block: { type: 'lienzo', ratio: '16:9', items: [

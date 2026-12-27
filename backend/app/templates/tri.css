@@ -40,3 +40,9 @@
 .ac-tx{padding:0 0 24px;max-width:70ch;color:var(--muted);font-size:17px}
 .ac-num .ac-tx{padding-left:clamp(34px,5vw,64px)}
 .ac-tx b{color:var(--head)}
+.ico{display:flex;align-items:center;gap:12px;padding:6px 0}
+.ico-abajo{flex-direction:column;text-align:center}.ico-derecha{flex-direction:row}
+.ico-a-izquierda{justify-content:flex-start;align-items:flex-start}.ico-a-centro{justify-content:center}.ico-a-derecha{justify-content:flex-end;align-items:flex-end}
+.ico-abajo.ico-a-izquierda{align-items:flex-start;text-align:left}.ico-abajo.ico-a-derecha{align-items:flex-end;text-align:right}
+.ico-f{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.ico-t{font-weight:700;font-size:1rem;line-height:1.25;max-width:22ch}
