@@ -10,6 +10,7 @@ export type Host = {
   newSection?(): void
   newTab?(secId: string, tabId?: string): void
   dropNew?(list: string, index: number, type: string, side: boolean): void
+  dropZona?(bp: string, zi: number, type: string): void
   kinds: string[]
   toast(m: string): void
   openOpts?: () => void
@@ -809,7 +810,9 @@ export function attach(doc: Document, h: Host) {
   const EL = 'application/x-rs-el'
   const esExt = (ev: DragEvent) => !!ev.dataTransfer?.types?.includes(EL)
   let ext: { list: string; index: number; side: boolean } | null = null
-  const extClear = () => { ext = null; drop.style.display = 'none'; clearMarks() }
+  let extZ: { bp: string; zi: number } | null = null; let zEl: HTMLElement | null = null
+  const zClear = () => { extZ = null; if (zEl) { zEl.style.outline = ''; zEl.style.outlineOffset = ''; zEl = null } }
+  const extClear = () => { ext = null; zClear(); drop.style.display = 'none'; clearMarks() }
   doc.addEventListener('dragover', ev => {
     if (!esExt(ev)) return
     ev.preventDefault(); if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'copy'
@@ -818,7 +821,21 @@ export function attach(doc: Document, h: Host) {
     const ad = tgt?.closest('.rs-add') as HTMLElement | null
     if (ad?.dataset.addto) { ad.classList.add('rs-tabdrop'); ext = { list: ad.dataset.addto, index: (getAt(h.get(), ad.dataset.addto) || []).length, side: false }; return }
     const el = tgt?.closest('.rs-b') as HTMLElement | null; if (!el) return
-    const to = el.getAttribute('data-bp')!; const r = rectOf(el); if (!r) return
+    const to = el.getAttribute('data-bp')!
+    // sobre una lámina «Diseño»: se suelta DENTRO de la zona que está debajo del cursor
+    const fi = el.querySelector('iframe.efr-if') as HTMLIFrameElement | null, bd = getAt(h.get(), to)
+    if (fi && bd?.type === 'slides' && bd.solo && bd.slides?.[0]?.type === 'diseno' && !lockedAt(h.get(), to)) {
+      const fr = fi.getBoundingClientRect()
+      if (ev.clientX >= fr.left && ev.clientX <= fr.right && ev.clientY >= fr.top && ev.clientY <= fr.bottom) {
+        const sc = fr.width / (fi.clientWidth || fr.width)
+        const zd = (fi.contentDocument?.elementFromPoint((ev.clientX - fr.left) / sc, (ev.clientY - fr.top) / sc) as HTMLElement | null)?.closest('.dz') as HTMLElement | null
+        if (zd && zd.dataset.z !== undefined) {
+          zEl = zd; zd.style.outline = '4px solid #E8711A'; zd.style.outlineOffset = '-4px'
+          extZ = { bp: to, zi: Number(zd.dataset.z) }; hint('Soltar dentro de esta zona'); return
+        }
+      }
+    }
+    const r = rectOf(el); if (!r) return
     const { list, i } = parentOf(to)
     if (lockedAt(h.get(), list)) return
     const fx = (ev.clientX + win.scrollX - r.l) / r.w, fy = (ev.clientY + win.scrollY - r.t) / r.h
@@ -836,7 +853,8 @@ export function attach(doc: Document, h: Host) {
   doc.addEventListener('drop', ev => {
     if (!esExt(ev)) return
     ev.preventDefault(); ev.stopPropagation()
-    const t = ev.dataTransfer?.getData(EL) || ''; const at = ext; extClear()
+    const t = ev.dataTransfer?.getData(EL) || ''; const at = ext; const az = extZ; extClear()
+    if (t && az) { h.dropZona?.(az.bp, az.zi, t); return }
     if (t) h.dropNew?.(at?.list || '', at?.index ?? 0, t, !!at?.side)
   }, true)
   const sinIds = (o: Json): Json => Array.isArray(o) ? o.map(sinIds) : (o && typeof o === 'object') ? Object.fromEntries(Object.entries(o).filter(([k]) => !(k === 'id' && 'type' in o)).map(([k, v]) => [k, sinIds(v)])) : o

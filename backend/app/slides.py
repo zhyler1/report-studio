@@ -867,7 +867,7 @@ def _zona(z, i: int, ed, ip: str) -> str:
         nx = len(z.extras)
         cuerpo += ('<div class="dz-add ph-ts" title="Agregar otra cosa en esta misma zona"><small>＋ Agregar aquí:</small>'
                    + "".join(f'<button type="button" class="ph-t" data-set="{e(ip)}.extras.{nx}.tipo" data-val="{k}">{n}</button>' for k, n in _TIPOS_ZONA) + '</div>')
-    return f'<div class="dz dz-{z.tipo} f-{z.fondo}{" dz-multi" if z.extras else ""} a" style="grid-area:z{i + 1};--d:{.1 + i * .07:.2f}s">{cuerpo}</div>'
+    return f'<div class="dz dz-{z.tipo} f-{z.fondo}{" dz-multi" if z.extras else ""} a" data-z="{i}" style="grid-area:z{i + 1};--d:{.1 + i * .07:.2f}s">{cuerpo}</div>'
 
 
 def _diseno(b, s: SlDiseno, ed, p) -> str:

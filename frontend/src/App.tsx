@@ -453,7 +453,15 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
   const onLoad = () => {
     const doc = frame.current?.contentDocument; if (!doc) return
     doc.addEventListener('keydown', onKey)
-    const hostObj: Host = { toMosaico: (bp: string) => { const dd = dRef.current; if (!dd) return; const m = disenoAMosaico(getAt(dd, bp)); if (!m) { flash('Esta casilla no se puede convertir'); return } setD(setAt(dd, bp, m)); flash('Ahora es un mosaico: cada zona tiene «+ Agregar casilla» (Ctrl+Z deshace)') }, get: () => dRef.current, put: v => setD(v), newSection: () => seccionNueva(), newTab: (s: string, t?: string) => newTab(s, t), delNav, dropNew: (list, index, type, side) => { if (list) doInsert(list, index, type, side); else { const w = where(); if (w) doInsert(w.list, w.index, type) } }, select, sel: () => selRef.current, add: (list, index = 0) => setPicker({ list, index }), kinds, toast: flash, openOpts: () => openDrawer('casilla'), upload: async f => (await api.upload(f)).url }
+    const hostObj: Host = { toMosaico: (bp: string) => { const dd = dRef.current; if (!dd) return; const m = disenoAMosaico(getAt(dd, bp)); if (!m) { flash('Esta casilla no se puede convertir'); return } setD(setAt(dd, bp, m)); flash('Ahora es un mosaico: cada zona tiene «+ Agregar casilla» (Ctrl+Z deshace)') }, get: () => dRef.current, put: v => setD(v), newSection: () => seccionNueva(), newTab: (s: string, t?: string) => newTab(s, t), delNav, dropZona: (bp, zi, type) => {
+      const dd = dRef.current; if (!dd) return; const b = armar(type); if (!b) return
+      const m = disenoAMosaico(getAt(dd, bp)); if (!m) { flash('Esa lámina no se puede abrir para agregar cosas'); return }
+      const gp = m.type === 'group' ? bp + '.blocks.' + (m.blocks.length - 1) : bp   // el mosaico (con su título arriba si la pieza lo tenía)
+      const g = m.type === 'group' ? m.blocks[m.blocks.length - 1] : m
+      if (!g.columns[zi]) { flash('Esa zona no existe'); return }
+      const lp = gp + '.columns.' + zi, k = g.columns[zi].length
+      setD(listOps.insert(setAt(dd, bp, m), lp, k, b)); select(lp + '.' + k); flash('Agregado en esa zona (la lámina ahora es un mosaico: cada cosa se mueve y se edita sola · Ctrl+Z deshace)')
+    }, dropNew: (list, index, type, side) => { if (list) doInsert(list, index, type, side); else { const w = where(); if (w) doInsert(w.list, w.index, type) } }, select, sel: () => selRef.current, add: (list, index = 0) => setPicker({ list, index }), kinds, toast: flash, openOpts: () => openDrawer('casilla'), upload: async f => (await api.upload(f)).url }
     attach(doc, hostObj); attachLienzo(doc, hostObj)
     const g = goAfter.current   // sección recién creada: ir a ella en cuanto la vista previa ya la tenga
     if (g) setTimeout(() => {
@@ -538,18 +546,24 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
     return () => clearTimeout(t)
   }, [d])
 
-  const doInsert = (list: string, index: number, type: string, side?: boolean) => {
-    const dd = dRef.current; if (!dd) return
+  /** Arma la casilla nueva de un elemento arrastrado (con sus datos de ejemplo); null si no se puede. */
+  const armar = (type: string): Json | null => {
+    const dd = dRef.current; if (!dd) return null
     const kindG = type.startsWith('chart:') ? type.slice(6) : ''   // gráfico elegido en la galería: viene con datos de ejemplo de ese tipo
     const el = type.startsWith('el:') ? elemDe(type.slice(3)) : undefined   // casilla del catálogo, con sus datos de ejemplo
-    const def = blockTypes().find(x => x.type === (kindG ? 'chart' : el ? el.block.type : type))?.def; if (!def) return
+    const def = blockTypes().find(x => x.type === (kindG ? 'chart' : el ? el.block.type : type))?.def; if (!def) return null
     const b: Json = kindG ? { ...blank(def), ...strip(demoDe(kindG)) } : el ? { ...blank(def), ...strip(JSON.parse(JSON.stringify(el.block))) } : { ...blank(def), ...(STARTERS[type] || {}) }
     if (b.type === 'activities') { const ids = new Set<string>(); const rec = (o: any) => { if (Array.isArray(o)) o.forEach(rec); else if (o && typeof o === 'object') { if (o.type === 'activities' && o.id) ids.add(o.id); Object.values(o).forEach(rec) } }; rec(dd.sections); let n = 'actividades', k = 2; while (ids.has(n)) n = 'actividades-' + k++; b.id = n }   // las de presupuesto y calendario leen de una casilla de actividades por su id
     if (b.type === 'budget' || b.type === 'calendar') {
       let src = ''; const rec = (o: any) => { if (src) return; if (Array.isArray(o)) o.forEach(rec); else if (o && typeof o === 'object') { if (o.type === 'activities' && o.id) { src = o.id; return } Object.values(o).forEach(rec) } }; rec(dd.sections)
-      if (!src) { flash('Primero agrega una casilla de «Actividades y medidas»: el presupuesto y el calendario leen de ella'); return }
+      if (!src) { flash('Primero agrega una casilla de «Actividades y medidas»: el presupuesto y el calendario leen de ella'); return null }
       b.source = src
     }
+    return b
+  }
+  const doInsert = (list: string, index: number, type: string, side?: boolean) => {
+    const dd = dRef.current; if (!dd) return
+    const b = armar(type); if (!b) return
     let nd = dd
     if (side) { b.span = '1/2'; const sp = selRef.current; if (sp && getAt(nd, sp)?.span === 'full') nd = setAt(nd, sp + '.span', '1/2') }
     setD(listOps.insert(nd, list, index, b))
