@@ -383,3 +383,15 @@ def test_nodos_linea_color_y_icono_suelto():
     b = SlidesBlock.model_validate({"type": "slides", "tema": "tricolor", "solo": True, "slides": [{"type": "canales", "items": [{"nombre": "Uno", "linea": "ninguna"}, {"nombre": "Dos", "color": "red"}, {"nombre": "Tres", "color_propio": "#aa22cc"}]}]})
     s = render_slides(b, "", edit=False, titulo="x")
     assert s.count("hn-ln") >= 2 and "#aa22cc" in s
+
+
+def test_zona_libre_apila_varias_cosas():
+    from app.schema import SlidesBlock
+    from app.slides import render_slides
+    z = {"tipo": "texto", "fondo": "azul", "titulo": "Hola", "texto": "uno",
+         "extras": [{"tipo": "cifra", "fondo": "amarillo", "valor": 42, "sufijo": "%"}, {"tipo": "lista", "items": ["a", "b"]}]}
+    b = SlidesBlock.model_validate({"type": "slides", "tema": "tricolor", "slides": [{"type": "diseno", "nombre": "t", "disposicion": "dos-columnas", "zonas": [z, {"tipo": "texto", "titulo": "b"}]}]})
+    h = render_slides(b, None)
+    assert h.count("dz-x") >= 2 and "42" in h and "extras" not in h.split("<style")[0][:0]
+    assert "extras.2.tipo" in render_slides(b, None, edit=True)   # en el editor siempre se puede agregar otra cosa
+    assert "extras.2.tipo" not in h                                # lo publicado no lleva botones

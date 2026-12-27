@@ -439,3 +439,21 @@
 .efr2 .pb .pt b{font:800 1.9cqw/1 var(--disp,var(--sans,system-ui));color:var(--k-ink);white-space:nowrap}
 .efr2 .s.on .pb .kb u{animation:efrWide 1s .3s cubic-bezier(.2,.8,.2,1) both}
 .efr2 .med .kt{margin-top:1.2cqw}
+/* zonas libres: cosas apiladas dentro de una misma zona, cada una con su tipo y su color */
+.efr2 .dz .dz-x{display:flex;flex-direction:column;gap:.7cqw;min-width:0;border-radius:.5cqw;padding:1cqw 1.2cqw;background:var(--bg);color:var(--fg)}
+.efr2 .dz .dz-x.f-plano{background:none;padding:0}
+.efr2 .dz .dz-x.f-tarjeta{--bg:var(--k-card);--fg:var(--k-ink);--mu:var(--k-mut);border:1px solid var(--k-line)}
+.efr2 .dz .dz-x.f-azul{--bg:#003893;--fg:#fff;--mu:#DCE6FA}
+.efr2 .dz .dz-x.f-amarillo{--bg:#FCD116;--fg:#0C1633;--mu:#33405F}
+.efr2 .dz .dz-x.f-rojo{--bg:#CE1126;--fg:#fff;--mu:#FBDDE1}
+.efr2 .dz .dz-x.f-tinta{--bg:#0C1633;--fg:#fff;--mu:#C9D3EA}
+.efr2 .dz .dz-x.dz-cifra{align-items:flex-start}
+.efr2 .dz .dz-add{display:none;margin-top:.6cqw}
+.efr2 .dz:hover .dz-add{display:flex}
+.efr2 .dz .dz-add small{flex:none;font:700 1cqw var(--sans,system-ui);color:var(--mu);align-self:center}
+/* zona con varias cosas: letra y cifras más compactas para que quepan; si aun así no caben, la zona se desplaza */
+.efr2 .dz.dz-multi{justify-content:flex-start;gap:.5cqw;overflow:auto;padding:1.2cqw 1.4cqw}
+.efr2 .dz-multi h4{font-size:1.5cqw}
+.efr2 .dz-multi p,.efr2 .dz-multi li{font-size:1.1cqw}
+.efr2 .dz-multi .dz-n{font-size:3.4cqw}
+.efr2 .dz-multi .dz-x{padding:.6cqw .9cqw;gap:.4cqw}

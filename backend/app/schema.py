@@ -1037,6 +1037,7 @@ class SlZona(Base):
     luces: list[SlSemaforo] = []     # semaforo: una tarjeta por riesgo (la luz cambia al tocarla)
     unidad: str = ""                 # barras y gráfico
     imagen: str = ""                 # imagen: enlace o «@palacio:clave»
+    extras: list["SlZona"] = []       # más cosas apiladas en la MISMA zona, debajo de la principal: cada una con su tipo, su texto y su color de fondo
 
 
 class SlDiseno(Base):

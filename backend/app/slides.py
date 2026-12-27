@@ -793,11 +793,11 @@ def _ph(path: str, tag: str, txt: str) -> str:
     return f'<{tag} class="ph" data-sp="{e(path)}" data-raw="">{e(txt)}</{tag}>'
 
 
-def _zona(z, i: int, ed, ip: str) -> str:
+def _zona_cuerpo(z, ed, ip: str, extra: bool = False) -> str:
     t = z.tipo
     h = f'<h4{_sp(ed, ip + ".titulo", z.titulo)}>{mk(z.titulo)}</h4>' if z.titulo else ""
     pr = f'<p{_sp(ed, ip + ".texto", z.texto)}>{mk(z.texto)}</p>' if z.texto else ""
-    vacia = bool(ed) and _vacia(z)
+    vacia = bool(ed) and _vacia(z) and not (extra is False and z.extras)
     if vacia:   # zona sin contenido: cuadros para escribir y botones para elegir qué lleva
         if t != "cita":
             h = _ph(ip + ".titulo", "h4", "Escribe el título")
@@ -841,7 +841,19 @@ def _zona(z, i: int, ed, ip: str) -> str:
         chips = "".join(f'<button type="button" class="ph-t{" on" if k == t else ""}" data-set="{e(ip)}.tipo" data-val="{k}">{n}</button>' for k, n in _TIPOS_ZONA)
         chips += '<button type="button" class="ph-t ph-m" data-mos="1" title="Convierte la pieza en un mosaico: en cada zona puedes agregar cualquier casilla">＋ Otra casilla…</button>'
         cuerpo += f'<div class="ph-ts" title="Qué lleva esta zona">{chips}</div>'
-    return f'<div class="dz dz-{t} f-{z.fondo} a" style="grid-area:z{i + 1};--d:{.1 + i * .07:.2f}s">{cuerpo}</div>'
+    return cuerpo
+
+
+def _zona(z, i: int, ed, ip: str) -> str:
+    cuerpo = _zona_cuerpo(z, ed, ip)
+    # «extras»: más cosas apiladas dentro de la misma zona (texto, luego imagen, luego cifra…), cada una con su tipo y su color de fondo
+    for k, x in enumerate(z.extras):
+        cuerpo += f'<div class="dz-x dz-{x.tipo} f-{x.fondo}">{_zona_cuerpo(x, ed, f"{ip}.extras.{k}", True)}</div>'
+    if ed and not (_vacia(z) and not z.extras):   # en el editor, siempre se puede apilar otra cosa más en esta zona (aparece al pasar el cursor)
+        nx = len(z.extras)
+        cuerpo += ('<div class="dz-add ph-ts" title="Agregar otra cosa en esta misma zona"><small>＋ Agregar aquí:</small>'
+                   + "".join(f'<button type="button" class="ph-t" data-set="{e(ip)}.extras.{nx}.tipo" data-val="{k}">{n}</button>' for k, n in _TIPOS_ZONA) + '</div>')
+    return f'<div class="dz dz-{z.tipo} f-{z.fondo}{" dz-multi" if z.extras else ""} a" style="grid-area:z{i + 1};--d:{.1 + i * .07:.2f}s">{cuerpo}</div>'
 
 
 def _diseno(b, s: SlDiseno, ed, p) -> str:
