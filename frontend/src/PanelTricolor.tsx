@@ -42,7 +42,7 @@ function textoDe(bl: Json[]): string {
   const out: string[] = []
   const walk = (x: any, k = ''): void => {
     if (x == null) return
-    if (typeof x === 'string') { const t = (x as string).trim(); if (t && CLAVES_TXT.has(k) && !t.startsWith('data:') && !/^https?:/.test(t) && t.length < 600) out.push(t); return }
+    if (typeof x === 'string') { const t = (x as string).trim(); if (t && !/^(Escribe aquí|El mensaje que quieres)/.test(t) && CLAVES_TXT.has(k) && !t.startsWith('data:') && !/^https?:/.test(t) && t.length < 600) out.push(t); return }
     if (Array.isArray(x)) { x.forEach(v => (typeof v === 'string' && k === 'items') ? out.push('- ' + v) : walk(v, k)); return }
     if (typeof x === 'object') {
       if (typeof x.value === 'number' && x.label) { out.push(`${x.label}: ${x.prefix || ''}${x.value}${x.suffix || ''}`); return }
@@ -62,13 +62,16 @@ function Propuestas({ d, setD, flash }: { d: Json; setD: (d: Json) => void; flas
   const poner = (i: number, lista = props, v = destV, viejo = run, nuevo = run) => {   // solo se quitan las casillas de ESTA tanda de propuestas: lo demás de la sección no se toca
     const nd: Json = JSON.parse(JSON.stringify(d)); const bl = listaDe(nd, v); if (!bl) { flash('Esa sección ya no existe'); return }
     for (let k = bl.length - 1; k >= 0; k--) if (viejo && String(bl[k].id || '').startsWith(PFX + viejo + '-')) bl.splice(k, 1)
-    if (i >= 0 && lista[i]) lista[i].bloques.forEach((b: Json, k: number) => bl.push({ ...JSON.parse(JSON.stringify(b)), id: PFX + nuevo + '-' + k }))
+    if (i >= 0 && lista[i]) {   // el resumen va ARRIBA de la sección; el detalle que ya había queda debajo. Los bloques de plantilla vacíos («Escribe aquí») se ocultan, no se borran
+      bl.forEach((b: Json) => { if (!String(b.id || '').startsWith(PFX) && /Escribe aquí|\[Indicador \d|El mensaje que quieres/.test(JSON.stringify(b))) b.hidden = true })
+      bl.unshift(...lista[i].bloques.map((b: Json, k: number) => ({ ...JSON.parse(JSON.stringify(b)), id: PFX + nuevo + '-' + k })))
+    }
     setD(nd); setSel(i)
   }
-  const generar = async () => {
+  const generar = async (texto = txt) => {
     setBusy(true); setErr('')
     try {
-      const r = await api.aiProponer(txt, dest.find(x => x.v === destV)?.n.split(' › ').pop() || '', n)
+      const r = await api.aiProponer(texto, dest.find(x => x.v === destV)?.n.split(' › ').pop() || '', n)
       if (!r.propuestas.length) { setErr(r.issues.join(' ') || 'La IA no propuso nada.'); return }
       const nr = Date.now().toString(36); poner(0, r.propuestas, destV, run, nr); setRun(nr); setProps(r.propuestas); flash(r.propuestas.length + ' propuestas listas · cámbialas con el desplegable')
       if (r.issues.length) setErr(r.issues.join(' '))
@@ -81,11 +84,12 @@ function Propuestas({ d, setD, flash }: { d: Json; setD: (d: Json) => void; flas
     <textarea value={txt} onChange={e => setTxt(e.target.value)} rows={5} placeholder="Pega aquí lo que quieras mostrar: cifras, logros, riesgos, compromisos…" style={{ width: '100%', marginTop: 6 }} />
     <label style={{ marginTop: 6 }}>Dónde se pone</label>
     <select value={destV} onChange={e => setDv(e.target.value)} disabled={hay} style={{ width: '100%' }}>{dest.map(x => <option key={x.v} value={x.v}>{x.n}</option>)}</select>
+    <button className="primary" style={{ marginTop: 6, width: '100%' }} disabled={busy || hay || !destV} title="La IA lee todo lo que ya hay en esa sección y arma un resumen arriba, sin borrar nada" onClick={() => { const t = textoDe(listaDe(d, destV) || []); if (!t.trim()) { flash('Esa sección no tiene texto para usar'); return } setTxt(t.slice(0, 12000)); generar(t.slice(0, 12000)) }}>{busy ? 'Organizando…' : 'Proponer resumen con lo que ya hay en la sección'}</button>
     <button style={{ marginTop: 6, width: '100%' }} disabled={hay || !destV} title="Copia en el cuadro el texto de lo que ya tiene esa sección, sin borrar nada" onClick={() => { const t = textoDe(listaDe(d, destV) || []); if (!t.trim()) { flash('Esa sección no tiene texto para usar'); return } setTxt(t.slice(0, 12000)) }}>Usar el contenido de esta sección</button>
     <div style={{ display: 'flex', gap: 6, marginTop: 6, alignItems: 'center' }}>
       <select value={n} style={{ width: '100%' }} onChange={e => setN(+e.target.value)} disabled={busy}>{[2, 3, 4].map(k => <option key={k} value={k}>{k} propuestas</option>)}</select>
     </div>
-    <button className="primary" style={{ marginTop: 6, width: '100%' }} disabled={busy || !txt.trim() || !destV} onClick={generar}>{busy ? 'Organizando…' : hay ? 'Generar otras propuestas' : 'Proponer organización'}</button>
+    <button className="primary" style={{ marginTop: 6, width: '100%' }} disabled={busy || !txt.trim() || !destV} onClick={() => generar()}>{busy ? 'Organizando…' : hay ? 'Generar otras propuestas' : 'Proponer organización'}</button>
     {err && <small style={{ color: '#b3261e' }}>{err}</small>}
     {hay && <div style={{ marginTop: 8 }}>
       <label style={{ fontWeight: 600 }}>Propuesta en la página</label>

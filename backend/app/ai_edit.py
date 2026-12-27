@@ -274,6 +274,15 @@ Reglas:
 - Usa SOLO datos del texto. No inventes cifras, nombres, fechas ni porcentajes. Lo que no esté en el texto no se escribe. Si un dato numérico no está, usa otro tipo de zona.
 - «cifra» lleva «valor» (número) y «sufijo» (%, días, etc.) solo si el texto los trae; «lista» y «pasos» llevan «items»; «tarjeta» y «texto» llevan «texto»; «barras» lleva «puntos» [{"label":"...","valor":n}] solo con números del texto.
 - Textos cortos: títulos de máximo 8 palabras, zonas de máximo 25 palabras. Cada propuesta cubre toda la información importante del texto.
+- Trabaja como un analista de comunicación que prepara el resumen ejecutivo de un área para una reunión de seguimiento: primero lee todo, luego decide qué es lo más importante y lo pone arriba.
+  1) Lo urgente primero: alertas, riesgos, vencimientos y lo que está pendiente de una decisión o de respuesta de otra entidad van en tarjetas con fondo «rojo» (o «amarillo» si es una advertencia menor).
+  2) Las cifras clave (porcentajes, conteos, valores en pesos) van en zonas «cifra» con una etiqueta clara; los valores en pesos van como número completo, sin abreviar. Un dato que viene con su contexto (corte, meta, de cuántos) lo lleva en «texto».
+  3) Los avances, logros y gestiones hechas van en «tarjeta» o «lista» con fondo «tarjeta» o «azul».
+  4) Los compromisos y próximos pasos con fecha o responsable van en «pasos» o «lista».
+  5) Lo que el texto dice que NO está definido (sin fecha, sin responsable, sin respuesta) se dice tal cual; no se rellena.
+  6) Una pieza resumen no repite todo el detalle: ese detalle queda en el informe debajo. Escoge entre 4 y 6 mensajes por pieza.
+  7) Datos de salud de personas (diagnósticos, casos con nombre o cargo) no se copian a las piezas: solo el conteo, si el texto lo da.
+  8) Ignora textos de plantilla vacía como «Escribe aquí», «Indicador 1» o «Mes 1».
 - Varía entre propuestas: por ejemplo una con una sola pieza resumen, otra con cifras destacadas y detalle, otra en varias piezas por tema."""
 
 
