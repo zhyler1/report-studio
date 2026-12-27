@@ -119,7 +119,7 @@ function DisposicionPicker({ value, zonas, set }: { value: string | null | undef
 export function Field({ k, schema, value, set, parent }: { k: string; schema: S; value: any; set: (v: any) => void; parent?: any }) {
   const { s, nullable } = norm(schema)
   if (s?.const !== undefined) return null
-  const name = k === 'source' && parent && 'target' in parent ? 'Origen' : k === 'target' && parent && 'source' in parent && 'value' in parent ? 'Destino' : label(k)
+  const name = k === 'tipo' && parent && 'fondo' in parent && 'sufijo' in parent ? 'Qué muestra esta casilla' : k === 'source' && parent && 'target' in parent ? 'Origen' : k === 'target' && parent && 'source' in parent && 'value' in parent ? 'Destino' : label(k)
   if (nullable && s.type === 'boolean') return <label style={{ display: 'flex', gap: 6, alignItems: 'center', textTransform: 'none' }}><input type="checkbox" style={{ width: 'auto' }} checked={!!value} onChange={e => set(e.target.checked ? true : null)} /> {name}</label>
   if (nullable) {
     const on = value !== null && value !== undefined
