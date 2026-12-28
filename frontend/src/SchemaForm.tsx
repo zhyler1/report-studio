@@ -138,6 +138,10 @@ function Inner({ k, s, value, set, parent }: { k: string; s: S; value: any; set:
   if (s.type === 'string') return (k === 'image' || k === 'palace_url') ? <FotoPalacio v={value} set={set} /> : (k === 'src' || k === 'poster') ? <Media v={value} set={set} /> : <Text k={k} v={value} set={set} />
   if (s.type === 'integer' || s.type === 'number') return <input type="number" step={s.type === 'integer' ? 1 : 'any'} value={value ?? 0} onChange={e => set(e.target.value === '' ? 0 : Number(e.target.value))} />
   if (s.type === 'array') return <ArrayField k={k} s={s} value={value ?? []} set={set} parent={parent} />
+  if (k === 'bloque' && value?.type) {   // pieza del informe metida en una zona (podio, gráfico…): se edita con su propio formulario
+    const d = Object.values(Defs.current).find((x: any) => x?.properties?.type?.const === value.type) as S | undefined
+    if (d) return <ObjectField s={d} value={value} set={set} bare />
+  }
   if (s.type === 'object') return <ObjectField s={s} value={value ?? {}} set={set} />
   return null
 }

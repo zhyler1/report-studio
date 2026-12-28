@@ -785,12 +785,30 @@ _TIPOS_ZONA = [("texto", "Texto"), ("cifra", "Cifra"), ("lista", "Lista"), ("tar
 
 
 def _vacia(z) -> bool:
-    return not (z.titulo or z.texto or z.items or z.puntos or z.luces or z.valor or z.imagen or z.video)
+    return not (z.titulo or z.texto or z.items or z.puntos or z.luces or z.valor or z.imagen or z.video or z.bloque)
 
 
 def _ph(path: str, tag: str, txt: str) -> str:
     """Cuadro para escribir en una zona vacía (solo en el editor; lo publicado no lo lleva)."""
     return f'<{tag} class="ph" data-sp="{e(path)}" data-raw="">{e(txt)}</{tag}>'
+
+
+_USA_BLOQUE = [False]   # la lámina que se está dibujando lleva piezas del informe (necesita sus estilos y su motor de gráficos)
+
+
+def _bloque_html(z) -> str:
+    """Pieza del informe (podio, gráfico, infografía, cifras…) dibujada dentro de una zona, con el mismo dibujo que en el informe."""
+    from pydantic import TypeAdapter
+    from .render import Ctx, render_block
+    from .schema import Block, Meta, Report
+    try:
+        b = TypeAdapter(Block).validate_python(z.bloque)
+        ctx = Ctx(Report.model_construct(meta=Meta(title="", subtitle="", org=""), sections=[], alerts=[]))
+        out = render_block(b, ctx, "")
+    except Exception as ex:   # una pieza mal armada no tumba la lámina
+        return f'<p class="dz-err">No se pudo dibujar esta casilla ({e(str(ex)[:80])})</p>'
+    _USA_BLOQUE[0] = True
+    return f'<div class="dz-blk">{out}</div>'
 
 
 def _zona_cuerpo(z, ed, ip: str, extra: bool = False) -> str:
@@ -819,6 +837,8 @@ def _zona_cuerpo(z, ed, ip: str, extra: bool = False) -> str:
         img = f'<img src="{e(src)}" alt="{e(z.titulo)}" loading="lazy" onerror="this.style.display=\'none\'">' if src else ""
         cap = (f'<figcaption>{h}{pr}</figcaption>' if (z.titulo or z.texto) else "")
         cuerpo = f'<div class="dz-img">{img}<span class="dz-ph" aria-hidden="true">{_ico("image")}</span></div>{cap}'
+    elif t == "bloque":
+        cuerpo = _bloque_html(z)
     elif t == "video":
         from .render import video_embed
         from .schema import Media
@@ -937,6 +957,7 @@ SOLO_CSS = (".efr2>.nv,.efr2 .ds{display:none!important}html,body{margin:0!impor
 
 
 def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Presentación") -> str:
+    _USA_BLOQUE[0] = False
     secs, lb = "", ""
     for i, s in enumerate(b.slides):
         p = f"slides.{i}"
@@ -1000,8 +1021,13 @@ def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Prese
         css = _fuentes_tricolor(b.estilo) + css + (TPL / "slides_tricolor.css").read_text(encoding="utf-8") + (TPL / "slides_estilos.css").read_text(encoding="utf-8")
     if b.solo:
         css += SOLO_CSS
+    if _USA_BLOQUE[0]:
+        css += ".dz-blk{--blue:#0B3A96;--navy:#12306b;--yellow:#FCD116;--red:#C8102E;--org:#E8730C;--green2:#2E7D32;--muted:#5b6b86;--text:#17233c;width:100%;min-height:0;flex:1;display:flex;flex-direction:column;justify-content:center}.dz-blk>*{margin:0!important}.dz-err{color:#C8102E;font-size:12px}"
+        css += (TPL / "charts.css").read_text(encoding="utf-8") + (TPL / "infografia.css").read_text(encoding="utf-8")
     js = (TPL / "slides.js").read_text(encoding="utf-8")
     js += (TPL / "slides_vivo.js").read_text(encoding="utf-8")
+    if _USA_BLOQUE[0]:
+        js += (TPL / "charts.js").read_text(encoding="utf-8")
     msg = (TPL / "slides_msg.js").read_text(encoding="utf-8")
     if edit:
         css += (TPL / "slides_edit.css").read_text(encoding="utf-8")

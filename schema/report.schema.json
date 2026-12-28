@@ -17698,7 +17698,8 @@
       "barras",
       "pasos",
       "grafico",
-      "semaforo"
+      "semaforo",
+      "bloque"
      ],
      "title": "Tipo",
      "type": "string"
@@ -17798,6 +17799,12 @@
      "default": "",
      "title": "Video",
      "type": "string"
+    },
+    "bloque": {
+     "additionalProperties": true,
+     "default": {},
+     "title": "Bloque",
+     "type": "object"
     },
     "extras": {
      "default": [],

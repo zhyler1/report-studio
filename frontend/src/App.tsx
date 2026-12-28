@@ -455,12 +455,24 @@ export default function App({ esAdmin = true }: { servidorPersonal?: boolean; es
     doc.addEventListener('keydown', onKey)
     const hostObj: Host = { toMosaico: (bp: string) => { const dd = dRef.current; if (!dd) return; const m = disenoAMosaico(getAt(dd, bp)); if (!m) { flash('Esta casilla no se puede convertir'); return } setD(setAt(dd, bp, m)); flash('Ahora es un mosaico: cada zona tiene «+ Agregar casilla» (Ctrl+Z deshace)') }, get: () => dRef.current, put: v => setD(v), newSection: () => seccionNueva(), newTab: (s: string, t?: string) => newTab(s, t), delNav, dropZona: (bp, zi, type) => {
       const dd = dRef.current; if (!dd) return; const b = armar(type); if (!b) return
-      const m = disenoAMosaico(getAt(dd, bp)); if (!m) { flash('Esa lámina no se puede abrir para agregar cosas'); return }
-      const gp = m.type === 'group' ? bp + '.blocks.' + (m.blocks.length - 1) : bp   // el mosaico (con su título arriba si la pieza lo tenía)
+      const sl = getAt(dd, bp)
+      if (sl?.type === 'slides' && sl.slides?.[0]?.type === 'diseno' && sl.slides[0].zonas?.[zi]) {   // lámina Diseño: la pieza entra en ESA zona y las demás quedan como están
+        const { id: _i, ...pieza } = b as Json
+        const zp = bp + '.slides.0.zonas.' + zi, z = sl.slides[0].zonas[zi]
+        const vacia = (x: Json) => !(x.titulo || x.texto || x.items?.length || x.puntos?.length || x.luces?.length || x.valor || x.imagen || x.video || x.bloque?.type)
+        const extras = (z.extras || []).filter((x: Json) => !vacia(x))
+        const nueva: Json = { tipo: 'bloque', fondo: z.fondo || 'tarjeta', bloque: pieza }
+        if (vacia(z) || z.tipo === 'bloque') setD(setAt(dd, zp, { ...z, ...nueva, extras }))
+        else setD(setAt(dd, zp + '.extras', [...extras, nueva]))
+        select(bp); flash('Listo: quedó en esa zona y lo demás de la lámina no cambió · Ctrl+Z deshace')
+        return
+      }
+      const m = disenoAMosaico(sl); if (!m) { flash('Esa lámina no se puede abrir para agregar cosas'); return }
+      const gp = m.type === 'group' ? bp + '.blocks.' + (m.blocks.length - 1) : bp
       const g = m.type === 'group' ? m.blocks[m.blocks.length - 1] : m
       if (!g.columns[zi]) { flash('Esa zona no existe'); return }
       const lp = gp + '.columns.' + zi, k = g.columns[zi].length
-      setD(listOps.insert(setAt(dd, bp, m), lp, k, b)); select(lp + '.' + k); flash('Agregado en esa zona (la lámina ahora es un mosaico: cada cosa se mueve y se edita sola · Ctrl+Z deshace)')
+      setD(listOps.insert(setAt(dd, bp, m), lp, k, b)); select(lp + '.' + k); flash('Agregado en esa zona (la lámina ahora es un mosaico · Ctrl+Z deshace)')
     }, dropNew: (list, index, type, side) => { if (list) doInsert(list, index, type, side); else { const w = where(); if (w) doInsert(w.list, w.index, type) } }, select, sel: () => selRef.current, add: (list, index = 0) => setPicker({ list, index }), kinds, toast: flash, openOpts: () => openDrawer('casilla'), upload: async f => (await api.upload(f)).url }
     attach(doc, hostObj); attachLienzo(doc, hostObj)
     const g = goAfter.current   // sección recién creada: ir a ella en cuanto la vista previa ya la tenga

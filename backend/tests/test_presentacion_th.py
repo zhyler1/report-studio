@@ -395,3 +395,17 @@ def test_zona_libre_apila_varias_cosas():
     assert h.count("dz-x") >= 2 and "42" in h and "extras" not in h.split("<style")[0][:0]
     assert "extras.2.tipo" in render_slides(b, None, edit=True)   # en el editor siempre se puede agregar otra cosa
     assert "extras.2.tipo" not in h                                # lo publicado no lleva botones
+
+
+def test_zona_con_bloque_dibuja_el_podio_y_los_graficos_sin_tocar_las_demas():
+    from app.schema import SlidesBlock
+    from app.slides import render_slides
+    b = SlidesBlock.model_validate({"type": "slides", "tema": "tricolor", "solo": True, "slides": [{"type": "diseno", "disposicion": "seis-mosaico", "title": "t", "zonas": [
+        {"tipo": "texto", "titulo": "uno"},
+        {"tipo": "bloque", "bloque": {"type": "infografia", "kind": "podio", "items": [{"label": "A", "value": 3}, {"label": "B", "value": 2}, {"label": "C", "value": 1}]}},
+        {"tipo": "texto", "titulo": "dos", "extras": [{"tipo": "bloque", "bloque": {"type": "chart", "kind": "donut", "labels": ["x", "y"], "series": [{"name": "s", "values": [3, 4]}]}}]}]}]})
+    h = render_slides(b, lambda *a, **k: "")
+    assert "ig-podium" in h and "rs-chart" in h
+    # una pieza mal armada no tumba la lámina
+    b2 = SlidesBlock.model_validate({"type": "slides", "solo": True, "slides": [{"type": "diseno", "zonas": [{"tipo": "bloque", "bloque": {"type": "no-existe"}}]}]})
+    assert "No se pudo dibujar" in render_slides(b2, lambda *a, **k: "")
