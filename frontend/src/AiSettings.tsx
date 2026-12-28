@@ -5,6 +5,12 @@ type St = {
   engines: Record<string, string>; ready: Record<string, boolean>
   openai: { url: string; model: string; key_hint: string }; ollama: { url: string; model: string }
 }
+const MODELOS = [
+  { id: 'claude-haiku-5-5', n: 'Claude Haiku 5.5 · el más económico' },
+  { id: 'claude-sonnet-5-5', n: 'Claude Sonnet 5.5 · equilibrado (recomendado)' },
+  { id: 'claude-opus-5-5', n: 'Claude Opus 5.5 · más potente' },
+  { id: 'claude-fable-5-2', n: 'Claude Fable 5.2 · el más potente' },
+]
 const call = async (m: string, body?: unknown) => {
   const r = await fetch('/api/ai' + (m === 'POST' ? '/test' : ''), { method: m === 'POST' ? 'POST' : m, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || 'Error ' + r.status)
@@ -24,7 +30,7 @@ export default function AiSettings() {
   }).catch(e => setMsg(e.message))
   useEffect(() => { load() }, [])
   const run = async (f: () => Promise<unknown>, ok: string) => { setBusy(true); setMsg(''); try { await f(); setMsg(ok); setKey(''); setOKey(''); await load() } catch (e: any) { setMsg('⚠ ' + e.message) } finally { setBusy(false) } }
-  const guardar = () => call('PUT', { engine: eng, key, model, openai_url: oUrl, openai_key: oKey, openai_model: oModel, ollama_url: lUrl, ollama_model: lModel })
+  const guardar = () => call('PUT', { engine: eng, key, model: model.trim(), openai_url: oUrl, openai_key: oKey, openai_model: oModel, ollama_url: lUrl, ollama_model: lModel })
   const nombre = (e: string | null) => (e && st?.engines[e]) || 'Sin motor: lectura básica'
   return <div className="card">
     <p className="mut" style={{ marginTop: 0 }}>El motor de IA lee los documentos que cargues y atiende el chat de IA del editor. Puedes dejar varios listos y elegir cuál usar. Sin ninguno, la carga usa la lectura básica. Las claves se guardan solo en este computador y no se suben a GitHub. Con Claude y con los compatibles con OpenAI el contenido sale hacia ese servicio; con Ollama se queda en tu equipo.</p>
@@ -37,7 +43,13 @@ export default function AiSettings() {
     <details open={eng === 'anthropic' || (!eng && !st?.ready.openai && !st?.ready.ollama)} style={{ marginTop: 8 }}><summary><b>Claude (API de Anthropic)</b></summary>
       {st?.source === 'entorno' && <p className="mut">La clave viene de la variable de entorno del servidor; esa tiene prioridad sobre la que guardes aquí.</p>}
       <div className="fld"><label>Clave de la API de Anthropic</label><input type="password" autoComplete="off" value={key} onChange={e => setKey(e.target.value)} placeholder={st?.key_hint ? 'Ya hay una clave; pega otra solo para reemplazarla' : 'sk-ant-…'} /></div>
-      <div className="fld"><label>Modelo (opcional)</label><input value={model} onChange={e => setModel(e.target.value)} placeholder="claude-sonnet-5-5" /></div>
+      <div className="fld"><label>Modelo de Claude</label>
+        <select value={MODELOS.some(m => m.id === model) ? model : model ? '__otro' : 'claude-sonnet-5-5'} onChange={e => setModel(e.target.value === '__otro' ? ' ' : e.target.value)}>
+          {MODELOS.map(m => <option key={m.id} value={m.id}>{m.n}</option>)}
+          <option value="__otro">Otro (escribir el nombre)</option>
+        </select>
+        {!MODELOS.some(m => m.id === model) && model !== '' && <input style={{ marginTop: 6 }} value={model.trim()} onChange={e => setModel(e.target.value)} placeholder="nombre exacto del modelo" />}
+        <small className="mut">Del más económico al más potente. Con Haiku gastas menos créditos; Sonnet es el punto medio.</small></div>
     </details>
     <details open={eng === 'openai'} style={{ marginTop: 8 }}><summary><b>Compatible con OpenAI</b> <span className="mut">(OpenAI, Gemini, Groq, LM Studio…)</span></summary>
       <div className="fld"><label>Dirección base</label><input value={oUrl} onChange={e => setOUrl(e.target.value)} placeholder="https://api.openai.com/v1" /></div>
