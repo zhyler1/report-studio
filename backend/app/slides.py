@@ -1007,7 +1007,7 @@ def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Prese
         css += (TPL / "slides_edit.css").read_text(encoding="utf-8")
         msg += (TPL / "slides_edit.js").read_text(encoding="utf-8")
     doc = (f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>{css}</style></head>'
-           f'<body><div class="efr2 t-{b.tema}{vcls}">{_logo_arriba(b)}<div class="st">{secs}{lb}</div><div class="nv"><button type="button" class="b pv" aria-label="Anterior">‹</button>'
+           f'<body{" data-solo=1" if b.solo else ""}><div class="efr2 t-{b.tema}{vcls}">{_logo_arriba(b)}<div class="st">{secs}{lb}</div><div class="nv"><button type="button" class="b pv" aria-label="Anterior">‹</button>'
            f'<span class="c">1 / {max(n, 1)}</span><button type="button" class="b nx" aria-label="Siguiente">›</button></div><div class="ds">{dots}</div>'
            f'<script>{js}</script></div><script>{msg}</script></body></html>')
     alto = max(int(b.alto_min or 0), 420)
@@ -1015,7 +1015,7 @@ def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Prese
     mx = max([len(z.extras) for s_ in b.slides if isinstance(s_, SlDiseno) for z in s_.zonas] + [0])   # una zona con varias cosas necesita más alto: el marco crece
     ratio = f"16/{9 + 2.4 * mx:.1f}" if mx else "16/9"
     if b.solo:
-        return (f'<div class="rs-slides rs-solo" style="overflow:hidden;border-radius:12px"><iframe class="efr-if" title="{e(titulo)}" style="width:100%;max-width:100%;aspect-ratio:{ratio};height:auto;border:0;display:block;border-radius:12px;background:transparent;{pe}" '
+        return (f'<div class="rs-slides rs-solo" style="overflow:hidden;border-radius:12px"><iframe class="efr-if" title="{e(titulo)}" style="width:100%;max-width:100%;aspect-ratio:{ratio};height:auto;{f'min-height:{int(b.alto_min)}px;' if b.alto_min else ''}border:0;display:block;border-radius:12px;background:transparent;{pe}" '
                 f'srcdoc="{e(doc)}"></iframe></div>')
     return (f'<div class="rs-slides" style="overflow:hidden;border-radius:12px"><iframe class="efr-if" title="{e(titulo)}" style="width:100%;max-width:100%;height:calc(100vh - 165px);min-height:{alto}px;border:0;display:block;border-radius:12px;background:#fff;{pe}" '
             f'allowfullscreen srcdoc="{e(doc)}"></iframe></div>')

@@ -1546,4 +1546,7 @@ img.logo{height:60px;width:auto}
 </style>
 
 
+<script>/* láminas sueltas que piden más alto para que no se corte su contenido */
+window.addEventListener('message',function(e){var d=e.data;if(!d||!d.rsFit)return;var fs=document.querySelectorAll('iframe.efr-if');for(var i=0;i<fs.length;i++){if(fs[i].contentWindow===e.source){var f=fs[i];if(d.rsFit>f.offsetHeight){f.style.aspectRatio='auto';f.style.height=d.rsFit+'px'}}}});
+</script>
 </body></html>
