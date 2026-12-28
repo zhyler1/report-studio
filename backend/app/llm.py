@@ -108,13 +108,27 @@ def complete(system: str, user: str, max_tokens: int = 16000, images: list[dict]
     if e == "anthropic":
         contenido = ([{"type": "image", "source": {"type": "base64", "media_type": i.get("media_type") or "image/jpeg", "data": i["data"]}} for i in imgs]
                      + [{"type": "text", "text": user}]) if imgs else user
-        r = httpx.post(
-            "https://api.anthropic.com/v1/messages",
-            headers={"x-api-key": api_key()[0], "anthropic-version": "2023-06-01", "content-type": "application/json"},
-            json={"model": model_name(), "max_tokens": max_tokens, "system": system,
-                  "messages": [{"role": "user", "content": contenido}]},
-            timeout=600)
-        r.raise_for_status()
+        mt = max_tokens
+        for _ in range(4):
+            r = httpx.post(
+                "https://api.anthropic.com/v1/messages",
+                headers={"x-api-key": api_key()[0], "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                json={"model": model_name(), "max_tokens": mt, "system": system,
+                      "messages": [{"role": "user", "content": contenido}]},
+                timeout=600)
+            if r.status_code == 400 and "max_tokens" in r.text and mt > 2048:   # el modelo elegido admite menos salida: se baja al tope que indique o a la mitad
+                import re as _re
+                m = _re.search(r"(\d{4,6})\s*(?:output )?tokens", r.text) or _re.search(r"maximum[^0-9]{0,40}(\d{4,6})", r.text)
+                nx = int(m.group(1)) if m and int(m.group(1)) < mt else mt // 2
+                mt = max(2048, min(nx, mt - 1))
+                continue
+            break
+        if r.status_code >= 400:   # el mensaje real de Anthropic, no solo «400 Bad Request»
+            try:
+                det = (r.json().get("error") or {}).get("message") or r.text[:300]
+            except Exception:
+                det = r.text[:300]
+            raise RuntimeError(f"Anthropic respondió {r.status_code}: {det} (modelo: {model_name()})")
         j = r.json()
         if j.get("stop_reason") == "max_tokens":
             raise RuntimeError("La respuesta de la IA se cortó por ser muy larga: carga el documento por partes (por ejemplo, un tema a la vez).")
