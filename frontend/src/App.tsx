@@ -290,6 +290,20 @@ function InicioCards({ d, set, openDrawer, select }: { d: Json; set: (d: Json) =
         <details style={{ marginTop: 8 }} open={c.extra && !h.title ? true : undefined}><summary style={{ cursor: 'pointer', fontWeight: 700, color: '#2160b0' }}>✎ Editar a mano esta tarjeta</summary>
           {c.extra && <><label>Al hacer clic lleva a</label><select value={h.go || ''} onChange={ev => c.put({ ...h, go: ev.target.value })}><option value="">(a ningún lado)</option>{secs.map(x => <option key={x.id} value={x.id}>{x.label}</option>)}</select></>}
           <label>Título de la tarjeta</label><input value={h.title || ''} placeholder={c.label} onChange={e => c.put({ ...h, title: e.target.value })} />
+          {h.modal && (() => {
+            const bl: Json[] = h.modal.blocks || []
+            const hm: string = bl[0]?.html || ''
+            const m = hm.match(/<iframe[^>]*\ssrc="([^"]+)"/i)
+            const incrustada = /srcdoc=/i.test(hm)
+            const poner = (url: string) => {
+              const u = url.trim().replace(/"/g, '%22')
+              const html = u ? `<iframe class="efr-if" title="${(h.modal.modal_title || h.title || 'Presentación').replace(/"/g, '')}" src="${u}" style="width:100%;height:calc(100vh - 165px);min-height:420px;border:0;display:block;border-radius:12px;background:#fff" allowfullscreen></iframe>` : ''
+              c.put({ ...h, modal: { ...h.modal, blocks: [{ ...(bl[0] || { type: 'html' }), type: 'html', html }, ...bl.slice(1)] } })
+            }
+            return <><label>Presentación que abre el botón «{h.modal.label || 'Ver'}» (enlace)</label>
+              <input value={m ? m[1] : ''} placeholder="https://…/presentacion.html" onChange={e => poner(e.target.value)} />
+              <p className="mut" style={{ margin: '4px 0 0', fontSize: 12.5 }}>{incrustada ? 'Ahora el botón abre una presentación guardada dentro del informe. Si pegas un enlace, la reemplaza y se abre en la misma ventana. Ctrl+Z lo deshace.' : m ? 'Se abre dentro de la misma ventana, sin pestaña aparte.' : 'Pega aquí el enlace de la presentación; se abre dentro de la misma ventana.'}</p></>
+          })()}
           <label>Cifras</label>
           {stats.map((x, k) => { const up = (patch: Json) => c.put({ ...h, stats: stats.map((y, j) => (j === k ? { ...y, ...patch } : y)) })
             return <div key={k} className="card" style={{ padding: 8, margin: '4px 0' }}>
