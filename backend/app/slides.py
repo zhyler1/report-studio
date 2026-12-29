@@ -762,6 +762,7 @@ def _hitos(b, s: SlHitos, ed, p) -> str:
 
 # disposición → (columnas, filas, áreas por fila, cantidad de zonas, nombre, descripción). Las zonas se llaman z1, z2… y se llenan en ese orden.
 DISENOS = {
+    "una-columna": ("1fr", "1fr", ["z1"], 1, "Una columna", "Un solo bloque a todo el ancho"),
     "dos-columnas": ("1fr 1fr", "1fr", ["z1 z2"], 2, "Dos columnas", "Dos bloques iguales, lado a lado"),
     "tres-columnas": ("1fr 1fr 1fr", "1fr", ["z1 z2 z3"], 3, "Tres columnas", "Tres bloques iguales"),
     "cuatro-cuadros": ("1fr 1fr", "1fr 1fr", ["z1 z2", "z3 z4"], 4, "Cuatro cuadros", "Cuadrícula de 2 por 2"),

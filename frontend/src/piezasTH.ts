@@ -5,8 +5,9 @@ export const it = (label: string, valor: number, extra: Json = {}) => ({ label, 
 const pt3 = [it('Uno', 60), it('Dos', 30), it('Tres', 10)]
 
 
-/** Las 15 disposiciones del tema: deben coincidir con DISENOS de backend/app/slides.py (hay una prueba que lo vigila). */
+/** Las 16 disposiciones del tema: deben coincidir con DISENOS de backend/app/slides.py (hay una prueba que lo vigila). */
 export const DISENOS_TH: { k: string; n: string; d: string; cols: string; rows: string; areas: string[]; z: number }[] = [
+  { k: 'una-columna', n: 'Una columna', d: 'Un solo bloque a todo el ancho', cols: '1fr', rows: '1fr', areas: ['z1'], z: 1 },
   { k: 'dos-columnas', n: 'Dos columnas', d: 'Dos bloques iguales', cols: '1fr 1fr', rows: '1fr', areas: ['z1 z2'], z: 2 },
   { k: 'tres-columnas', n: 'Tres columnas', d: 'Tres bloques iguales', cols: '1fr 1fr 1fr', rows: '1fr', areas: ['z1 z2 z3'], z: 3 },
   { k: 'cuatro-cuadros', n: 'Cuatro cuadros', d: 'Cuadrícula de 2 por 2', cols: '1fr 1fr', rows: '1fr 1fr', areas: ['z1 z2', 'z3 z4'], z: 4 },
