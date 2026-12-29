@@ -264,7 +264,7 @@ def test_ia_conoce_antes_despues_y_hitos():
 def test_disenos_libres_15():
     from app.slides import DISENOS, render_slides
     from app.schema import SlidesBlock, SlDiseno
-    assert len(DISENOS) == 16
+    assert len(DISENOS) == 17
     Z = [{"tipo": t} for t in ("cifra", "lista", "tarjeta", "barras", "cita", "pasos")]
     for k, v in DISENOS.items():
         areas = " ".join(v[2])

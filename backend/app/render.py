@@ -730,7 +730,7 @@ def r_popup(b: PopupBlock, ctx: Ctx) -> str:
 
 
 def r_mosaico(b: Grid, ctx: Ctx) -> str:
-    """Grid con disposición: las 16 disposiciones del diseño Tricolor, cada zona con sus casillas y su «+ Agregar casilla»."""
+    """Grid con disposición: las 17 disposiciones del diseño Tricolor, cada zona con sus casillas y su «+ Agregar casilla»."""
     from .slides import DISENOS
     cols, rows, areas, n, _, _ = DISENOS[b.disposicion]
     zonas = [list(c) for c in b.columns]

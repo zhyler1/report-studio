@@ -5909,6 +5909,8 @@
      "anyOf": [
       {
        "enum": [
+        "una-columna",
+        "dos-filas",
         "dos-columnas",
         "tres-columnas",
         "cuatro-cuadros",
@@ -16563,7 +16565,7 @@
   },
   "SlDiseno": {
    "additionalProperties": false,
-   "description": "Diapositiva de diseño libre: eliges una de 15 disposiciones (dos columnas, mosaico, barra lateral…) y llenas sus zonas, en orden, con textos, cifras, listas, tarjetas, citas, imágenes, barras o pasos.",
+   "description": "Diapositiva de diseño libre: eliges una de 17 disposiciones (dos columnas, mosaico, barra lateral…) y llenas sus zonas, en orden, con textos, cifras, listas, tarjetas, citas, imágenes, barras o pasos.",
    "properties": {
     "type": {
      "const": "diseno",
@@ -16589,6 +16591,8 @@
     "disposicion": {
      "default": "dos-columnas",
      "enum": [
+      "una-columna",
+      "dos-filas",
       "dos-columnas",
       "tres-columnas",
       "cuatro-cuadros",

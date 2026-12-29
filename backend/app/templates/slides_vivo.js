@@ -10,6 +10,9 @@ function run(sec){[].forEach.call(sec.querySelectorAll('[data-to]'),function(el)
 var obs=new MutationObserver(function(ms){ms.forEach(function(m){var s=m.target;if(s.classList&&s.classList.contains('s')&&s.classList.contains('on')&&m.oldValue!==null&&(' '+m.oldValue+' ').indexOf(' on ')<0)run(s)})});
 [].forEach.call(root.querySelectorAll('.s'),function(s){obs.observe(s,{attributes:true,attributeFilter:['class'],attributeOldValue:true})});
 var cur=root.querySelector('.s.on');if(cur)run(cur);
+/* pieza suelta dentro de una página: si estaba oculta (otra pestaña, más abajo) la animación ya pasó; se repite cada vez que entra en pantalla */
+if(window.parent!==window&&'IntersectionObserver' in window){var vis=false;new IntersectionObserver(function(es){var on=es[es.length-1].isIntersecting;
+ if(on&&!vis){var c=root.querySelector('.s.on');if(c){c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}}vis=on},{threshold:.15}).observe(document.documentElement)}
 function sel(sec,i){[].forEach.call(sec.querySelectorAll('.al-row'),function(r){r.classList.toggle('on',r.getAttribute('data-i')===String(i))});
  [].forEach.call(sec.querySelectorAll('.al-d'),function(d){var on=d.getAttribute('data-i')===String(i);d.classList.remove('on');if(on){void d.offsetWidth;d.classList.add('on');[].forEach.call(d.querySelectorAll('[data-to]'),cnt)}})}
 root.addEventListener('click',function(e){var f=e.target.closest('.al-f button');

@@ -477,7 +477,7 @@ class MediaBlock(BlockBase):
     media: Media
 
 
-DISPOSICIONES = Literal["una-columna", "dos-columnas", "tres-columnas", "cuatro-cuadros", "destacado-izquierda", "destacado-derecha", "barra-lateral", "banda-superior", "banda-inferior",
+DISPOSICIONES = Literal["una-columna", "dos-filas", "dos-columnas", "tres-columnas", "cuatro-cuadros", "destacado-izquierda", "destacado-derecha", "barra-lateral", "banda-superior", "banda-inferior",
                         "cabecera-y-tres", "seis-mosaico", "mosaico-asimetrico", "centro-y-lados", "enfoque-y-franja", "esquinas", "escalera"]
 
 
@@ -1043,7 +1043,7 @@ class SlZona(Base):
 
 
 class SlDiseno(Base):
-    """Diapositiva de diseño libre: eliges una de 16 disposiciones (dos columnas, mosaico, barra lateral…) y llenas sus zonas, en orden, con textos, cifras, listas, tarjetas, citas, imágenes, barras o pasos."""
+    """Diapositiva de diseño libre: eliges una de 17 disposiciones (dos columnas, mosaico, barra lateral…) y llenas sus zonas, en orden, con textos, cifras, listas, tarjetas, citas, imágenes, barras o pasos."""
     type: Literal["diseno"] = "diseno"
     kicker: str = ""
     title: str = ""
