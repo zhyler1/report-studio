@@ -300,8 +300,19 @@ function InicioCards({ d, set, openDrawer, select }: { d: Json; set: (d: Json) =
               const html = u ? `<iframe class="efr-if" title="${(h.modal.modal_title || h.title || 'Presentación').replace(/"/g, '')}" src="${u}" style="width:100%;height:calc(100vh - 165px);min-height:420px;border:0;display:block;border-radius:12px;background:#fff" allowfullscreen></iframe>` : ''
               c.put({ ...h, modal: { ...h.modal, blocks: [{ ...(bl[0] || { type: 'html' }), type: 'html', html }, ...bl.slice(1)] } })
             }
+            // Archivo HTML de la presentación: se guarda DENTRO del informe (como srcdoc), igual que las presentaciones anteriores, y la ventana se abre a pantalla casi completa
+            const desdeArchivo = async (f?: File) => {
+              if (!f) return
+              const txt = await f.text()
+              const esc = txt.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+              const ttl = (h.modal.modal_title || h.title || 'Presentación').replace(/"/g, '')
+              const html = `<iframe class="efr-if" title="${ttl}" style="width:100%;height:calc(100vh - 165px);min-height:420px;border:0;display:block;border-radius:12px;background:#fff" allowfullscreen srcdoc="${esc}"></iframe><script>(function(){var s=document.currentScript,f=s.previousElementSibling;if(!f||s.getAttribute("data-done"))return;s.setAttribute("data-done","1");window.addEventListener("keydown",function(e){if(!f.offsetParent)return;if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();e.stopImmediatePropagation();try{f.contentWindow.postMessage({efr:e.key==="ArrowRight"?"next":"prev"},"*")}catch(x){}}},true)})();</` + `script>`
+              c.put({ ...h, modal: { ...h.modal, size: 'completa', blocks: [{ ...(bl[0] || { type: 'html' }), type: 'html', html }, ...bl.slice(1)] } })
+            }
             return <><label>Presentación que abre el botón «{h.modal.label || 'Ver'}» (enlace)</label>
               <input value={m ? m[1] : ''} placeholder="https://…/presentacion.html" onChange={e => poner(e.target.value)} />
+              <label style={{ marginTop: 6 }}>…o elige el archivo HTML de la presentación (queda guardado dentro del informe)</label>
+              <input type="file" accept=".html,.htm,text/html" onChange={e => { void desdeArchivo(e.target.files?.[0]); e.target.value = '' }} />
               <p className="mut" style={{ margin: '4px 0 0', fontSize: 12.5 }}>{incrustada ? 'Ahora el botón abre una presentación guardada dentro del informe. Si pegas un enlace, la reemplaza y se abre en la misma ventana. Ctrl+Z lo deshace.' : m ? 'Se abre dentro de la misma ventana, sin pestaña aparte.' : 'Pega aquí el enlace de la presentación; se abre dentro de la misma ventana.'}</p></>
           })()}
           <label>Cifras</label>
