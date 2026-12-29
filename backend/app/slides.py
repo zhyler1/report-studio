@@ -1083,6 +1083,8 @@ def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Prese
         css = _fuentes_tricolor(b.estilo) + css + (TPL / "slides_tricolor.css").read_text(encoding="utf-8") + (TPL / "slides_estilos.css").read_text(encoding="utf-8")
     if b.solo:
         css += SOLO_CSS
+        if b.ajustar:   # las filas miden lo que mide su contenido; el marco se ajusta a ese alto (slides_msg.js avisa al informe)
+            css += ".efr2 .dzg{grid-template-rows:auto!important;align-content:start!important;align-items:stretch}.efr2 .dzg>.dz{min-height:0}"
     if _USA_BLOQUE[0]:
         css += ".dz-blk{--blue:#0B3A96;--navy:#12306b;--yellow:#FCD116;--red:#C8102E;--org:#E8730C;--green2:#2E7D32;--muted:#5b6b86;--text:#17233c;width:100%;min-height:0;flex:1;display:flex;flex-direction:column;justify-content:center}.dz-blk>*{margin:0!important}.dz-err{color:#C8102E;font-size:12px}"
         css += (TPL / "charts.css").read_text(encoding="utf-8") + (TPL / "infografia.css").read_text(encoding="utf-8")
@@ -1095,7 +1097,7 @@ def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Prese
         css += (TPL / "slides_edit.css").read_text(encoding="utf-8")
         msg += (TPL / "slides_edit.js").read_text(encoding="utf-8")
     doc = (f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>{css}</style></head>'
-           f'<body{" data-solo=1" if b.solo else ""}><div class="efr2 t-{b.tema}{vcls}">{_logo_arriba(b)}<div class="st">{secs}{lb}</div><div class="nv"><button type="button" class="b pv" aria-label="Anterior">‹</button>'
+           f'<body{" data-solo=1" if b.solo else ""}{" data-ajustar=1" if b.solo and b.ajustar else ""}><div class="efr2 t-{b.tema}{vcls}">{_logo_arriba(b)}<div class="st">{secs}{lb}</div><div class="nv"><button type="button" class="b pv" aria-label="Anterior">‹</button>'
            f'<span class="c">1 / {max(n, 1)}</span><button type="button" class="b nx" aria-label="Siguiente">›</button></div><div class="ds">{dots}</div>'
            f'<script>{js}</script></div><script>{msg}</script></body></html>')
     alto = max(int(b.alto_min or 0), 420)
@@ -1103,7 +1105,7 @@ def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Prese
     mx = max([len(z.extras) for s_ in b.slides if isinstance(s_, SlDiseno) for z in s_.zonas] + [0])   # una zona con varias cosas necesita más alto: el marco crece
     ratio = f"16/{9 + 2.4 * mx:.1f}" if mx else "16/9"
     if b.solo:
-        return (f'<div class="rs-slides rs-solo" style="overflow:hidden;border-radius:12px"><iframe class="efr-if" title="{e(titulo)}" style="width:100%;max-width:100%;aspect-ratio:{ratio};height:auto;{f'min-height:{int(b.alto_min)}px;' if b.alto_min else ''}border:0;display:block;border-radius:12px;background:transparent;{pe}" '
+        return (f'<div class="rs-slides rs-solo" style="overflow:hidden;border-radius:12px"><iframe class="efr-if" title="{e(titulo)}" style="width:100%;max-width:100%;{f'aspect-ratio:auto;height:{int(b.alto)}px;' if b.alto else f'aspect-ratio:{ratio};height:auto;'}{f'min-height:{int(b.alto_min)}px;' if b.alto_min else ''}border:0;display:block;border-radius:12px;background:transparent;{pe}" '
                 f'srcdoc="{e(doc)}"></iframe></div>')
     return (f'<div class="rs-slides" style="overflow:hidden;border-radius:12px"><iframe class="efr-if" title="{e(titulo)}" style="width:100%;max-width:100%;height:calc(100vh - 165px);min-height:{alto}px;border:0;display:block;border-radius:12px;background:#fff;{pe}" '
             f'allowfullscreen srcdoc="{e(doc)}"></iframe></div>')

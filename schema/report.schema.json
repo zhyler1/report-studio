@@ -18367,6 +18367,25 @@
      "title": "Estilo",
      "type": "string"
     },
+    "alto": {
+     "anyOf": [
+      {
+       "maximum": 1600,
+       "minimum": 150,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Alto"
+    },
+    "ajustar": {
+     "default": false,
+     "title": "Ajustar",
+     "type": "boolean"
+    },
     "solo": {
      "default": false,
      "title": "Solo",

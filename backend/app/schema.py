@@ -1185,6 +1185,8 @@ class SlidesBlock(BlockBase):
     logo: str = ""                       # logo de la esquina (vacío = el de Presidencia)
     pie: str = "www.presidencia.gov.co"  # franja amarilla al pie
     estilo: Literal["papel", "noche", "amarillo", "azul", "suave", "moderno", "editorial", "afiche"] = "papel"  # solo con tema «tricolor»: papel (claro, letra ancha) · noche (tinta) · amarillo · azul (bandera) · suave (celeste, esquinas redondas) · moderno (blanco, fino) · editorial (serif) · afiche (bordes gruesos, sombra dura)
+    alto: Optional[int] = Field(None, ge=150, le=1600)          # pieza suelta: alto fijo del marco en px, en lugar de la proporción 16:9 (si el contenido no cabe, el marco crece solo hasta que quepa)
+    ajustar: bool = False                # pieza suelta: el alto se ajusta al contenido (las filas no se estiran para llenar un 16:9), para que las casillas con poca información no queden enormes
     solo: bool = False                   # una pieza suelta dentro de una página normal: sin flechas ni puntos, ocupa el ancho de su columna en proporción 16:9 (se usa con una sola diapositiva)
     tema: Literal["oscuro", "beige", "claro", "tricolor"] = "oscuro"  # tricolor = la landing de Comunicación Interna (papel claro, tinta, franja de la bandera, letra Anybody) · oscuro = azul noche (original) · beige = beige y azul claro · claro = blanco y azul hielo; ambos claros con texto azul marino
 

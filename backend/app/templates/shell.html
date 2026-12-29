@@ -1547,6 +1547,6 @@ img.logo{height:60px;width:auto}
 
 
 <script>/* láminas sueltas que piden más alto para que no se corte su contenido */
-window.addEventListener('message',function(e){var d=e.data;if(!d||!d.rsFit)return;var fs=document.querySelectorAll('iframe.efr-if');for(var i=0;i<fs.length;i++){if(fs[i].contentWindow===e.source){var f=fs[i];if(d.rsFit>f.offsetHeight){f.style.aspectRatio='auto';f.style.height=d.rsFit+'px'}}}});
+window.addEventListener('message',function(e){var d=e.data;if(d&&d.rsH){var gs=document.querySelectorAll('iframe.efr-if');for(var j=0;j<gs.length;j++)if(gs[j].contentWindow===e.source){gs[j].style.aspectRatio='auto';gs[j].style.minHeight='0';gs[j].style.height=d.rsH+'px'}return}if(!d||!d.rsFit)return;var fs=document.querySelectorAll('iframe.efr-if');for(var i=0;i<fs.length;i++){if(fs[i].contentWindow===e.source){var f=fs[i];if(d.rsFit>f.offsetHeight){f.style.aspectRatio='auto';f.style.height=d.rsFit+'px'}}}});
 </script>
 </body></html>
