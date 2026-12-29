@@ -1084,7 +1084,7 @@ def render_slides(b: SlidesBlock, foto, edit: bool = False, titulo: str = "Prese
     if b.solo:
         css += SOLO_CSS
         if b.ajustar:   # las filas miden lo que mide su contenido; el marco se ajusta a ese alto (slides_msg.js avisa al informe)
-            css += ".efr2 .dzg{grid-template-rows:auto!important;align-content:start!important;align-items:stretch}.efr2 .dzg>.dz{min-height:0}"
+            css += ".efr2 .dzg{grid-template-rows:repeat(var(--nf,9),max-content)!important;grid-auto-rows:max-content!important;align-content:start!important;align-items:stretch}.efr2 .dzg>.dz{min-height:0}"
     if _USA_BLOQUE[0]:
         css += ".dz-blk{--blue:#0B3A96;--navy:#12306b;--yellow:#FCD116;--red:#C8102E;--org:#E8730C;--green2:#2E7D32;--muted:#5b6b86;--text:#17233c;width:100%;min-height:0;flex:1;display:flex;flex-direction:column;justify-content:center}.dz-blk>*{margin:0!important}.dz-err{color:#C8102E;font-size:12px}"
         css += (TPL / "charts.css").read_text(encoding="utf-8") + (TPL / "infografia.css").read_text(encoding="utf-8")
