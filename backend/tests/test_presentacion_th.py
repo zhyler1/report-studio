@@ -409,3 +409,17 @@ def test_zona_con_bloque_dibuja_el_podio_y_los_graficos_sin_tocar_las_demas():
     # una pieza mal armada no tumba la lámina
     b2 = SlidesBlock.model_validate({"type": "slides", "solo": True, "slides": [{"type": "diseno", "zonas": [{"tipo": "bloque", "bloque": {"type": "no-existe"}}]}]})
     assert "No se pudo dibujar" in render_slides(b2, lambda *a, **k: "")
+
+
+def test_ventana_de_tarjeta_de_inicio_lleva_su_codigo_en_el_export():
+    """La ventana de una tarjeta de Inicio (botón «Ver presentación») también necesita el CSS/JS de ventanas, aunque ninguna sección tenga una."""
+    import json
+    from app.schema import Report
+    import app.render as r
+    d = {"meta": {"title": "T", "subtitle": "", "org": "", "home_extra": [{"id": "h1", "title": "Modelo efr", "text": "x", "go": "", "hidden": False,
+         "modal": {"type": "popup", "label": "Ver presentación", "variant": "boton", "size": "completa", "modal_title": "Modelo efr",
+                   "blocks": [{"type": "html", "html": "<p>hola</p>"}]}}]}, "sections": [], "alerts": []}
+    rep = Report.model_validate(d)
+    assert r._has_popup(rep)
+    out = r.render(rep)
+    assert "pp-box" in out and "rs-pp-go" in out

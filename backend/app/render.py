@@ -1184,7 +1184,10 @@ def _has_agenda(rep: Report) -> bool:
 
 
 def _has_popup(rep: Report) -> bool:
-    return any(not b.hidden and isinstance(b, PopupBlock) for s in rep.sections for b in _blocks(s))
+    if any(not b.hidden and isinstance(b, PopupBlock) for s in rep.sections for b in _blocks(s)):
+        return True
+    m = rep.meta   # también las ventanas de las tarjetas de Inicio y de las cifras de Inicio (no están en las secciones)
+    return any(getattr(c, "modal", None) and not getattr(c, "hidden", False) for c in (m.home_extra or [])) or any(getattr(x, "modal", None) for x in (m.hero_stats or []))
 
 
 _FUENTES = {"piedra": ("fraunces", "publicsans"), "moderno": ("bricolage", "publicsans"), **{k: v["fuentes"] for k, v in IDENT_EXTRA.items()}}   # (títulos y cifras, texto)
