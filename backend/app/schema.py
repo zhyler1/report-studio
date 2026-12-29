@@ -1039,6 +1039,7 @@ class SlZona(Base):
     imagen: str = ""                 # imagen: enlace o «@palacio:clave»
     video: str = ""                  # video: enlace de YouTube o Vimeo, o archivo .mp4/.webm
     bloque: dict = {}                # bloque: cualquier pieza del informe (podio, gráfico, infografía, cifras…) dibujada dentro de la zona
+    tam: int = Field(100, ge=50, le=300)   # tamaño del texto de esta zona, en % (100 = normal)
     extras: list["SlZona"] = []       # más cosas apiladas en la MISMA zona, debajo de la principal: cada una con su tipo, su texto y su color de fondo
 
 
@@ -1266,7 +1267,7 @@ class Section(Base):
     intro_estilo: Optional[Literal["foto", "puntos"]] = None   # estilo de la intro corta: «foto» (la de siempre) o «puntos» (red de puntos tricolor que arma una figura); vacío = «puntos» con la identidad Tricolor y «foto» en las demás
     intro_figura: Optional[str] = None   # figura que arman los puntos: nombre de un ícono de la biblioteca (por ejemplo «heart», «coins», «shield-check»); vacío = la propia del grupo
     intro_foto: Optional[str] = None   # foto de la intro: enlace, archivo o «@palacio:clave»; «ninguna» = sin foto; vacío = la foto automática de la sección
-    cifras_titulo: Optional[bool] = None   # Super ejecutivo: mostrar (o no, con false) las cifras clave de la sección bajo el título; vacío = mostrarlas
+    cifras_titulo: Optional[bool] = None   # true = repetir bajo el título de la sección las cifras de su tarjeta de Inicio; vacío o false = no repetirlas (solo se ven en Inicio)
     home: Optional[HomeCard] = None
     blocks: list[Block] = []
     tabs: list[Tab] = []

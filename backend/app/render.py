@@ -876,8 +876,8 @@ def add_slot(ctx: Ctx, path: str) -> str:
 
 # ───────────────────────── secciones, inicio, alertas ─────────────────────────
 def ptk_html(s: Section, ctx: Ctx) -> str:
-    """Cifras clave de la sección (las mismas de su tarjeta en Inicio) para la página del título; solo se ven en los diseños que las muestran."""
-    if s.cifras_titulo is False or not (s.home and s.home.stats):
+    """Cifras clave de la sección (las de su tarjeta en Inicio) bajo el título, solo si se pide con cifras_titulo=true; por defecto no se repiten: viven en Inicio."""
+    if s.cifras_titulo is not True or not (s.home and s.home.stats):
         return ""
     return '<div class="ptk">' + "".join(stat_html(st, 0, ctx, False) for st in s.home.stats[:3]) + "</div>"
 

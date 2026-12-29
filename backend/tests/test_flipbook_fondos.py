@@ -96,9 +96,20 @@ def test_cada_estructura_trae_sus_formas_propias(layout):
     assert f"html[data-layout={layout}] .card.win" in h and f"html[data-layout={layout}] h3.st" in h
 
 
-def test_pagina_del_titulo_lleva_las_cifras_clave_de_la_seccion():
-    h = render(cargar(dato(layout="superejecutivo")))
+def test_pagina_del_titulo_lleva_las_cifras_clave_solo_si_se_piden():
+    d = dato(layout="superejecutivo")
+    assert 'class="ptk"' not in render(cargar(d)).split("<main")[-1]   # por defecto no se repiten: viven en Inicio
+    for s in d["sections"]:
+        s["cifras_titulo"] = True
+    h = render(cargar(d))
     assert 'class="ptk"' in h and "html[data-layout=superejecutivo] .ptk" in h
+
+
+def test_tamano_de_texto_en_zona_y_marcas_de_formato():
+    from app.slides import mk, _zs
+    from app.schema import SlZona
+    assert 'font-size:150%' in mk("a {{s:150|grande}} b") and 'color:#ff0000' in mk("{{#ff0000|rojo}}")
+    assert _zs(SlZona(tam=130)) == ";--zs:1.3" and _zs(SlZona()) == ""
 
 
 def test_superejecutivo_pagina_izquierda_y_foto():
@@ -108,10 +119,11 @@ def test_superejecutivo_pagina_izquierda_y_foto():
     d = json.loads(pathlib.Path("seed/report.seed.json").read_text(encoding="utf-8"))
     d["meta"]["theme"]["layout"] = "superejecutivo"
     d["sections"][0]["blocks"].insert(0, {"type": "callout", "heading": "Izq", "text": "x", "pagina": "izquierda"})
+    d["sections"][0]["cifras_titulo"] = True
     h = render_report(Report.model_validate(d))
     assert 'class="ptl"' in h and "--pgphoto" in h and 'pgdef' in h
     d["meta"]["theme"]["titulo_foto"] = "ninguna"
-    d["sections"][0]["cifras_titulo"] = False
+    d["sections"][0]["cifras_titulo"] = None
     h2 = render_report(Report.model_validate(d))
     assert 'pgdef' not in h2.split('id="p-' + d["sections"][0]["id"])[1][:400]
     d["meta"]["theme"]["layout"] = "clasico"

@@ -462,3 +462,5 @@
 .efr2 .dz-vid .vembed{position:absolute;inset:0}
 .efr2 .dz-vph{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.6cqw;color:#C9D3EA;font:600 1.2cqw var(--sans,system-ui)}
 .efr2 .dz-vph svg{width:3cqw;height:3cqw;fill:currentColor;opacity:.6}
+/* tamaño del texto de una zona del diseño libre (campo «tam») */
+.efr2 .dz h4,.efr2 .dz p,.efr2 .dz li,.efr2 .dz blockquote,.efr2 .dz cite,.efr2 .dz .dz-n,.efr2 .dz-x h4,.efr2 .dz-x p,.efr2 .dz-x li,.efr2 .dz-x blockquote,.efr2 .dz-x .dz-n{zoom:var(--zs,1)}

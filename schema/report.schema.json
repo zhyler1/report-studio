@@ -17810,6 +17810,13 @@
      "title": "Bloque",
      "type": "object"
     },
+    "tam": {
+     "default": 100,
+     "maximum": 300,
+     "minimum": 50,
+     "title": "Tam",
+     "type": "integer"
+    },
     "extras": {
      "default": [],
      "items": {

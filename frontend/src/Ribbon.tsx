@@ -318,7 +318,7 @@ export default function Ribbon(p: RibProps) {
         <Grp t="Páginas de título (Super ejecutivo)">
           <div className="fld"><label>Foto de todas</label><select value={th.titulo_foto || ''} onChange={e => setTh({ titulo_foto: e.target.value })}>
             <option value="">Casa de Nariño · Fachada (por defecto)</option>{FOTOS.filter(([k]) => k !== 'fachada').map(([k, l]) => <option key={k} value={'@palacio:' + k}>Casa de Nariño · {l}</option>)}<option value="ninguna">Sin foto</option></select></div>
-          <div className="fld"><label title="Las cifras de la tarjeta de esta sección en Inicio, bajo el título"><input type="checkbox" checked={secs[si]?.cifras_titulo !== false} onChange={e => setD(setAt(d, `sections.${si}.cifras_titulo`, e.target.checked ? undefined : false))} /> Mostrar cifras clave de «{secs[si]?.label || ''}»</label></div>
+          <div className="fld"><label title="Las cifras de la tarjeta de esta sección en Inicio, bajo el título"><input type="checkbox" checked={secs[si]?.cifras_titulo === true} onChange={e => setD(setAt(d, `sections.${si}.cifras_titulo`, e.target.checked ? true : undefined))} /> Repetir en el título las cifras de Inicio de clave de «{secs[si]?.label || ''}»</label></div>
         </Grp>
         <span className="rmut"><Ic n="info" /> Aquí cambias el color (5 gamas) y la disposición (5 variaciones) de la plantilla elegida, sin perder el contenido.</span>
       </>}

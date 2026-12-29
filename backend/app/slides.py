@@ -24,9 +24,40 @@ def e(s) -> str:
     return _html.escape(str(s if s is not None else ""), quote=True)
 
 
+_FMT_RE = re.compile(r"\{\{(#[0-9a-fA-F]{6}|[a-z]{1,2}(?::[^;|{}]*)?(?:;[a-z]{1,2}(?::[^;|{}]*)?)*)\|([\s\S]*?)\}\}")
+_HEX6 = re.compile(r"#[0-9a-fA-F]{6}")
+
+
+def _fmt_span(m) -> str:
+    """{{color|texto}} o {{c:#hex;bg:#hex;s:120;b;i;u;x|texto}} (las marcas del editor) → <span> con su estilo."""
+    sp, txt = m.group(1), m.group(2)
+    st: list[str] = []
+    if _HEX6.fullmatch(sp):
+        st.append(f"color:{sp}")
+    else:
+        for t in sp.split(";"):
+            k, _, v = t.partition(":")
+            if k == "c" and _HEX6.fullmatch(v):
+                st.append(f"color:{v}")
+            elif k == "bg" and _HEX6.fullmatch(v):
+                st.append(f"background:{v};padding:0 .15em;border-radius:.2em")
+            elif k == "s" and v.isdigit() and 50 <= int(v) <= 300:
+                st.append(f"font-size:{int(v)}%")
+            elif k == "b":
+                st.append("font-weight:700")
+            elif k == "i":
+                st.append("font-style:italic")
+            elif k == "u":
+                st.append("text-decoration:underline")
+            elif k == "x":
+                st.append("text-decoration:line-through")
+    return f'<span style="{";".join(st)}">{txt}</span>' if st else txt
+
+
 def mk(s: str) -> str:
-    """Texto con marcas: **negrilla**, *resaltado*, línea nueva = salto."""
+    """Texto con marcas: **negrilla**, *resaltado*, línea nueva = salto; y las marcas de formato del editor {{…|…}} (color, tamaño…)."""
     t = e(s)
+    t = _FMT_RE.sub(_fmt_span, t)
     t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
     t = re.sub(r"\*(.+?)\*", r"<em>\1</em>", t)
     return t.replace("\n", "<br>")
@@ -880,16 +911,24 @@ def _zona_cuerpo(z, ed, ip: str, extra: bool = False) -> str:
     return cuerpo
 
 
+def _zs(z, attr: bool = False) -> str:
+    """Tamaño del texto de la zona (--zs); vacío si es el normal."""
+    if z.tam == 100:
+        return ""
+    v = f"--zs:{z.tam / 100:g}"
+    return f' style="{v}"' if attr else f";{v}"
+
+
 def _zona(z, i: int, ed, ip: str) -> str:
     cuerpo = _zona_cuerpo(z, ed, ip)
     # «extras»: más cosas apiladas dentro de la misma zona (texto, luego imagen, luego cifra…), cada una con su tipo y su color de fondo
     for k, x in enumerate(z.extras):
-        cuerpo += f'<div class="dz-x dz-{x.tipo} f-{x.fondo}">{_zona_cuerpo(x, ed, f"{ip}.extras.{k}", True)}</div>'
+        cuerpo += f'<div class="dz-x dz-{x.tipo} f-{x.fondo}"{_zs(x, True)}>{_zona_cuerpo(x, ed, f"{ip}.extras.{k}", True)}</div>'
     if ed and not (_vacia(z) and not z.extras):   # en el editor, siempre se puede apilar otra cosa más en esta zona (aparece al pasar el cursor)
         nx = len(z.extras)
         cuerpo += ('<div class="dz-add ph-ts" title="Agregar otra cosa en esta misma zona"><small>＋ Agregar aquí:</small>'
                    + "".join(f'<button type="button" class="ph-t" data-set="{e(ip)}.extras.{nx}.tipo" data-val="{k}">{n}</button>' for k, n in _TIPOS_ZONA) + '</div>')
-    return f'<div class="dz dz-{z.tipo} f-{z.fondo}{" dz-multi" if z.extras else ""} a" data-z="{i}" style="grid-area:z{i + 1};--d:{.1 + i * .07:.2f}s">{cuerpo}</div>'
+    return f'<div class="dz dz-{z.tipo} f-{z.fondo}{" dz-multi" if z.extras else ""} a" data-z="{i}" style="grid-area:z{i + 1};--d:{.1 + i * .07:.2f}s{_zs(z)}">{cuerpo}</div>'
 
 
 def _diseno(b, s: SlDiseno, ed, p) -> str:
