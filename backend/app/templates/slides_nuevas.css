@@ -464,3 +464,12 @@
 .efr2 .dz-vph svg{width:3cqw;height:3cqw;fill:currentColor;opacity:.6}
 /* tamaño del texto de una zona del diseño libre (campo «tam») */
 .efr2 .dz h4,.efr2 .dz p,.efr2 .dz li,.efr2 .dz blockquote,.efr2 .dz cite,.efr2 .dz .dz-n,.efr2 .dz-x h4,.efr2 .dz-x p,.efr2 .dz-x li,.efr2 .dz-x blockquote,.efr2 .dz-x .dz-n{zoom:var(--zs,1)}
+
+/* botón de una zona que abre una ventana, y la tabla de esa ventana */
+.efr2 .zbtn{align-self:flex-start;margin-top:1.2cqw;padding:.8cqw 1.8cqw;border:0;border-radius:99cqw;background:#FDC800;color:#12306B;font:800 1.25cqw/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 .6cqw 1.6cqw -.8cqw rgba(0,0,0,.5);transition:transform .2s}
+.efr2 .zbtn:hover{transform:translateY(-2px)}
+.efr2 .pn.zv{width:min(84cqw,1100px);max-height:86%;overflow:auto;text-align:left}
+.efr2 .zv-t table{width:100%;border-collapse:collapse;font-size:1.35cqw;line-height:1.35}
+.efr2 .zv-t th{padding:.9cqw 1.2cqw;text-align:left;background:#12306B;color:#fff;font-weight:800}
+.efr2 .zv-t td{padding:.9cqw 1.2cqw;border-top:1px solid rgba(18,48,107,.15)}
+.efr2 .zv-t td:first-child{font-weight:800}

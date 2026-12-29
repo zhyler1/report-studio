@@ -17810,6 +17810,21 @@
      "title": "Bloque",
      "type": "object"
     },
+    "boton": {
+     "default": "",
+     "title": "Boton",
+     "type": "string"
+    },
+    "ventana_titulo": {
+     "default": "",
+     "title": "Ventana Titulo",
+     "type": "string"
+    },
+    "ventana": {
+     "default": "",
+     "title": "Ventana",
+     "type": "string"
+    },
     "tam": {
      "default": 100,
      "maximum": 300,

@@ -919,8 +919,28 @@ def _zs(z, attr: bool = False) -> str:
     return f' style="{v}"' if attr else f";{v}"
 
 
+_MODALES: list[str] = []   # ventanas de los botones de las zonas de la lámina que se está dibujando
+
+
+def _zona_ventana(z, ip: str) -> str:
+    """Botón de la zona + su ventana (se guarda en _MODALES para ponerla al nivel de la lámina)."""
+    if not (z.boton and z.ventana.strip()):
+        return ""
+    mid = "zm_" + re.sub(r"\W", "_", ip)
+    filas = [[c.strip() for c in ln.split("|")] for ln in z.ventana.strip().splitlines() if ln.strip()]
+    if any(len(f) > 1 for f in filas):
+        n = max(len(f) for f in filas)
+        th = "".join(f"<th>{mk(c)}</th>" for c in filas[0] + [""] * (n - len(filas[0])))
+        tr = "".join("<tr>" + "".join(f"<td>{mk(c)}</td>" for c in f + [""] * (n - len(f))) + "</tr>" for f in filas[1:])
+        cuerpo = f'<div class="zv-t"><table><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
+    else:
+        cuerpo = "".join(f"<p>{mk(f[0])}</p>" for f in filas)
+    _MODALES.append(_modal(mid, "#12306B", "▤", "", mk(z.ventana_titulo or z.boton), "", cuerpo, "zv").replace("{TT}", ""))
+    return f'<button type="button" class="zbtn" data-m="{mid}">{e(z.boton)}</button>'
+
+
 def _zona(z, i: int, ed, ip: str) -> str:
-    cuerpo = _zona_cuerpo(z, ed, ip)
+    cuerpo = _zona_cuerpo(z, ed, ip) + _zona_ventana(z, ip)
     # «extras»: más cosas apiladas dentro de la misma zona (texto, luego imagen, luego cifra…), cada una con su tipo y su color de fondo
     for k, x in enumerate(z.extras):
         cuerpo += f'<div class="dz-x dz-{x.tipo} f-{x.fondo}"{_zs(x, True)}>{_zona_cuerpo(x, ed, f"{ip}.extras.{k}", True)}</div>'
@@ -933,10 +953,11 @@ def _zona(z, i: int, ed, ip: str) -> str:
 
 def _diseno(b, s: SlDiseno, ed, p) -> str:
     cols, rows, areas, n, _, _ = DISENOS[s.disposicion]
+    _MODALES.clear()
     zs = "".join(_zona(z, i, ed, f"{p}.zonas.{i}") for i, z in enumerate(s.zonas[:n]))
     hd = _intro(s, ed, p) if (s.title or s.kicker) else ""
     grid = f'<div class="dzg" style="grid-template-columns:{cols};grid-template-rows:{rows};grid-template-areas:{" ".join(chr(39) + a + chr(39) for a in areas)}">{zs}</div>'
-    return f'<section class="s dz-s{"" if hd else " sin-t"}" data-t="{e(s.nombre)}">{_foot(b, s.source)}{hd}{grid}</section>'
+    return f'<section class="s dz-s{"" if hd else " sin-t"}" data-t="{e(s.nombre)}">{_foot(b, s.source)}{hd}{grid}{"".join(_MODALES)}</section>'
 
 
 def _logo_arriba(b: SlidesBlock) -> str:

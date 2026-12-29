@@ -1039,6 +1039,9 @@ class SlZona(Base):
     imagen: str = ""                 # imagen: enlace o «@palacio:clave»
     video: str = ""                  # video: enlace de YouTube o Vimeo, o archivo .mp4/.webm
     bloque: dict = {}                # bloque: cualquier pieza del informe (podio, gráfico, infografía, cifras…) dibujada dentro de la zona
+    boton: str = ""                  # texto de un botón en la zona que abre una ventana (modal); vacío = sin botón
+    ventana_titulo: str = ""         # título de esa ventana
+    ventana: str = ""                # contenido de la ventana: cada línea una fila y las columnas separadas con « | » (la primera línea es el encabezado); sin « | » se muestra como texto
     tam: int = Field(100, ge=50, le=300)   # tamaño del texto de esta zona, en % (100 = normal)
     extras: list["SlZona"] = []       # más cosas apiladas en la MISMA zona, debajo de la principal: cada una con su tipo, su texto y su color de fondo
 
